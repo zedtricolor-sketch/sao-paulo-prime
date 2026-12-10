@@ -36,8 +36,9 @@
     .back { display:inline-block; margin-top:24px; color:#ddd; }
     footer { color:#999; font-size:.85rem; margin-top:28px; text-align:center; }
   </style>
-  <!-- Supabase JS (CDN oficial) é carregado de forma assíncrona no script abaixo,
-       para a página nunca ficar travada esperando o CDN. -->
+  <script src="/js/supabase.min.js"></script>
+  <!-- Biblioteca Supabase hospedada no próprio site: carrega de forma síncrona
+       ANTES do script de login, então window.supabase já existe quando o código roda. -->
 </head>
 <body>
   <div class="stripe"></div>
@@ -118,46 +119,28 @@
     // Cria o cliente Supabase carregando a biblioteca hospedada no site sob demanda (uma vez só).
     // Se o CDN falhar, avisa em vez de travar a página no estado "em configuração".
     let clientPromise = null;
+    // A biblioteca já foi carregada pela tag <script> no <head> (mesma origem).
+    // Se ela não existir aqui, o arquivo não carregou e o erro é mostrado na tela.
     function ensureClient() {
       if (supabase) return Promise.resolve(supabase);
       if (!clientPromise) {
         clientPromise = new Promise((resolve) => {
-          let done = false;
-          const finish = (value) => { if (!done) { done = true; resolve(value); } };
-          const fail = (msg) => { show(googleStatus, 'error', msg); finish(null); };
           if (window.supabase && window.supabase.createClient) {
             try {
               supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-              finish(supabase);
-            } catch (err) { fail('Não foi possível iniciar o login: ' + err.message); }
-            return;
-          }
-          const tag = document.createElement('script');
-          tag.src = '/js/supabase.min.js'; // biblioteca hospedada no próprio site (sem depender de CDN externo)
-          const timer = setTimeout(() => {
-            fail('O login demorou demais para carregar. Verifique a conexão e recarregue a página.');
-          }, 10000);
-          tag.onload = () => {
-            clearTimeout(timer);
-            if (!window.supabase || !window.supabase.createClient) {
-              fail('A biblioteca de login não carregou corretamente. Recarregue a página e tente de novo.');
-              return;
+              resolve(supabase);
+            } catch (err) {
+              show(googleStatus, 'error', 'Não foi possível iniciar o login: ' + err.message);
+              resolve(null);
             }
-            try {
-              supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-              finish(supabase);
-            } catch (err) { fail('Não foi possível iniciar o login: ' + err.message); }
-          };
-          tag.onerror = () => {
-            clearTimeout(timer);
-            fail('Não foi possível carregar o login. Verifique a conexão e recarregue a página.');
-          };
-          document.head.appendChild(tag);
+          } else {
+            show(googleStatus, 'error', 'A biblioteca de login não carregou corretamente. Recarregue a página e tente de novo.');
+            resolve(null);
+          }
         });
       }
       return clientPromise;
     }
-
 
     function show(el, kind, msg) {
       el.className = 'status ' + kind;
