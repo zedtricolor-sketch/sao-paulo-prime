@@ -1,7 +1,9 @@
 // Service worker — esqueleto PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v2';
-const SHELL = ['/', '/index.html', '/login.html', '/manifest.webmanifest'];
+const CACHE = 'sp-prime-v3';
+// A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
+// botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
+const SHELL = ['/', '/index.html', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -41,7 +43,9 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((res) => {
-        if (request.mode === 'navigate' || SHELL.includes(new URL(request.url).pathname)) {
+        const path = new URL(request.url).pathname;
+        const cacheable = path === '/' || path === '/index.html' || path === '/manifest.webmanifest';
+        if (cacheable) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
         }
