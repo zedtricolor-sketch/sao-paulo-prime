@@ -1,7 +1,7 @@
 // Service worker — esqueleto PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest'];
+const CACHE = 'sp-prime-v2';
+const SHELL = ['/', '/index.html', '/login.html', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -58,8 +58,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'São Paulo Prime', {
       body: data.body || '',
-      icon: '/icons/icon-512.svg',
-      badge: '/icons/icon-512.svg',
+      icon: '/icons/icon-512.jpg',
+      badge: '/icons/icon-512.jpg',
       data: { url: data.url || '/' },
     })
   );
