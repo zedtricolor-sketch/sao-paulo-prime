@@ -112,6 +112,7 @@
     const sessionBox = document.getElementById('sessionBox');
     const logoutBtn = document.getElementById('logoutBtn');
     const adminStatus = document.getElementById('adminStatus');
+    const adminForm = document.getElementById('adminForm');
     let supabase = null;
 
     // Cria o cliente Supabase carregando a biblioteca hospedada no site sob demanda (uma vez só).
@@ -152,6 +153,16 @@
     function show(el, kind, msg) {
       el.className = 'status ' + kind;
       el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    // Nunca deixa uma tentativa de login travar em silêncio: se a promessa
+    // não resolver em ms milissegundos, rejeita com erro visível.
+    function withTimeout(promise, ms, what) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('tempo esgotado ao ' + what)), ms))
+      ]);
     }
 
     if (!configured) {
@@ -176,7 +187,7 @@
         location.reload();
       });
       // Carrega o Supabase JS em segundo plano e só então verifica a sessão.
-      ensureClient().then(checkSession);
+      ensureClient().then(checkSession).catch(() => {});
     }
 
     async function checkSession() {
@@ -214,18 +225,30 @@ document.getElementById('setPasswordForm').addEventListener('submit', async (e) 
         show(adminStatus, 'warn', 'Autenticação ainda em configuração — o login será liberado assim que o Supabase for conectado. Nenhuma senha foi enviada.');
         return;
       }
-      supabase = await ensureClient();
-      if (!supabase) return;
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { show(adminStatus, 'error', 'Login inválido: ' + error.message); return; }
-      // A senha só existe nesta chamada; não é guardada em lugar nenhum.
-      const { data: profile } = await supabase
-        .from('profiles').select('is_admin').eq('id', data.user.id).single();
-      if (profile && profile.is_admin) {
-        show(adminStatus, 'ok', 'Bem-vindo, admin. Você já está logado como ' + email + '.');
-      } else {
-        show(adminStatus, 'error', 'Esta conta não tem acesso de administrador (is_admin). Faça login com Google como torcedor ou peça a liberação do admin.');
-        await supabase.auth.signOut();
+      const btn = adminForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      show(adminStatus, 'ok', 'Entrando...');
+      try {
+        supabase = await withTimeout(ensureClient(), 15000, 'carregar o login');
+        if (!supabase) { show(adminStatus, 'error', 'Não foi possível carregar o login. Recarregue a página e tente de novo.'); return; }
+        const { data, error } = await withTimeout(
+          supabase.auth.signInWithPassword({ email, password }), 15000, 'falar com o servidor de login');
+        if (error) { show(adminStatus, 'error', 'Login inválido: ' + error.message); return; }
+        // A senha só existe nesta chamada; não é guardada em lugar nenhum.
+        const { data: profile } = await withTimeout(
+          supabase.from('profiles').select('is_admin').eq('id', data.user.id).single(), 15000, 'verificar o perfil');
+        if (profile && profile.is_admin) {
+          show(adminStatus, 'ok', 'Bem-vindo, admin. Você já está logado como ' + email + '.');
+        } else {
+          show(adminStatus, 'error', 'Esta conta não tem acesso de administrador (is_admin). Faça login com Google como torcedor ou peça a liberação do admin.');
+          await supabase.auth.signOut();
+        }
+      } catch (err) {
+        show(adminStatus, 'error', 'O login não respondeu: ' + (err && err.message ? err.message : 'erro desconhecido') + '. Verifique a conexão e tente de novo.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar como admin';
       }
     });
 
