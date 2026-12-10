@@ -72,6 +72,20 @@
       só é liberado se a conta tiver <code>is_admin</code> no perfil.</p>
     </div>
 
+    <div class="card" id="setPasswordCard" style="display:none">
+      <h2>Criar sua senha</h2>
+      <p style="font-size:.9rem; color:#bbb; margin-top:0;">Você chegou pelo link do convite. Crie aqui a sua senha de administrador.</p>
+      <form id="setPasswordForm">
+        <label for="newPassword">Nova senha</label>
+        <input id="newPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
+        <label for="newPassword2">Repetir a senha</label>
+        <input id="newPassword2" type="password" placeholder="Digite a senha novamente" autocomplete="new-password" required minlength="6">
+        <div style="height:12px"></div>
+        <button class="btn" type="submit">Salvar senha</button>
+      </form>
+      <div id="setPasswordStatus" class="status"></div>
+    </div>
+
     <a class="back" href="/">← Voltar para a página inicial</a>
     <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
   </div>
@@ -133,10 +147,23 @@
       const isAdmin = ADMIN_EMAILS.includes(user.email || '');
       sessionBox.style.display = 'block';
       sessionBox.textContent = 'Você já está logado como ' + user.email + (isAdmin ? ' (admin)' : '') + '.';
+      document.getElementById('setPasswordCard').style.display = 'block';
       logoutBtn.style.display = 'block';
       googleBtn.textContent = 'Continuar para o app';
       googleBtn.addEventListener('click', () => { location.href = '/'; });
     }
+
+document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p1 = document.getElementById('newPassword').value;
+      const p2 = document.getElementById('newPassword2').value;
+      const st = document.getElementById('setPasswordStatus');
+      if (p1 !== p2) { show(st, 'error', 'As senhas não são iguais. Digite a mesma senha nos dois campos.'); return; }
+      if (!supabase) { show(st, 'warn', 'Autenticação ainda em configuração.'); return; }
+      const { error } = await supabase.auth.updateUser({ password: p1 });
+      if (error) { show(st, 'error', 'Não foi possível salvar a senha: ' + error.message); return; }
+      show(st, 'ok', 'Senha criada! Agora você já pode entrar com e-mail e senha no formulário de admin.');
+    });
 
     document.getElementById('adminForm').addEventListener('submit', async (e) => {
       e.preventDefault();
