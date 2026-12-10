@@ -118,6 +118,12 @@
     </footer>
   </div>
   <script>
+    // Convite do Supabase: o link do e-mail cai na página inicial com #access_token — leva para o login mantendo o token.
+    if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+      window.location.replace('/login.html' + window.location.hash);
+    }
+  </script>
+  <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
