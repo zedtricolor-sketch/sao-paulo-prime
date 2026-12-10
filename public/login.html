@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — São Paulo Prime</title>
+  <meta name="description" content="Entre no São Paulo Prime com a sua conta Google ou com o login de administrador.">
+  <meta name="theme-color" content="#c8102e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
+  <style>
+    :root { --red:#c8102e; --red-dark:#9c0c24; --black:#111; --card:#1e1e1e; --grey:#bbb; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--black); color:#fff; line-height:1.6; }
+    .stripe { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; text-align:center; }
+    img.logo { width:96px; height:96px; border-radius:22px; background:#fff; }
+    h1 { font-size:1.8rem; margin:.4em 0 .1em; }
+    h1 span { color: var(--red); }
+    .sub { color:var(--grey); margin-top:0; }
+    .card { background:var(--card); border:1px solid #2c2c2c; border-radius:16px; padding:24px 20px; margin-top:20px; text-align:left; }
+    .card h2 { font-size:1.1rem; margin:0 0 12px; }
+    .btn { display:block; width:100%; background:var(--red); color:#fff; font-weight:700; font-size:1.05rem; border:0; border-radius:999px; padding:14px; cursor:pointer; text-align:center; text-decoration:none; }
+    .btn:hover { background:var(--red-dark); }
+    .btn:disabled { background:#555; cursor:not-allowed; }
+    .btn.google { background:#fff; color:#111; }
+    .btn.google:disabled { background:#666; color:#ccc; }
+    label { display:block; font-size:.9rem; color:var(--grey); margin:12px 0 4px; }
+    input { width:100%; padding:12px; border-radius:10px; border:1px solid #444; background:#111; color:#fff; font-size:1rem; }
+    .status { margin-top:14px; padding:12px; border-radius:10px; font-size:.95rem; display:none; }
+    .status.warn { display:block; background:#3a2f00; color:#ffe08a; }
+    .status.error { display:block; background:#3a0d0d; color:#ffb3b3; }
+    .status.ok { display:block; background:#0d3a1a; color:#9fe8b4; }
+    .divider { text-align:center; color:#777; margin:20px 0 0; font-size:.9rem; }
+    .divider:before, .divider:after { content:" — "; }
+    .back { display:inline-block; margin-top:24px; color:#ddd; }
+    footer { color:#999; font-size:.85rem; margin-top:28px; text-align:center; }
+  </style>
+  <!-- Supabase JS (CDN oficial). Só é usado quando SUPABASE_ANON_KEY estiver configurada abaixo. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="stripe"></div>
+  <div class="wrap">
+    <a href="/"><img class="logo" src="/icons/icon-512.jpg" alt="Logomarca São Paulo Prime" width="96" height="96"></a>
+    <h1>São Paulo <span>Prime</span></h1>
+    <p class="sub">Entre para acessar o app.</p>
+
+    <div class="card">
+      <h2>Entrar com Google</h2>
+      <button id="googleBtn" class="btn google" type="button">Entrar com Google</button>
+      <div id="googleStatus" class="status warn">Login com Google em breve — em configuração.</div>
+      <div id="sessionBox" class="status ok" style="display:none"></div>
+      <button id="logoutBtn" class="btn" type="button" style="display:none; margin-top:12px; background:#333;">Sair da conta</button>
+    </div>
+
+    <p class="divider">ou</p>
+
+    <div class="card">
+      <h2>Login do administrador</h2>
+      <form id="adminForm">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" value="zedtricolor@gmail.com" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" placeholder="Sua senha de administrador" autocomplete="current-password" required>
+        <div style="height:12px"></div>
+        <button class="btn" type="submit">Entrar como admin</button>
+      </form>
+      <div id="adminStatus" class="status"></div>
+      <p style="font-size:.85rem; color:#999; margin-bottom:0;">A senha nunca é guardada neste site: ela é enviada
+      apenas para o Supabase Auth no momento do login. O acesso de administrador
+      só é liberado se a conta tiver <code>is_admin</code> no perfil.</p>
+    </div>
+
+    <a class="back" href="/">← Voltar para a página inicial</a>
+    <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
+  </div>
+
+  <script>
+    // ============ Configuração pública do Supabase ============
+    // SUPABASE_URL: endereço do projeto (não é segredo).
+    // SUPABASE_ANON_KEY: chave "anon / public" do projeto — preencher em
+    // docs/SETUP.md (Dashboard → Settings → API). Sem ela, o login fica
+    // no estado honesto "em configuração" e NADA finge que logou.
+    // A chave service_role NUNCA vai para o site.
+    window.SPP_CONFIG = {
+      supabaseUrl: "https://sldwwwbghyalxukpsqms.supabase.co",
+      supabaseAnonKey: ""
+    };
+    // E-mails com direito a admin (a checagem que vale é profiles.is_admin
+    // no banco — ver supabase/schema.sql; esta lista só rotula a tela).
+    const ADMIN_EMAILS = ["zedtricolor@gmail.com"];
+
+    const cfg = window.SPP_CONFIG;
+    const configured = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
+    const googleBtn = document.getElementById('googleBtn');
+    const googleStatus = document.getElementById('googleStatus');
+    const sessionBox = document.getElementById('sessionBox');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminStatus = document.getElementById('adminStatus');
+    let supabase = null;
+
+    function show(el, kind, msg) {
+      el.className = 'status ' + kind;
+      el.textContent = msg;
+    }
+
+    if (!configured) {
+      googleBtn.disabled = true;
+      show(googleStatus, 'warn', 'Login com Google em breve — em configuração. Estamos ligando o Google e o Supabase; nenhum login foi feito.');
+    } else {
+      googleStatus.style.display = 'none';
+      supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      googleBtn.addEventListener('click', async () => {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + '/login.html' }
+        });
+        if (error) show(googleStatus, 'error', 'Não foi possível abrir o login com Google: ' + error.message);
+      });
+      checkSession();
+      logoutBtn.addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        location.reload();
+      });
+    }
+
+    async function checkSession() {
+      if (!supabase) return;
+      const { data } = await supabase.auth.getSession();
+      const user = data.session && data.session.user;
+      if (!user) return;
+      const isAdmin = ADMIN_EMAILS.includes(user.email || '');
+      sessionBox.style.display = 'block';
+      sessionBox.textContent = 'Você já está logado como ' + user.email + (isAdmin ? ' (admin)' : '') + '.';
+      logoutBtn.style.display = 'block';
+      googleBtn.textContent = 'Continuar para o app';
+      googleBtn.addEventListener('click', () => { location.href = '/'; });
+    }
+
+    document.getElementById('adminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!configured || !supabase) {
+        show(adminStatus, 'warn', 'Autenticação ainda em configuração — o login será liberado assim que o Supabase for conectado. Nenhuma senha foi enviada.');
+        return;
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { show(adminStatus, 'error', 'Login inválido: ' + error.message); return; }
+      // A senha só existe nesta chamada; não é guardada em lugar nenhum.
+      const { data: profile } = await supabase
+        .from('profiles').select('is_admin').eq('id', data.user.id).single();
+      if (profile && profile.is_admin) {
+        show(adminStatus, 'ok', 'Bem-vindo, admin. Você já está logado como ' + email + '.');
+      } else {
+        show(adminStatus, 'error', 'Esta conta não tem acesso de administrador (is_admin). Faça login com Google como torcedor ou peça a liberação do admin.');
+        await supabase.auth.signOut();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
