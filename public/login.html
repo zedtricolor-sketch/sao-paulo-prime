@@ -122,26 +122,35 @@
       if (supabase) return Promise.resolve(supabase);
       if (!clientPromise) {
         clientPromise = new Promise((resolve) => {
-          if (window.supabase) {
-            supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-            resolve(supabase);
+          let done = false;
+          const finish = (value) => { if (!done) { done = true; resolve(value); } };
+          const fail = (msg) => { show(googleStatus, 'error', msg); finish(null); };
+          if (window.supabase && window.supabase.createClient) {
+            try {
+              supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+              finish(supabase);
+            } catch (err) { fail('Não foi possível iniciar o login: ' + err.message); }
             return;
           }
           const tag = document.createElement('script');
           tag.src = '/js/supabase.min.js'; // biblioteca hospedada no próprio site (sem depender de CDN externo)
           const timer = setTimeout(() => {
-            show(googleStatus, 'error', 'O login demorou demais para carregar. Verifique a conexão e recarregue a página.');
-            resolve(null);
+            fail('O login demorou demais para carregar. Verifique a conexão e recarregue a página.');
           }, 10000);
           tag.onload = () => {
             clearTimeout(timer);
-            supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-            resolve(supabase);
+            if (!window.supabase || !window.supabase.createClient) {
+              fail('A biblioteca de login não carregou corretamente. Recarregue a página e tente de novo.');
+              return;
+            }
+            try {
+              supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+              finish(supabase);
+            } catch (err) { fail('Não foi possível iniciar o login: ' + err.message); }
           };
           tag.onerror = () => {
             clearTimeout(timer);
-            show(googleStatus, 'error', 'Não foi possível carregar o login. Verifique a conexão e recarregue a página.');
-            resolve(null);
+            fail('Não foi possível carregar o login. Verifique a conexão e recarregue a página.');
           };
           document.head.appendChild(tag);
         });
