@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>São Paulo Prime — A casa da torcida tricolor</title>
+  <meta name="description" content="São Paulo Prime — app de torcedores do São Paulo Futebol Clube (não oficial). Notícias, jogos, escalação e mural.">
+  <meta name="theme-color" content="#c8102e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-512.svg" type="image/svg+xml">
+  <style>
+    :root { --red:#c8102e; --black:#111; --white:#fff; }
+    body { margin:0; font-family: system-ui, sans-serif; background:#111; color:#fff; }
+    header { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 20px; text-align: center; }
+    h1 { font-size: 2.4rem; margin: .2em 0; }
+    h1 span { color: var(--red); }
+    p { color: #ddd; line-height: 1.6; }
+    .tag { display:inline-block; border:1px solid #c8102e; color:#fff; border-radius:999px; padding:6px 14px; margin-top:16px; }
+    footer { color:#999; font-size:.85rem; margin-top:48px; }
+  </style>
+</head>
+<body>
+  <header></header>
+  <main>
+    <h1>São Paulo <span>Prime</span></h1>
+    <p>A casa da torcida tricolor.</p>
+    <p>O app está em beta fechado. Notícias, jogos, tabela, escalação do
+    torcedor e mural — em breve, neste endereço.</p>
+    <div class="tag">Beta fechado · gratuito no lançamento</div>
+    <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
