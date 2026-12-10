@@ -59,7 +59,7 @@
 
     <div class="card">
       <h2>Login do administrador</h2>
-      <form id="adminForm">
+      <form id="adminForm" method="post" onsubmit="return false;">
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" value="zedtricolor@gmail.com" autocomplete="username" required>
         <label for="password">Senha</label>
@@ -76,7 +76,7 @@
     <div class="card" id="setPasswordCard" style="display:none">
       <h2>Criar sua senha</h2>
       <p style="font-size:.9rem; color:#bbb; margin-top:0;">Você chegou pelo link do convite. Crie aqui a sua senha de administrador.</p>
-      <form id="setPasswordForm">
+      <form id="setPasswordForm" method="post" onsubmit="return false;">
         <label for="newPassword">Nova senha</label>
         <input id="newPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
         <label for="newPassword2">Repetir a senha</label>
