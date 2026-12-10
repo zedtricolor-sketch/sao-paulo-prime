@@ -64,7 +64,7 @@ create table if not exists public.subscriptions (
   preapproval_id text,
   status text not null default 'pending'
     check (status in ('pending','authorized','active','paused','cancelled','expired')),
-  plan_amount_cents integer not null default 490,
+  plan_amount_cents integer not null default 990, -- R$ 9,90/mês (anual: R$ 97 à vista = 9700 cents, plano separado)
   currency text not null default 'BRL',
   current_period_start timestamptz,
   current_period_end timestamptz,
@@ -101,6 +101,18 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now(),
   unique (user_id, endpoint)
 );
+
+-- ============ ADMIN ============
+-- E-mail do administrador (Zed): zedtricolor@gmail.com
+-- ADMIN_EMAILS (mesma lista em public/login.html, só para rotular a tela).
+-- A checagem que vale é profiles.is_admin. Depois de criar o usuário no
+-- Supabase Auth (login com Google ou e-mail/senha), rodar no SQL Editor:
+--   update public.profiles set is_admin = true
+--    where id = (select id from auth.users where email = 'zedtricolor@gmail.com');
+-- is_admin só pode ser marcado por esse SQL (service_role / dashboard) —
+-- nunca pelo app, nunca por outro usuário (ver RLS de profiles).
+-- A senha do admin é definida pelo próprio Zed no Supabase Auth ou numa
+-- entrada segura; NUNCA vai para o código, o repo ou o chat.
 
 -- ============ RLS ============
 alter table public.profiles enable row level security;
