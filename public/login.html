@@ -91,7 +91,10 @@
     <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
   </div>
 
+  <div id="diag" style="font-size:.75rem;color:#888;margin-top:16px">JS: aguardando…</div>
+
   <script>
+    try { document.getElementById('diag').textContent = 'JS rodou. supabase=' + (typeof window.supabase) + ' createClient=' + (window.supabase && typeof window.supabase.createClient); } catch (e) { document.getElementById('diag').textContent = 'JS erro inicial: ' + e.message; }
     // ============ Configuração pública do Supabase ============
     // SUPABASE_URL: endereço do projeto (não é segredo).
     // SUPABASE_ANON_KEY: chave "anon / public" do projeto — preencher em
