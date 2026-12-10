@@ -2,36 +2,26 @@
 
 Ordem: Supabase → Google login → Mercado Pago (teste). Nada aqui cobra nada.
 
-## 1. Supabase — criar o projeto
+## 1. Supabase — projeto (já existe)
 
-**Bloqueio atual (10/12/2026):** não existe conta/projeto Supabase do Zed
-ainda, e criar projeto pela API exige um Personal Access Token (PAT).
-Caminho legítimo, sem inventar credencial:
+**Projeto criado pelo Zed (10/12/2026):** `https://sldwwwbghyalxukpsqms.supabase.co`
+(ref `sldwwwbghyalxukpsqms`). Falta só rodar o schema e copiar as chaves:
 
-1. Criar a conta em https://supabase.com/dashboard/sign-up (e-mail do Zed).
-2. Criar um projeto: nome `sao-paulo-prime`, senha de banco forte
-   (guardar num gerenciador de senhas), região **São Paulo (sa-east-1)**
-   se disponível, plano **Free**.
-3. No Dashboard do projeto, copiar:
-   - **Project URL** → `SUPABASE_URL`
-   - **anon / public key** → `SUPABASE_ANON_KEY`
+1. No Dashboard do projeto, copiar:
+   - **Project URL** → `SUPABASE_URL` (já conhecida: a URL acima)
+   - **anon / public key** → `SUPABASE_ANON_KEY` — colar em
+     `public/login.html` (`window.SPP_CONFIG.supabaseAnonKey`) e no `.env`.
+     Sem ela, a tela de login mostra "em configuração" e não finge login.
    - **service_role key** → só no servidor, nunca no app/repo.
-4. Abrir **SQL Editor → New query**, colar `supabase/schema.sql` inteiro
+2. Abrir **SQL Editor → New query**, colar `supabase/schema.sql` inteiro
    e rodar. Confirmar que as tabelas `profiles`, `lineups`,
    `mural_messages`, `reports`, `subscriptions`, `news_items` e
    `push_subscriptions` foram criadas com RLS ligado.
-
-### Via API (quando houver PAT — para o Muse)
-
-- Gerar o PAT em https://supabase.com/dashboard/account/tokens
-  ("Generate new token", nome `muse-sao-paulo-prime`).
-- O PAT é mostrado **uma única vez**. Entregar via entrada segura do
-  Muse (nunca em chat, arquivo ou log).
-- Com o PAT, a Management API (`https://api.supabase.com/v1`) pode criar
-  o projeto: `POST /v1/projects` com `organization_id`, `name`,
-  `db_pass`, `region` (`sa-east-1`) e `plan: "free"`.
-- Sem PAT não há como o Muse criar o projeto sozinho — é por desenho
-  da Supabase, não falta de tentativa.
+3. **Admin:** depois do primeiro login do Zed, rodar no SQL Editor o
+   `UPDATE` do bloco ADMIN no fim de `supabase/schema.sql` para marcar
+   `is_admin = true` no perfil de `zedtricolor@gmail.com`. A senha do
+   admin é definida pelo Zed no Supabase Auth (Authentication → Users →
+   Add user) ou por entrada segura — nunca vai para o código ou o repo.
 
 ## 2. Login com Google
 
@@ -39,8 +29,9 @@ Caminho legítimo, sem inventar credencial:
    OAuth consent screen** → tipo External, nome "São Paulo Prime".
 2. **Credentials → Create OAuth client ID → Web application**.
 3. Authorized redirect URIs (usar o endereço gratuito, sem domínio próprio):
-   - `https://saopauloprime.pages.dev/auth/callback`
-   - `https://SEU-PROJETO.supabase.co/auth/v1/callback`
+   - `https://saopauloprime.pages.dev/login.html` (é para cá que o app
+     manda o usuário depois do Google — `public/login.html` lê a sessão)
+   - `https://sldwwwbghyalxukpsqms.supabase.co/auth/v1/callback`
 4. Copiar Client ID e Client Secret.
 5. Supabase → **Authentication → Sign-in Providers → Google** → ligar,
    colar Client ID/Secret.
@@ -62,7 +53,8 @@ Sem domínio próprio o login funciona igual — o redirect usa o
 3. Copiar **Access Token de teste** (`TEST-...`) e **Public Key de teste**.
 4. Entregar via entrada segura do Muse — nunca em chat.
 5. Criar a assinatura de teste com o esqueleto em
-   `payments/mercado-pago/preapproval.js` (R$ 4,90/mês, `auto_recurring`).
+   `payments/mercado-pago/preapproval.js` (R$ 9,90/mês, `auto_recurring`;
+   anual R$ 97 à vista é um pagamento único, não recorrência).
 6. Webhook: cadastrar no painel do Mercado Pago a URL
    `https://saopauloprime.pages.dev/api/mp-webhook` e guardar o segredo
    em `MERCADO_PAGO_WEBHOOK_SECRET`.
