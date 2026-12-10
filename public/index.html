@@ -4,32 +4,119 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>São Paulo Prime — A casa da torcida tricolor</title>
-  <meta name="description" content="São Paulo Prime — app de torcedores do São Paulo Futebol Clube (não oficial). Notícias, jogos, escalação e mural.">
+  <meta name="description" content="São Paulo Prime — app de torcedores do São Paulo Futebol Clube (não oficial). Centenas de conteúdos das mais variadas fontes sobre o time, reunidos em um só lugar: notícias, jogos, tabela, escalação do torcedor e mural.">
   <meta name="theme-color" content="#c8102e">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon-512.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
+  <link rel="apple-touch-icon" href="/icons/icon-512.jpg">
   <style>
-    :root { --red:#c8102e; --black:#111; --white:#fff; }
-    body { margin:0; font-family: system-ui, sans-serif; background:#111; color:#fff; }
-    header { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
-    main { max-width: 640px; margin: 0 auto; padding: 48px 20px; text-align: center; }
-    h1 { font-size: 2.4rem; margin: .2em 0; }
+    :root { --red:#c8102e; --red-dark:#9c0c24; --black:#111; --dark:#1a1a1a; --white:#fff; --grey:#bbb; --card:#1e1e1e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--black); color:var(--white); line-height:1.6; }
+    .stripe { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+    header.top { text-align:center; padding: 36px 0 8px; }
+    header.top img { width:128px; height:128px; border-radius:28px; box-shadow: 0 8px 30px rgba(0,0,0,.6); background:#fff; }
+    h1 { font-size: 2.4rem; margin: .4em 0 .1em; line-height:1.1; }
     h1 span { color: var(--red); }
-    p { color: #ddd; line-height: 1.6; }
-    .tag { display:inline-block; border:1px solid #c8102e; color:#fff; border-radius:999px; padding:6px 14px; margin-top:16px; }
-    footer { color:#999; font-size:.85rem; margin-top:48px; }
+    .slogan { font-size:1.15rem; color:var(--grey); margin:.2em 0 1em; }
+    .btn { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; border-radius:999px; padding:14px 28px; font-size:1.05rem; border:0; cursor:pointer; }
+    .btn:hover { background:var(--red-dark); }
+    .btn.ghost { background:transparent; border:2px solid #fff; }
+    .btn-row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:20px 0; }
+    .note { font-size:.9rem; color:#999; text-align:center; }
+    section { padding: 28px 0; }
+    h2 { font-size:1.5rem; margin:.2em 0 .6em; }
+    .features { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width:520px){ .features{ grid-template-columns:1fr; } }
+    .feat { background:var(--card); border:1px solid #2c2c2c; border-radius:14px; padding:16px; }
+    .feat b { display:block; font-size:1.05rem; margin-bottom:4px; }
+    .feat p { margin:0; color:var(--grey); font-size:.95rem; }
+    .plans { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    @media (max-width:520px){ .plans{ grid-template-columns:1fr; } }
+    .plan { background:var(--card); border:2px solid #2c2c2c; border-radius:16px; padding:20px; text-align:center; position:relative; }
+    .plan.best { border-color:var(--red); }
+    .plan .badge { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--red); color:#fff; font-size:.8rem; font-weight:700; border-radius:999px; padding:3px 12px; white-space:nowrap; }
+    .plan .price { font-size:2rem; font-weight:800; margin:.2em 0; }
+    .plan .price small { font-size:1rem; font-weight:400; color:var(--grey); }
+    .plan p { margin:.3em 0; color:var(--grey); }
+    .plan .save { color:#7fd48a; font-weight:700; }
+    .howto ol { padding-left:20px; }
+    .howto li { margin-bottom:8px; }
+    footer { border-top:1px solid #2c2c2c; color:#999; font-size:.85rem; padding:24px 0 40px; text-align:center; }
+    footer a { color:#ddd; }
   </style>
 </head>
 <body>
-  <header></header>
-  <main>
-    <h1>São Paulo <span>Prime</span></h1>
-    <p>A casa da torcida tricolor.</p>
-    <p>O app está em beta fechado. Notícias, jogos, tabela, escalação do
-    torcedor e mural — em breve, neste endereço.</p>
-    <div class="tag">Beta fechado · gratuito no lançamento</div>
-    <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
-  </main>
+  <div class="stripe"></div>
+  <div class="wrap">
+    <header class="top">
+      <img src="/icons/icon-512.jpg" alt="Logomarca São Paulo Prime" width="128" height="128">
+      <h1>São Paulo <span>Prime</span></h1>
+      <p class="slogan">A casa da torcida tricolor.</p>
+      <p><strong>Tudo do Tricolor em um só lugar.</strong> Centenas de conteúdos
+      das mais variadas fontes relacionadas ao time, reunidos no app —
+      notícias, jogos, tabela, vídeos e bastidores — sempre com o link para
+      a fonte original dentro do app.</p>
+      <div class="btn-row">
+        <a class="btn" href="/login.html">Entrar / Criar conta</a>
+        <a class="btn ghost" href="#planos">Ver planos</a>
+      </div>
+      <p class="note">Lançamento em beta fechado — o login e a assinatura estão sendo liberados aos poucos.</p>
+    </header>
+
+    <section>
+      <h2>O que tem no app</h2>
+      <div class="features">
+        <div class="feat"><b>📰 Notícias do Tricolor</b><p>Manchete e resumo de tudo que sai sobre o São Paulo, com link para a matéria original.</p></div>
+        <div class="feat"><b>⚽ Jogos e tabela</b><p>Próximos jogos, resultados, estatísticas da partida e a tabela do Brasileirão sempre visível.</p></div>
+        <div class="feat"><b>🎯 Escalação do torcedor</b><p>Monte a sua escalação, salve e compartilhe com a torcida.</p></div>
+        <div class="feat"><b>💬 Mural da Torcida</b><p>O lugar para comentar, debater e vibrar junto com outros tricolores.</p></div>
+        <div class="feat"><b>🥅 Vídeos dos gols</b><p>Os gols e melhores momentos do canal oficial, dentro do app.</p></div>
+        <div class="feat"><b>🌱 Crias de Cotia</b><p>Notícias da base e o futuro do Tricolor.</p></div>
+        <div class="feat"><b>👩 São Paulo Feminino</b><p>Notícias, jogos e resultados do time feminino.</p></div>
+        <div class="feat"><b>🏛️ Política Tricolor</b><p>Bastidores, finanças e decisões do clube, explicados com fonte.</p></div>
+      </div>
+    </section>
+
+    <section id="planos">
+      <h2>Planos</h2>
+      <div class="plans">
+        <div class="plan">
+          <b>Mensal</b>
+          <div class="price">R$ 9,90<small>/mês</small></div>
+          <p>Acesso completo ao app, sem fidelidade.</p>
+          <a class="btn" href="/login.html">Assinar mensal</a>
+        </div>
+        <div class="plan best">
+          <span class="badge">Melhor valor</span>
+          <b>Anual</b>
+          <div class="price">R$ 97<small> à vista / 1 ano</small></div>
+          <p>Equivale a <strong>R$ 8,08/mês</strong>.</p>
+          <p class="save">Economia de R$ 21,80 (18%)</p>
+          <a class="btn" href="/login.html">Assinar anual</a>
+        </div>
+      </div>
+      <p class="note">Pagamento via Mercado Pago. Cancele quando quiser.</p>
+    </section>
+
+    <section class="howto">
+      <h2>Como começar</h2>
+      <ol>
+        <li>Toque em <strong>Entrar / Criar conta</strong> e crie sua conta com Google.</li>
+        <li>Escolha o plano mensal ou anual.</li>
+        <li>Pronto: notícias, jogos, escalação e mural no seu bolso.</li>
+      </ol>
+    </section>
+
+    <footer>
+      São Paulo Prime — app de torcedores, <strong>não oficial</strong>.
+      Não afiliado ao São Paulo Futebol Clube e não fala em nome do clube.
+      “São Paulo”, “SPFC” e o escudo são marcas do clube.<br>
+      Dúvidas? Fale com a gente pelo Instagram
+      <a href="https://www.instagram.com/saopauloprime.app">@saopauloprime.app</a>.
+    </footer>
+  </div>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
