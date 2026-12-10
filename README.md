@@ -21,7 +21,7 @@ Beta fechado, tudo no plano gratuito no começo.
 - Jogos, tabela, estatísticas e vídeos dos gols (canal oficial)
 - Crias de Cotia, São Paulo Feminino e Política Tricolor
 - Escalação do torcedor, mural e (em breve) chat com moderação Santo Paulo
-- Assinatura **R$ 9,90/mês** ou **R$ 97/ano à vista** (R$ 8,08/mês) via Mercado Pago (modo de teste por enquanto)
+- Assinatura **R$ 9,90/mês** ou **R$ 87/ano à vista** (R$ 7,25/mês) via Mercado Pago (modo de teste por enquanto)
 - Página de vendas em `public/index.html` e tela de login em `public/login.html` (Google via Supabase Auth; admin: zedtricolor@gmail.com)
 
 ## Endereço (gratuito, Cloudflare Pages)
