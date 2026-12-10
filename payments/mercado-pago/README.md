@@ -2,7 +2,7 @@
 
 Decisão do Zed (10/12/2026): **Mercado Pago, não Stripe.**
 
-- Preço: **R$ 9,90/mês** (anual R$ 97 à vista), Pix 0,99% ≈ R$ 0,10 → líquido ≈ R$ 9,80
+- Preço: **R$ 9,90/mês** (anual R$ 87 à vista), Pix 0,99% ≈ R$ 0,10 → líquido ≈ R$ 9,80
   (taxa conferida em 10/12/2026; pode mudar).
 - Pix Automático só para empresas com mais de 6 meses — no lançamento,
   cartão recorrente + Pix mês a mês com lembrete.
