@@ -1,4 +1,4 @@
-// Mercado Pago — assinatura de teste R$ 4,90/mês (preapproval)
+// Mercado Pago — assinatura de teste R$ 9,90/mês (preapproval)
 // ESQUELETO — não executa sozinho: precisa das credenciais de TESTE
 // (MERCADO_PAGO_ACCESS_TOKEN=TEST-...) via variável de ambiente.
 // Nunca colar chave no código, nunca cobrar de verdade nesta fase.
@@ -28,7 +28,7 @@ export async function createTestPreapproval({ accessToken, payerEmail, backUrl }
       auto_recurring: {
         frequency: 1,
         frequency_type: 'months',
-        transaction_amount: 4.9,
+        transaction_amount: 9.9,
         currency_id: 'BRL',
       },
       payer_email: payerEmail,
