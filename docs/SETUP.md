@@ -54,7 +54,7 @@ Sem domínio próprio o login funciona igual — o redirect usa o
 4. Entregar via entrada segura do Muse — nunca em chat.
 5. Criar a assinatura de teste com o esqueleto em
    `payments/mercado-pago/preapproval.js` (R$ 9,90/mês, `auto_recurring`;
-   anual R$ 97 à vista é um pagamento único, não recorrência).
+   anual R$ 87 à vista é um pagamento único, não recorrência).
 6. Webhook: cadastrar no painel do Mercado Pago a URL
    `https://saopauloprime.pages.dev/api/mp-webhook` e guardar o segredo
    em `MERCADO_PAGO_WEBHOOK_SECRET`.
