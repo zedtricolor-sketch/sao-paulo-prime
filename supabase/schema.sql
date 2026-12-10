@@ -64,7 +64,7 @@ create table if not exists public.subscriptions (
   preapproval_id text,
   status text not null default 'pending'
     check (status in ('pending','authorized','active','paused','cancelled','expired')),
-  plan_amount_cents integer not null default 990, -- R$ 9,90/mês (anual: R$ 97 à vista = 9700 cents, plano separado)
+  plan_amount_cents integer not null default 990, -- R$ 9,90/mês (anual: R$ 87 à vista = 8700 cents, plano separado)
   currency text not null default 'BRL',
   current_period_start timestamptz,
   current_period_end timestamptz,
