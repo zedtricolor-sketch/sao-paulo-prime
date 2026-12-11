@@ -1,52 +1,61 @@
 /* ============================================================
-   São Paulo Prime — screens-mais.js (frente d, rev. fórum)
-   Tela Mais: seções Cotia / Feminino / Política, montador de
-   escalação, FÓRUM da torcida, Comunidade (WhatsApp fechado),
-   assinatura, conta e painel admin.
+   São Paulo Prime — screens-mais.js (rodada 2: hierarquia)
+   Tela Mais com hub + subseções navegáveis (botão "Voltar").
    Registra por cima do stub em app.js via App.registerScreen.
-   Carregar DEPOIS de app.js (ver INTEGRATION.md).
+   Carregar DEPOIS de app.js.
 
-   MUDANÇA DE ESCOPO (2026-12-10): o Mural da Torcida chat-style
-   SAIU do app. Não há mais leitura/escrita da tabela do mural nem
-   denúncia com message_id neste arquivo. No lugar entra o FÓRUM
-   (tópicos/threads por assunto) e o slot Comunidade. A comunidade
-   em tempo real fica FORA do app, no WhatsApp fechado para
-   assinantes — o app só mostra o convite para quem é assinante.
+   ESTRUTURA
+   - Hub: Central do torcedor (Fórum, Setoristas & Vídeos,
+     Montar escalação, Área do Admin só p/ admin), Universo
+     Tricolor (Cotia / Feminino / Política), Comemoração de gol,
+     O Clube, Ingressos, Assinatura, Comunidade, Seu perfil.
+   - Subvisões (com "Voltar" para o hub): fórum, setoristas,
+     escalação, admin e cada seção do Universo Tricolor.
+   - O conteúdo longo (listas de notícias, fórum, formulário de
+     escalação) vive nas subvisões; o hub só tem menu e blocos
+     curtos.
 
-   Fontes de dados — NADA inventado:
-   - Seções e elenco: seed.json (sections.cotia/feminino/politica,
-     players). Política parada em 25/nov/2026 no seed: avisado na tela.
-   - Escalações: Supabase public.lineups via App.data.supa()
-     (user_id = usuário logado; ler públicas ou próprias, só o dono
-     edita/apaga — RLS).
-   - Fórum: Supabase public.forum_topics / public.forum_posts /
-     public.forum_reports (migração port/migrations/001_forum.sql).
-     O fórum começa VAZIO — nenhum tópico de seed.
-     Se as tabelas ainda não existirem no banco, a tela mostra o
-     estado honesto "O fórum está sendo ativado — volte em breve"
-     em vez de erro cru.
-   - Comunidade: Supabase public.subscriptions — só mostra o
-     convite do WhatsApp para assinatura com status 'active'. O
-     link de convite AINDA NÃO EXISTE (o Zed vai criar e passar
-     depois): o slot mostra o placeholder "Link de convite em
-     breve" e NENHUMA URL é inventada.
-   - Denúncia do fórum: public.forum_reports (topic_id OU post_id,
-     reporter_id, reason). Não usa public.reports (aquela é do
-     mural extinto: message_id NOT NULL para a tabela do mural).
-   - Assinatura: MODO PROTÓTIPO (R$ 9,90/mês, R$ 87/ano), sem
-     checkout real — Mercado Pago TEST pendente.
-   - Painel admin: SÓ quando App.data.isAdmin() for true.
+   REAPROVEITADO (não reconstruído)
+   - Fórum: tabelas forum_topics / forum_posts / forum_reports
+     (migração 001_forum.sql, já aplicada em produção).
+   - Setoristas: tenta embutir o renderizador exposto por
+     screens-setoristas.js (window.SPPSetoristas.render ou
+     App.renderSetoristasView); se não existir, o botão abre a
+     aba Setoristas (App.showScreen('setoristas')).
+   - Comunidade: slot do WhatsApp fechado, só para assinantes
+     ativos (public.subscriptions); sem link inventado.
+   - Admin: gating por App.data.isAdmin() (profiles.is_admin).
+   - Comemoração: fanfarra SINTETIZADA via WebAudio + confetes
+     em CSS. Nenhuma gravação oficial é usada.
 
-   MODERAÇÃO (banco, ver 001_forum.sql): admin (profiles.is_admin)
-   pode fixar/desafixar, fechar/reabrir e excluir tópico/post de
-   qualquer usuário. A trava real é uma trigger BEFORE INSERT OR
-   UPDATE que bloqueia mudança de is_pinned/is_closed/is_deleted
-   por quem não é admin; o GRANT por coluna inclui as flags no
-   UPDATE justamente para o admin usar o app. Se o banco negar,
-   o app mostra o erro honestamente, sem inventar contorno.
+   Fontes de dados — nada inventado: seções e elenco vêm do
+   arquivo de dados do app; escalações e fórum vêm do Supabase
+   via App.data.supa(); assinatura em "em breve" (checkout real
+   ainda não ligado — sem botão e sem status interno na tela).
    ============================================================ */
 (function () {
   'use strict';
+
+  /* ---------- Estilo e fonte próprios da tela Mais ---------- */
+  // screens-mais.css não está ligado no index.html do app (só o
+  // screens-setoristas-mais.css compartilhado está); o link é
+  // injetado aqui para não tocar em arquivos de outras frentes.
+  (function ensureMaisAssets() {
+    if (!document.querySelector('link[data-spp-mais-css]')) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = './screens-mais.css';
+      l.setAttribute('data-spp-mais-css', '1');
+      document.head.appendChild(l);
+    }
+    if (!document.querySelector('link[data-spp-archivo]')) {
+      var f = document.createElement('link');
+      f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap';
+      f.setAttribute('data-spp-archivo', '1');
+      document.head.appendChild(f);
+    }
+  })();
 
   var FORMATIONS = {
     '4-3-3': { GOL: 1, DEF: 4, MEI: 3, ATA: 3 },
@@ -58,7 +67,6 @@
   };
   var GROUP_LABEL = { GOL: 'Goleiro', DEF: 'Defesa', MEI: 'Meio-campo', ATA: 'Ataque' };
   var SECTION_INITIAL = 8; // notícias mostradas antes de "ver mais"
-  var DAY_MS = 24 * 60 * 60 * 1000;
 
   var FORUM_CATEGORIES = [
     { id: 'jogos', label: 'Jogos' },
@@ -98,15 +106,103 @@
   }
 
   // Erro de tabela inexistente (migração ainda não aplicada):
-  // PostgREST devolve PGRST205 ("Could not find the table ... in the
-  // schema cache"); SQL direto devolveria 42P01. Nos dois casos o
-  // fórum ainda está sendo ativado — estado honesto, não erro cru.
+  // PostgREST devolve PGRST205; SQL direto devolveria 42P01.
   function isMissingTableError(err) {
     if (!err) return false;
     if (err.code === '42P01' || err.code === 'PGRST205') return true;
     return /could not find the table|does not exist/i.test(err.message || '');
   }
 
+  /* ---------- Comemoração de gol (fanfarra sintetizada) ---------- */
+  var goalPlaying = false;
+
+  function playFanfare() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      // Fanfarra curta em dó maior, voz de "metais" (triângulo +
+      // quadrada suave) + grave de impacto. Nada de gravação.
+      var seq = [
+        { f: 523.25, t: 0.00, d: 0.16 },
+        { f: 659.25, t: 0.14, d: 0.16 },
+        { f: 783.99, t: 0.28, d: 0.16 },
+        { f: 1046.50, t: 0.42, d: 0.34 },
+        { f: 783.99, t: 0.80, d: 0.14 },
+        { f: 1046.50, t: 0.94, d: 0.55 },
+        { f: 1318.51, t: 0.94, d: 0.55 }
+      ];
+      seq.forEach(function (n) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = (n.f >= 1318.51) ? 'triangle' : 'square';
+        o.frequency.value = n.f;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + n.t);
+        g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + n.t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.t + n.d);
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime + n.t);
+        o.stop(ctx.currentTime + n.t + n.d + 0.05);
+      });
+      // Grave de impacto no início.
+      var boom = ctx.createOscillator();
+      var bg = ctx.createGain();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(150, ctx.currentTime);
+      boom.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.35);
+      bg.gain.setValueAtTime(0.22, ctx.currentTime);
+      bg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+      boom.connect(bg).connect(ctx.destination);
+      boom.start(ctx.currentTime);
+      boom.stop(ctx.currentTime + 0.45);
+      setTimeout(function () { ctx.close(); }, 2200);
+    } catch (e) { /* sem som: só o visual */ }
+  }
+
+  function playGoalCelebration() {
+    if (goalPlaying) return;
+    goalPlaying = true;
+    var reduced = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var overlay = document.createElement('div');
+    overlay.className = 'mais-goal-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-label', 'Gol do São Paulo!');
+    var html = '<div class="mais-goal-inner">' +
+      '<div class="mais-goal-word">GOOOL!</div>' +
+      '<div class="mais-goal-sub">DO SÃO PAULO!</div>' +
+      '<p class="mais-goal-hint">Toque para fechar</p></div>';
+    if (!reduced) {
+      var colors = ['#d5001c', '#ffffff', '#ffd21f', '#111111'];
+      var confetti = '';
+      for (var i = 0; i < 56; i++) {
+        var left = (Math.random() * 100).toFixed(1);
+        var delay = (Math.random() * 0.9).toFixed(2);
+        var dur = (2.2 + Math.random() * 1.6).toFixed(2);
+        var size = (6 + Math.floor(Math.random() * 8));
+        var color = colors[i % colors.length];
+        var round = (i % 3 === 0) ? '50%' : '2px';
+        confetti += '<span class="mais-confetti" style="left:' + left + '%;' +
+          'animation-delay:' + delay + 's;animation-duration:' + dur + 's;' +
+          'width:' + size + 'px;height:' + (size * 0.6).toFixed(0) + 'px;' +
+          'background:' + color + ';border-radius:' + round + '"></span>';
+      }
+      html += '<div class="mais-confetti-layer" aria-hidden="true">' + confetti + '</div>';
+    }
+    overlay.innerHTML = html;
+    overlay.addEventListener('click', function () {
+      overlay.remove();
+      goalPlaying = false;
+    });
+    document.body.appendChild(overlay);
+    playFanfare();
+    setTimeout(function () {
+      if (overlay.parentNode) overlay.remove();
+      goalPlaying = false;
+    }, reduced ? 2200 : 3600);
+  }
+
+  /* ---------- Cartões de notícia / seção ---------- */
   function newsCard(item) {
     var img = item.imageUrl
       ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
@@ -120,27 +216,19 @@
         'rel="noopener noreferrer">Ler na fonte ↗</a>' : '') + '</p></article>';
   }
 
-  function sectionHtml(key, title, desc, sec, seedDate) {
+  function sectionHtml(key, title, desc, sec) {
     var items = (sec && Array.isArray(sec.items)) ? sec.items : [];
-    var html = '<section class="mais-section"><h3>' + esc(title) + '</h3>' +
-      '<p class="muted small">' + esc(desc) + '</p>';
+    var html = '<p class="muted small">' + esc(desc) + '</p>';
     if (items.length) {
       var newest = items.reduce(function (acc, it) {
         return (!acc || (it.publishedAt && it.publishedAt > acc)) ? it.publishedAt : acc;
       }, null);
       if (newest) {
-        var ageDays = seedDate && !isNaN(new Date(newest).getTime())
-          ? Math.round((new Date(seedDate) - new Date(newest)) / DAY_MS) : null;
-        if (ageDays !== null && ageDays > 7) {
-          html += '<div class="notice warn">Seção desatualizada: última notícia de ' +
-            fmtDate(newest) + ' (' + ageDays + ' dias antes da extração do seed). ' +
-            'O refresh de seções não concluiu depois disso.</div>';
-        } else {
-          html += '<p class="small muted">Última notícia: ' + fmtDate(newest) + '.</p>';
-        }
+        html += '<p class="small muted">Última notícia: ' + fmtDate(newest) + '.</p>';
       }
     }
-    // Jogos/resultados (só o Feminino tem no seed: 1 resultado, 0 futuros).
+    // Jogos/resultados (só o Feminino tem no arquivo de dados:
+    // 1 resultado, 0 próximos).
     var results = (sec && Array.isArray(sec.results)) ? sec.results : [];
     var upcoming = (sec && Array.isArray(sec.upcoming)) ? sec.upcoming : [];
     if (results.length || upcoming.length) {
@@ -162,7 +250,7 @@
     }
     if (!items.length) {
       html += '<div class="empty-state"><b>Sem notícias nesta seção</b>' +
-        'Nenhum item registrado no seed.</div>';
+        'Nenhuma notícia por aqui no momento.</div>';
     } else {
       html += '<div class="mais-news" data-section="' + esc(key) + '">' +
         items.map(function (it, i) {
@@ -175,9 +263,21 @@
           items.length + ' notícias)</button>';
       }
     }
-    return html + '</section>';
+    return html;
   }
 
+  function sectionMeta(sec) {
+    var items = (sec && Array.isArray(sec.items)) ? sec.items : [];
+    var newest = items.reduce(function (acc, it) {
+      return (!acc || (it.publishedAt && it.publishedAt > acc)) ? it.publishedAt : acc;
+    }, null);
+    return {
+      count: items.length,
+      newest: newest ? fmtDate(newest) : ''
+    };
+  }
+
+  /* ---------- Montador de escalação (formulário) ---------- */
   function slotSelectsHtml(formation, players) {
     var spec = FORMATIONS[formation] || FORMATIONS['4-3-3'];
     var html = '';
@@ -216,6 +316,7 @@
       '</div></article>';
   }
 
+  /* ---------- Fórum: peças ---------- */
   function reportFormHtml(target, id) {
     return '<div class="mais-report-form" hidden>' +
       '<label class="small">Motivo da denúncia ' +
@@ -250,7 +351,7 @@
         ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-edit" ' +
           'data-post-id="' + esc(p.id) + '">Editar</button>' +
           '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-delete" ' +
-          'data-post-id="' + esc(p.id) + '">Apagar</button>'
+            'data-post-id="' + esc(p.id) + '">Apagar</button>'
         : (isAdmin
           ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-delete" ' +
             'data-post-id="' + esc(p.id) + '">Excluir (admin)</button>'
@@ -276,38 +377,159 @@
     box.innerHTML = '<div class="notice ' + kind + '">' + esc(text) + '</div>';
   }
 
-  App.registerScreen('mais', async function (el) {
-    el.innerHTML = '<h2>Mais</h2><div class="loading">Carregando…</div>';
-    var seed = await App.data.loadSeed();
-    var user = App.data.getUser();
-    var sections = (seed && seed.sections) || {};
-    var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
-    var seedDate = seed && seed.generated_at;
-    var prices = (App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
-    var sub = App.data.getSubscription() || { status: 'prototype' };
-    var isAdmin = App.data.isAdmin();
-    var formation = '4-3-3';
+  /* ---------- Hub + subvisões ---------- */
+  function backButton() {
+    return '<button type="button" class="btn btn-ghost btn-small mais-back" ' +
+      'data-action="mais-back">← Voltar</button>';
+  }
 
-    // Estado do fórum (só nesta renderização; o router recria a tela
-    // a cada abertura da aba, então não há estado velho acumulado).
-    var forum = { filter: 'todas', topics: [], replyCounts: {}, notReady: false, openTopic: null };
+  function hubHtml(ctx) {
+    var cotia = sectionMeta(ctx.sections.cotia);
+    var fem = sectionMeta(ctx.sections.feminino);
+    var pol = sectionMeta(ctx.sections.politica);
+    var h = '<h2>Mais</h2><div data-notice></div>';
 
-    var html = '<h2>Mais</h2><div data-notice></div>';
+    /* ---- Central do torcedor ---- */
+    h += '<section class="mais-hub-group" aria-label="Central do torcedor">' +
+      '<h3>Central do torcedor</h3>' +
+      '<div class="mais-menu">' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--red" ' +
+        'data-action="mais-nav" data-view="forum"><span>FÓRUM</span>' +
+        '<small>Conversa da torcida por assunto</small></button>' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
+        'data-action="mais-nav" data-view="setoristas"><span>SETORISTAS &amp; VÍDEOS</span>' +
+        '<small>YouTube, X e Instagram do Tricolor</small></button>' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
+        'data-action="mais-nav" data-view="lineup"><span>MONTAR ESCALAÇÃO</span>' +
+        '<small>Monte seu time ideal com o elenco</small></button>';
+    if (ctx.isAdmin) {
+      h += '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
+        'data-action="mais-nav" data-view="admin"><span>ÁREA DO ADMIN</span>' +
+        '<small>Moderação do fórum e números do app</small></button>';
+    }
+    h += '</div></section>';
 
-    /* ---- Seções ---- */
-    html += sectionHtml('cotia', 'Crias de Cotia',
-      'Notícias da base e de Cotia, com manchete, resumo, fonte e link.',
-      sections.cotia, seedDate);
-    html += sectionHtml('feminino', 'São Paulo Feminino',
-      'Notícias do time feminino, com jogos e resultados quando houver.',
-      sections.feminino, seedDate);
-    html += sectionHtml('politica', 'Política Tricolor',
-      'Política interna, finanças, cargos, decisões administrativas e crises.',
-      sections.politica, seedDate);
+    /* ---- Universo Tricolor ---- */
+    h += '<section class="mais-hub-group" aria-label="Universo Tricolor">' +
+      '<h3>Universo Tricolor</h3><div class="mais-menu">' +
+      '<button type="button" class="mais-tricolor-card" data-action="mais-nav" ' +
+        'data-view="section" data-arg="cotia"><strong>Crias de Cotia</strong>' +
+        '<span>Notícias da base e de Cotia</span>' +
+        '<small>' + cotia.count + ' notícias' +
+        (cotia.newest ? ' · última ' + esc(cotia.newest) : '') + '</small></button>' +
+      '<button type="button" class="mais-tricolor-card" data-action="mais-nav" ' +
+        'data-view="section" data-arg="feminino"><strong>São Paulo Feminino</strong>' +
+        '<span>Notícias do time feminino</span>' +
+        '<small>' + fem.count + ' notícias' +
+        (fem.newest ? ' · última ' + esc(fem.newest) : '') + '</small></button>' +
+      '<button type="button" class="mais-tricolor-card" data-action="mais-nav" ' +
+        'data-view="section" data-arg="politica"><strong>Política Tricolor</strong>' +
+        '<span>Política interna, finanças e decisões do clube</span>' +
+        '<small>' + pol.count + ' notícias' +
+        (pol.newest ? ' · última ' + esc(pol.newest) : '') + '</small></button>' +
+      '</div></section>';
 
-    /* ---- Montador de escalação ---- */
-    html += '<section class="mais-section"><h3>Montar escalação</h3>' +
-      '<p class="muted small">Escolha a formação e 11 jogadores do elenco do seed. ' +
+    /* ---- Comemoração de gol ---- */
+    h += '<section class="mais-hub-group" aria-label="Comemoração de gol">' +
+      '<h3>Comemoração de gol</h3>' +
+      '<div class="card mais-goal-card"><p><strong>É gol do Tricolor!</strong></p>' +
+      '<p class="small muted">Teste a comemoração: confetes na tela e a fanfarra do gol.</p>' +
+      '<button type="button" class="btn btn-block" data-action="mais-goal">' +
+      'Testar comemoração</button></div></section>';
+
+    /* ---- O Clube ---- */
+    h += '<section class="mais-hub-group" aria-label="O Clube">' +
+      '<h3>O Clube</h3>' +
+      '<div class="card mais-club">' +
+      '<img class="mais-club-crest" src="/icons/icon-512.jpg" alt="Escudo do São Paulo" ' +
+        'width="64" height="64">' +
+      '<div class="mais-club-info"><strong>São Paulo Futebol Clube</strong>' +
+      '<span>Fundado em 25/01/1930</span>' +
+      '<span>Estádio: MorumBIS</span></div></div>' +
+      '<div class="mais-titles" aria-label="Títulos">' +
+      '<span><strong>3×</strong> Mundial</span>' +
+      '<span><strong>3×</strong> Libertadores</span>' +
+      '<span><strong>6×</strong> Brasileirão</span>' +
+      '<span><strong>1×</strong> Copa do Brasil</span>' +
+      '<span><strong>1×</strong> Sul-Americana</span>' +
+      '<span><strong>22×</strong> Paulistão</span>' +
+      '</div></section>';
+
+    /* ---- Ingressos ---- */
+    h += '<section class="mais-hub-group" aria-label="Ingressos">' +
+      '<h3>Ingressos</h3>' +
+      '<div class="card"><p><strong>Venda exclusivamente online.</strong></p>' +
+      '<p class="small">Sócios-torcedores compram primeiro. O acesso ao estádio ' +
+      'usa cadastro facial — faça o seu antes do jogo.</p>' +
+      '<a class="btn btn-block" href="https://spfcticket.net" target="_blank" ' +
+        'rel="noopener noreferrer">spfcticket.net ↗</a></div></section>';
+
+    /* ---- Assinatura ---- */
+    h += '<section class="mais-hub-group" aria-label="Assinatura">' +
+      '<h3>Assinatura</h3>' +
+      '<div class="mais-sub-card">' +
+      '<span class="mais-sub-soon">Em breve</span>' +
+      '<p class="mais-sub-name">TRICOLOR PREMIUM</p>' +
+      '<p class="mais-sub-price">' + money(ctx.prices.monthly) + '<span>/mês</span></p>' +
+      '<p class="mais-sub-year">ou <strong>' + money(ctx.prices.yearly) + '</strong> à vista por 1 ano ' +
+      '<span class="mais-sub-save">Economize 27%</span></p>' +
+      '<p class="mais-sub-note">Assinaturas em breve — os planos aparecem aqui ' +
+      'assim que estiverem abertos.</p>' +
+      '</div></section>';
+
+    /* ---- Comunidade (WhatsApp fechado, só assinantes) ---- */
+    h += '<section class="mais-hub-group" aria-label="Comunidade">' +
+      '<h3>Comunidade</h3>' +
+      '<div data-community><div class="loading">Verificando sua assinatura…</div></div>' +
+      '</section>';
+
+    /* ---- Seu perfil ---- */
+    var displayName = (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.display_name) ||
+      (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.name) ||
+      (ctx.seed && ctx.seed.home && ctx.seed.home.profile && ctx.seed.home.profile.displayName) || '';
+    h += '<section class="mais-hub-group" aria-label="Seu perfil">' +
+      '<h3>Seu perfil</h3><div class="card">' +
+      (displayName ? '<p><strong>' + esc(displayName) + '</strong></p>' : '') +
+      '<p class="small">' + esc(ctx.user ? ctx.user.email : '') + '</p>' +
+      (ctx.isAdmin ? '<p><span class="badge">Administrador</span></p>' : '') +
+      '<button type="button" class="btn btn-ghost btn-block" data-action="logout">Sair da conta</button>' +
+      '</div></section>';
+
+    h += '<p class="muted small mais-footer">São Paulo Prime — app feito por torcedores, ' +
+      'para torcedores. Não é oficial.</p>';
+
+    return h;
+  }
+
+  var SECTION_TITLES = {
+    cotia: ['Crias de Cotia', 'Notícias da base e de Cotia, com manchete, resumo, fonte e link.'],
+    feminino: ['São Paulo Feminino', 'Notícias do time feminino, com jogos e resultados quando houver.'],
+    politica: ['Política Tricolor', 'Política interna, finanças, cargos, decisões administrativas e crises.']
+  };
+
+  function sectionViewHtml(key, sec) {
+    var meta = SECTION_TITLES[key] || [key, ''];
+    return backButton() + '<h2>' + esc(meta[0]) + '</h2><div data-notice></div>' +
+      sectionHtml(key, meta[0], meta[1], sec);
+  }
+
+  function forumViewHtml() {
+    return backButton() + '<h2>Fórum da Torcida</h2><div data-notice></div>' +
+      '<p class="muted small">Conversa por assunto: abra um tópico ou responda aos ' +
+      'que já existem. Seja respeitoso: tópicos e respostas podem ser denunciados ' +
+      'e moderados.</p>' +
+      '<div data-forum-list><div class="loading">Carregando fórum…</div></div>' +
+      '<div data-forum-detail hidden></div>';
+  }
+
+  function setoristasViewHtml() {
+    return backButton() + '<h2>Setoristas &amp; Vídeos</h2><div data-notice></div>' +
+      '<div data-setoristas-embed></div>';
+  }
+
+  function lineupViewHtml(formation, players) {
+    return backButton() + '<h2>Montar escalação</h2><div data-notice></div>' +
+      '<p class="muted small">Escolha a formação e 11 jogadores do elenco. ' +
       'A escalação salva fica na sua conta.</p>' +
       '<div class="card"><form data-form="lineup">' +
       '<label class="mais-field"><span>Nome da escalação</span>' +
@@ -321,68 +543,106 @@
       '<p class="muted small">Trocar a formação limpa os jogadores escolhidos.</p>' +
       '<button type="submit" class="btn btn-block">Salvar escalação</button>' +
       '</form></div>' +
-      '<div data-my-lineups><div class="loading">Carregando suas escalações…</div></div>' +
-      '</section>';
+      '<div data-my-lineups><div class="loading">Carregando suas escalações…</div></div>';
+  }
 
-    /* ---- Fórum ---- */
-    html += '<section class="mais-section"><h3>Fórum da Torcida</h3>' +
-      '<p class="muted small">Conversa por assunto: abra um tópico ou responda aos ' +
-      'que já existem. Seja respeitoso: tópicos e respostas podem ser denunciados ' +
-      'e moderados.</p>' +
-      '<div data-forum-list><div class="loading">Carregando fórum…</div></div>' +
-      '<div data-forum-detail hidden></div>' +
-      '</section>';
+  function adminViewHtml(admin) {
+    return backButton() + '<h2>Área do admin</h2><div data-notice></div>' +
+      '<div class="card">' +
+      '<p class="small muted">Conteúdo do app:</p>' +
+      '<p>Notícias: <strong>' + esc(admin.newsCount != null ? admin.newsCount : '—') + '</strong> · ' +
+      'Jogos: <strong>' + esc(admin.fixtureCount != null ? admin.fixtureCount : '—') + '</strong> · ' +
+      'Jogadores: <strong>' + esc(admin.playerCount != null ? admin.playerCount : '—') + '</strong> · ' +
+      'Escalações salvas: <strong>' + esc(admin.lineupCount != null ? admin.lineupCount : '—') + '</strong></p>' +
+      '<p class="small">Tópicos: <strong data-admin-forum-topics>…</strong> · ' +
+      'Respostas: <strong data-admin-forum-posts>…</strong> · ' +
+      'Denúncias abertas: <strong data-admin-forum-reports>…</strong></p>' +
+      '<div data-admin-forum-reports-list><div class="loading">Carregando denúncias do fórum…</div></div>' +
+      '</div>';
+  }
 
-    /* ---- Comunidade (WhatsApp fechado, só assinantes) ---- */
-    html += '<section class="mais-section"><h3>Comunidade</h3>' +
-      '<div data-community><div class="loading">Verificando sua assinatura…</div></div>' +
-      '</section>';
+  /* Hook do renderizador de Setoristas: usa o renderizador exposto
+     por screens-setoristas.js quando existir; senão, devolve false
+     e a subvisão mostra o atalho para a aba Setoristas. */
+  function tryEmbedSetoristas(container) {
+    if (window.SPPSetoristas && typeof window.SPPSetoristas.render === 'function') {
+      window.SPPSetoristas.render(container);
+      return true;
+    }
+    if (window.App && typeof window.App.renderSetoristasView === 'function') {
+      window.App.renderSetoristasView(container);
+      return true;
+    }
+    return false;
+  }
 
-    /* ---- Assinatura ---- */
-    html += '<section class="mais-section"><h3>Assinatura</h3><div class="card">' +
-      '<p><strong>Plano atual:</strong> ' +
-      (sub.plan ? esc(sub.plan) : 'nenhum plano ativo') +
-      ' <span class="badge grey">modo protótipo</span></p>' +
-      '<p>Mensal: <strong>' + money(prices.monthly) + '/mês</strong><br>' +
-      'Anual: <strong>' + money(prices.yearly) + '</strong> à vista (' +
-      money(prices.yearly / 12) + '/mês)</p>' +
-      '<p class="muted small">A assinatura real ainda não está ligada: o checkout ' +
-      '(Mercado Pago, modo teste) está pendente. Nenhuma cobrança é feita por aqui.</p>' +
-      '<button type="button" class="btn btn-block" disabled>Assinar (em breve)</button>' +
-      '</div></section>';
+  function setoristasFallbackHtml() {
+    return '<div class="card"><p><strong>Setoristas &amp; vídeos</strong></p>' +
+      '<p class="small">Canais de YouTube, perfis de X e Instagram que cobrem o ' +
+      'Tricolor, com os vídeos mais recentes para assistir dentro do app.</p>' +
+      '<button type="button" class="btn btn-block" data-action="mais-open-setoristas-tab">' +
+      'Abrir Setoristas</button></div>';
+  }
 
-    /* ---- Conta ---- */
-    var displayName = (user && user.user_metadata && user.user_metadata.display_name) ||
-      (user && user.user_metadata && user.user_metadata.name) ||
-      (seed && seed.home && seed.home.profile && seed.home.profile.displayName) || '';
-    html += '<section class="mais-section"><h3>Sua conta</h3><div class="card">' +
-      (displayName ? '<p><strong>' + esc(displayName) + '</strong></p>' : '') +
-      '<p class="small">' + esc(user ? user.email : '') + '</p>' +
-      '<p class="small muted">Admin: ' + (isAdmin ? 'sim' : 'não') + '</p>' +
-      '<button type="button" class="btn btn-ghost btn-block" data-action="logout">Sair da conta</button>' +
-      '</div></section>';
+  App.registerScreen('mais', async function (el) {
+    el.innerHTML = '<h2>Mais</h2><div class="loading">Carregando…</div>';
+    var seed = await App.data.loadSeed();
+    var user = App.data.getUser();
+    var sections = (seed && seed.sections) || {};
+    var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
+    var prices = (App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
+    var isAdmin = App.data.isAdmin();
+    var formation = '4-3-3';
 
-    /* ---- Painel admin ---- */
-    if (isAdmin) {
-      var admin = (seed && seed.admin_status) || {};
-      html += '<section class="mais-section"><h3>Painel do admin</h3><div class="card">' +
-        '<p class="small muted">Contagens do seed (extração do protótipo, ' +
-        fmtDate(seedDate) + '):</p>' +
-        '<p>Notícias: <strong>' + esc(admin.newsCount != null ? admin.newsCount : '—') + '</strong> · ' +
-        'Jogos: <strong>' + esc(admin.fixtureCount != null ? admin.fixtureCount : '—') + '</strong> · ' +
-        'Jogadores: <strong>' + esc(admin.playerCount != null ? admin.playerCount : '—') + '</strong> · ' +
-        'Escalações: <strong>' + esc(admin.lineupCount != null ? admin.lineupCount : '—') + '</strong></p>' +
-        '<p class="small">Tópicos no fórum: <strong data-admin-forum-topics>…</strong> · ' +
-        'Respostas: <strong data-admin-forum-posts>…</strong> · ' +
-        'Denúncias abertas: <strong data-admin-forum-reports>…</strong></p>' +
-        '<div data-admin-forum-reports-list><div class="loading">Carregando denúncias do fórum…</div></div>' +
-        '</div></section>';
+    // Navegação interna: o router recria a tela a cada abertura da
+    // aba, então o estado volta ao hub ao sair e voltar — esperado.
+    var view = { name: 'hub', arg: null };
+
+    // Estado do fórum (só nesta renderização).
+    var forum = { filter: 'todas', topics: [], replyCounts: {}, notReady: false, openTopic: null };
+
+    var ctx = {
+      seed: seed, user: user, sections: sections, prices: prices, isAdmin: isAdmin
+    };
+
+    function renderView() {
+      if (view.name === 'section') {
+        el.innerHTML = sectionViewHtml(view.arg, sections[view.arg]);
+        return;
+      }
+      if (view.name === 'forum') {
+        el.innerHTML = forumViewHtml();
+        loadForum();
+        return;
+      }
+      if (view.name === 'setoristas') {
+        el.innerHTML = setoristasViewHtml();
+        var box = el.querySelector('[data-setoristas-embed]');
+        if (box && !tryEmbedSetoristas(box)) {
+          box.innerHTML = setoristasFallbackHtml();
+        }
+        return;
+      }
+      if (view.name === 'lineup') {
+        el.innerHTML = lineupViewHtml(formation, players);
+        loadMyLineups();
+        return;
+      }
+      if (view.name === 'admin') {
+        el.innerHTML = adminViewHtml((seed && seed.admin_status) || {});
+        loadAdmin();
+        return;
+      }
+      el.innerHTML = hubHtml(ctx);
+      loadCommunity();
     }
 
-    html += '<p class="muted small">São Paulo Prime — app de torcedores, não oficial. ' +
-      'Não afiliado ao São Paulo Futebol Clube.</p>';
-
-    el.innerHTML = html;
+    function go(name, arg) {
+      view.name = name;
+      view.arg = arg || null;
+      renderView();
+      window.scrollTo({ top: 0 });
+    }
 
     /* ---- Carregar escalações do usuário ---- */
     function loadMyLineups() {
@@ -421,8 +681,8 @@
       if (detail) detail.hidden = true;
       box.hidden = false;
       if (forum.notReady) {
-        box.innerHTML = '<div class="empty-state"><b>O fórum está sendo ativado</b>' +
-          'As tabelas do fórum ainda não foram ligadas no banco. Volte em breve.</div>';
+        box.innerHTML = '<div class="empty-state"><b>O fórum está indisponível no momento</b>' +
+          'Tente novamente em breve.</div>';
         return;
       }
       var chips = '<div class="forum-filters" role="group" aria-label="Filtrar por categoria">' +
@@ -652,23 +912,22 @@
         'aqui para quem tem assinatura ativa.</p>' +
         '<p class="small">Planos: <strong>' + money(prices.monthly) + '/mês</strong> ou ' +
         '<strong>' + money(prices.yearly) + '</strong> à vista por 1 ano.</p>' +
-        '<p class="muted small">A assinatura real ainda não está ligada (checkout Mercado Pago, ' +
-        'modo teste, pendente). Quando estiver, assinar libera o convite aqui.</p>' +
+        '<p class="muted small">As assinaturas ainda não estão abertas. Quando ' +
+        'estiverem, assinar libera o convite aqui.</p>' +
         (note ? '<p class="muted small">' + esc(note) + '</p>' : '') +
         '</div>';
     }
 
-    /* ---- Painel admin: contagens do fórum + denúncias abertas ---- */
+    /* ---- Painel admin: números do fórum + denúncias abertas ---- */
     function loadAdmin() {
       if (!isAdmin) return Promise.resolve();
       var client;
       try { client = App.data.supa(); } catch (e) {
-        var t = el.querySelector('[data-admin-forum-topics]');
-        if (t) t.textContent = 'indisponível';
-        var p = el.querySelector('[data-admin-forum-posts]');
-        if (p) p.textContent = 'indisponível';
-        var r = el.querySelector('[data-admin-forum-reports]');
-        if (r) r.textContent = 'indisponível';
+        ['[data-admin-forum-topics]', '[data-admin-forum-posts]', '[data-admin-forum-reports]']
+          .forEach(function (sel) {
+            var n = el.querySelector(sel);
+            if (n) n.textContent = 'indisponível';
+          });
         return Promise.resolve();
       }
       function setCount(sel, table, filters) {
@@ -692,8 +951,7 @@
           .then(function (res) {
             if (res.error) {
               if (isMissingTableError(res.error)) {
-                repBox.innerHTML = '<p class="small muted">O fórum está sendo ativado — ' +
-                  'sem denúncias por enquanto.</p>';
+                repBox.innerHTML = '<p class="small muted">Denúncias indisponíveis no momento.</p>';
                 return;
               }
               repBox.innerHTML = '<p class="small muted">Denúncias indisponíveis: ' +
@@ -713,10 +971,7 @@
       return Promise.resolve();
     }
 
-    loadMyLineups();
-    loadForum();
-    loadCommunity();
-    loadAdmin();
+    renderView();
 
     /* ---- Interações (delegadas; atribuição, não addEventListener,
           para não acumular listeners a cada re-render da tela) ---- */
@@ -724,6 +979,26 @@
       var t = ev.target.closest ? ev.target.closest('[data-action]') : null;
       if (!t || !el.contains(t)) return;
       var action = t.getAttribute('data-action');
+
+      if (action === 'mais-back') {
+        go('hub');
+        return;
+      }
+
+      if (action === 'mais-nav') {
+        go(t.getAttribute('data-view'), t.getAttribute('data-arg'));
+        return;
+      }
+
+      if (action === 'mais-goal') {
+        playGoalCelebration();
+        return;
+      }
+
+      if (action === 'mais-open-setoristas-tab') {
+        App.showScreen('setoristas');
+        return;
+      }
 
       if (action === 'mais-show-all') {
         var sec = t.getAttribute('data-section');
@@ -799,7 +1074,6 @@
         c.from('forum_topics').update(patch).eq('id', topicId)
           .then(function (res) {
             if (res.error) {
-              // Trigger do banco trava flag para não-admin; erro honesto.
               showNotice(el, 'error', 'Não foi possível ' +
                 (isPin ? (currently ? 'desafixar' : 'fixar') : (currently ? 'reabrir' : 'fechar')) +
                 ': ' + res.error.message);
@@ -960,7 +1234,7 @@
           .then(function (res) {
             if (res.error) {
               if (isMissingTableError(res.error)) {
-                showNotice(el, 'error', 'O fórum está sendo ativado — denúncias ainda não disponíveis.');
+                showNotice(el, 'error', 'Denúncias indisponíveis no momento.');
               } else {
                 showNotice(el, 'error', 'Não foi possível registrar a denúncia: ' + res.error.message);
               }
@@ -1053,7 +1327,7 @@
         }).then(function (res) {
           if (res.error) {
             if (isMissingTableError(res.error)) {
-              showNotice(el, 'error', 'O fórum está sendo ativado — volte em breve para criar tópicos.');
+              showNotice(el, 'error', 'O fórum está indisponível no momento — volte em breve para criar tópicos.');
             } else {
               showNotice(el, 'error', 'Não foi possível criar o tópico: ' + res.error.message);
             }
@@ -1087,7 +1361,7 @@
         }).then(function (res) {
           if (res.error) {
             if (isMissingTableError(res.error)) {
-              showNotice(el, 'error', 'O fórum está sendo ativado — volte em breve para responder.');
+              showNotice(el, 'error', 'O fórum está indisponível no momento — volte em breve para responder.');
             } else {
               // Inclui o caso de tópico fechado (policy do banco barra
               // resposta em tópico fechado): erro honesto do banco.
