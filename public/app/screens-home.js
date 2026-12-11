@@ -174,7 +174,7 @@
       var imgTag = '';
       if (isUsableImg(img)) {
         imgTag = '<img src="' + esc(img) + '" alt="" loading="eager" decoding="async" width="800" height="450"' +
-          ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
+          ' onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">';
       }
       return '<div class="news-media' + (imgTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
         imgTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
@@ -182,7 +182,7 @@
     var thumbTag = '';
     if (isUsableImg(img)) {
       thumbTag = '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144"' +
-        ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
+        ' onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">';
     }
     return '<div class="news-thumb' + (thumbTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
       thumbTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
@@ -581,7 +581,7 @@
       var media = '<span class="home-universe-media' + (isUsableImg(img) ? '' : ' show-fallback') +
         '" style="--fb:' + gradientFor(item.headline || title) + '">' +
         (isUsableImg(img)
-          ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144" onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">'
+          ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
           : '') +
         '<span class="news-fallback" aria-hidden="true">SPFC</span></span>';
       var meta = [item.sourceName, item.publishedAt ? relTime(item.publishedAt) : '']
