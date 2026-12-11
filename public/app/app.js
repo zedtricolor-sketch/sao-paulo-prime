@@ -755,10 +755,6 @@
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
-      drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e som de estádio') +
-      (state.isAdmin
-        ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno')
-        : '') +
       '<hr class="drawer-sep">' +
       '<button type="button" class="drawer-item" data-drawer="tema">' +
       '<span class="drawer-item-ic"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
@@ -766,6 +762,10 @@
       '<span class="drawer-item-text"><strong>Tema</strong>' +
       '<small data-theme-label>' + (currentTheme() === 'light' ? 'Tema claro' : 'Tema escuro') +
       '</small></span><span class="drawer-item-chev" aria-hidden="true">›</span></button>' +
+      drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e som de estádio') +
+      (state.isAdmin
+        ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno')
+        : '') +
       '<hr class="drawer-sep">' +
       drawerItem('sair', 'sair', 'Sair', '', ' drawer-item--logout') +
       '</nav>';
