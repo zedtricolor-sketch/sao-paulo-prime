@@ -143,5 +143,24 @@
   <script src="./screens-jogos.js" onerror="window.__sppScreenError && window.__sppScreenError('jogos')"></script>
   <script src="./screens-setoristas.js" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
   <script src="./screens-mais.js" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
+  <script>
+    // Registra o service worker também dentro do app (antes só a
+    // página de vendas registrava) e força a checagem de update na
+    // abertura. Se um SW novo assumir o controle de uma página que
+    // já estava controlada, recarrega uma única vez para a
+    // correção valer já nesta abertura (sem loop).
+    if ('serviceWorker' in navigator) {
+      var hadController = !!navigator.serviceWorker.controller;
+      var swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || swReloaded) return;
+        swReloaded = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('/sw.js').then(function (reg) {
+        if (reg && reg.update) reg.update().catch(function () {});
+      }).catch(function () {});
+    }
+  </script>
 </body>
 </html>
