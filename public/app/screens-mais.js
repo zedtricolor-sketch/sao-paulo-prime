@@ -1,29 +1,42 @@
 /* ============================================================
-   São Paulo Prime — screens-mais.js (rodada 2: hierarquia)
-   Tela Mais com hub + subseções navegáveis (botão "Voltar").
+   São Paulo Prime — screens-mais.js (rodada visual 2)
+   Hub "Mais" (sai da navegação; continua acessível em #/mais)
+   + subvisões navegáveis (botão "Voltar") e páginas próprias.
    Registra por cima do stub em app.js via App.registerScreen.
    Carregar DEPOIS de app.js.
 
-   ESTRUTURA
-   - Hub: Central do torcedor (Fórum, Setoristas & Vídeos,
-     Elenco, Montar escalação — link para a aba Escalação —,
-     Área do Admin só p/ admin), Universo Tricolor (Cotia /
-     Feminino / Política), Comemoração de gol, O Clube,
-     Ingressos, Assinatura, Comunidade, Seu perfil.
-   - Subvisões (com "Voltar" para o hub): fórum, setoristas,
-     admin e cada seção do Universo Tricolor. O montador antigo
-     de 11 dropdowns foi REMOVIDO (rodada 2, integrador): a
-     Escalação vive na aba própria reconstruída (campo + sheet).
+   DESTINOS (rodada visual 2 — nenhum conteúdo órfão)
+   - Fórum: subvisão aqui + App.renderForum(el) p/ a aba nova
+     (worker A); rotas #/mais/forum e #/forum (fallback).
+   - YouTube (ex-Setoristas): subvisão aqui embutindo
+     App.renderYoutube; tela própria na rota interna
+     'setoristas'; rotas #/mais/youtube e #/youtube.
+   - Elenco: página própria #/elenco. Montar escalação: aba.
+   - Cotia/Feminino/Política: subvisões aqui, rotas
+     #/mais/cotia|feminino|politica (e #/cotia etc. fallback),
+     além das seções na Home.
+   - História (ex-O Clube): página própria #/historia
+     (App.renderHistoria). Ingressos: página #/ingressos
+     (App.renderIngressos).
+   - Comemoração de gol: card no hub #/mais +
+     App.playGoalCelebration() p/ reusar onde quiser.
+   - Comunidade: seção no hub, #/mais/comunidade rola até ela
+     (âncora [data-anchor="comunidade"] mantida p/ o drawer).
+   - Perfil: seção no hub (#/mais/perfil) + menu hambúrguer.
+   - Admin: SAIU do hub (vai p/ o hambúrguer, worker A); a
+     função continua aqui — App.renderMaisAdmin(el) ou rota
+     #/mais/admin (só admin, gating isAdmin como antes).
+   - Assinatura: propaganda REMOVIDA daqui (gestão fica no
+     hambúrguer, worker A). A âncora antiga
+     [data-anchor="assinatura"] NÃO existe mais.
    - O conteúdo longo (listas de notícias, fórum) vive nas
      subvisões; o hub só tem menu e blocos curtos.
 
    REAPROVEITADO (não reconstruído)
    - Fórum: tabelas forum_topics / forum_posts / forum_reports
      (migração 001_forum.sql, já aplicada em produção).
-   - Setoristas: embute o renderizador exposto por
-     screens-setoristas.js (App.renderSetoristas /
-     window.renderSetoristas); se não existir, o botão abre a
-     aba Setoristas (App.showScreen('setoristas')).
+   - YouTube: embute App.renderYoutube (screens-setoristas.js);
+     se não existir, abre a tela 'setoristas'.
    - Comunidade: slot do WhatsApp fechado, só para assinantes
      ativos (public.subscriptions); sem link inventado.
    - Admin: gating por App.data.isAdmin() (profiles.is_admin).
@@ -32,8 +45,7 @@
 
    Fontes de dados — nada inventado: seções e elenco vêm do
    arquivo de dados do app; escalações e fórum vêm do Supabase
-   via App.data.supa(); assinatura em "em breve" (checkout real
-   ainda não ligado — sem botão e sem status interno na tela).
+   via App.data.supa().
    ============================================================ */
 (function () {
   'use strict';
@@ -86,10 +98,6 @@
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
     return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-  }
-
-  function money(v) {
-    return 'R$ ' + Number(v).toFixed(2).replace('.', ',');
   }
 
   // Erro de tabela inexistente (migração ainda não aplicada):
@@ -364,19 +372,14 @@
         'data-action="mais-nav" data-view="forum"><span>FÓRUM</span>' +
         '<small>Conversa da torcida por assunto</small></button>' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
-        'data-action="mais-nav" data-view="setoristas"><span>SETORISTAS &amp; VÍDEOS</span>' +
-        '<small>YouTube, X e Instagram do Tricolor</small></button>' +
+        'data-action="mais-nav" data-view="youtube"><span>YOUTUBE</span>' +
+        '<small>Vídeos dos canais do Tricolor, X e Instagram</small></button>' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
         'data-action="mais-goto" data-goto="elenco"><span>ELENCO</span>' +
         '<small>Jogadores do Tricolor por posição</small></button>' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
         'data-action="mais-goto" data-goto="escalacao"><span>MONTAR ESCALAÇÃO</span>' +
         '<small>Monte seu time ideal no campo</small></button>';
-    if (ctx.isAdmin) {
-      h += '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
-        'data-action="mais-nav" data-view="admin"><span>ÁREA DO ADMIN</span>' +
-        '<small>Moderação do fórum e números do app</small></button>';
-    }
     h += '</div></section>';
 
     /* ---- Universo Tricolor ---- */
@@ -407,44 +410,15 @@
       '<button type="button" class="btn btn-block" data-action="mais-goal">' +
       'Testar comemoração</button></div></section>';
 
-    /* ---- O Clube ---- */
-    h += '<section class="mais-hub-group" aria-label="O Clube">' +
-      '<h3>O Clube</h3>' +
-      '<div class="card mais-club">' +
-      '<img class="mais-club-crest" src="/icons/icon-512.jpg" alt="Escudo do São Paulo" ' +
-        'width="64" height="64">' +
-      '<div class="mais-club-info"><strong>São Paulo Futebol Clube</strong>' +
-      '<span>Fundado em 25/01/1930</span>' +
-      '<span>Estádio: MorumBIS</span></div></div>' +
-      '<div class="mais-titles" aria-label="Títulos">' +
-      '<span><strong>3×</strong> Mundial</span>' +
-      '<span><strong>3×</strong> Libertadores</span>' +
-      '<span><strong>6×</strong> Brasileirão</span>' +
-      '<span><strong>1×</strong> Copa do Brasil</span>' +
-      '<span><strong>1×</strong> Sul-Americana</span>' +
-      '<span><strong>22×</strong> Paulistão</span>' +
-      '</div></section>';
-
-    /* ---- Ingressos ---- */
-    h += '<section class="mais-hub-group" aria-label="Ingressos">' +
-      '<h3>Ingressos</h3>' +
-      '<div class="card"><p><strong>Venda exclusivamente online.</strong></p>' +
-      '<p class="small">Sócios-torcedores compram primeiro. O acesso ao estádio ' +
-      'usa cadastro facial — faça o seu antes do jogo.</p>' +
-      '<a class="btn btn-block" href="https://spfcticket.net" target="_blank" ' +
-        'rel="noopener noreferrer">spfcticket.net ↗</a></div></section>';
-
-    /* ---- Assinatura ---- */
-    h += '<section class="mais-hub-group" aria-label="Assinatura" data-anchor="assinatura">' +
-      '<h3>Assinatura</h3>' +
-      '<div class="mais-sub-card">' +
-      '<span class="mais-sub-soon">Em breve</span>' +
-      '<p class="mais-sub-name">TRICOLOR PREMIUM</p>' +
-      '<p class="mais-sub-price">' + money(ctx.prices.monthly) + '<span>/mês</span></p>' +
-      '<p class="mais-sub-year">ou <strong>' + money(ctx.prices.yearly) + '</strong> à vista por 1 ano ' +
-      '<span class="mais-sub-save">Economize 27%</span></p>' +
-      '<p class="mais-sub-note">Assinaturas em breve — os planos aparecem aqui ' +
-      'assim que estiverem abertos.</p>' +
+    /* ---- O Tricolor: páginas próprias ---- */
+    h += '<section class="mais-hub-group" aria-label="O Tricolor">' +
+      '<h3>O Tricolor</h3><div class="mais-menu">' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
+        'data-action="mais-route" data-route="historia"><span>SÃO PAULO – HISTÓRIA</span>' +
+        '<small>Fundação, estádio e títulos do clube</small></button>' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
+        'data-action="mais-route" data-route="ingressos"><span>INGRESSOS</span>' +
+        '<small>Venda online no site oficial</small></button>' +
       '</div></section>';
 
     /* ---- Comunidade (WhatsApp fechado, só assinantes) ---- */
@@ -458,7 +432,7 @@
       (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.display_name) ||
       (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.name) ||
       (ctx.seed && ctx.seed.home && ctx.seed.home.profile && ctx.seed.home.profile.displayName) || '';
-    h += '<section class="mais-hub-group" aria-label="Seu perfil">' +
+    h += '<section class="mais-hub-group" aria-label="Seu perfil" data-anchor="perfil">' +
       '<h3>Seu perfil</h3><div class="card">' +
       (displayName ? '<p><strong>' + esc(displayName) + '</strong></p>' : '') +
       '<p class="small">' + esc(ctx.user ? ctx.user.email : '') + '</p>' +
@@ -481,6 +455,42 @@
       sectionHtml(key, meta[0], meta[1], sec);
   }
 
+  /* Página SÃO PAULO – HISTÓRIA (#/historia): mesmo conteúdo do
+     antigo bloco "O Clube" do hub, sem dado novo. */
+  function historiaHtml() {
+    return '<h2>São Paulo – História</h2><div data-notice></div>' +
+      '<div class="card mais-club">' +
+      '<img class="mais-club-crest" src="/icons/icon-512.jpg" alt="Escudo do São Paulo" ' +
+        'width="64" height="64">' +
+      '<div class="mais-club-info"><strong>São Paulo Futebol Clube</strong>' +
+      '<span>Fundado em 25/01/1930</span>' +
+      '<span>Estádio: MorumBIS</span></div></div>' +
+      '<h3 class="mais-page-title">Títulos</h3>' +
+      '<div class="mais-titles" aria-label="Títulos">' +
+      '<span><strong>3×</strong> Mundial</span>' +
+      '<span><strong>3×</strong> Libertadores</span>' +
+      '<span><strong>6×</strong> Brasileirão</span>' +
+      '<span><strong>1×</strong> Copa do Brasil</span>' +
+      '<span><strong>1×</strong> Sul-Americana</span>' +
+      '<span><strong>22×</strong> Paulistão</span>' +
+      '</div>' +
+      '<p class="muted small mais-page-note">App de torcedores, não oficial do clube.</p>';
+  }
+
+  /* Página INGRESSOS (#/ingressos): informações que já estavam
+     no hub + link oficial. */
+  function ingressosHtml() {
+    return '<h2>Ingressos</h2><div data-notice></div>' +
+      '<div class="card mais-tickets">' +
+      '<p><strong>Venda exclusivamente online.</strong></p>' +
+      '<p class="small">Sócios-torcedores compram primeiro. O acesso ao estádio ' +
+      'usa cadastro facial — faça o seu antes do jogo.</p>' +
+      '<p class="small muted">Confira datas, setores e regras de cada jogo ' +
+      'no site oficial de vendas.</p>' +
+      '<a class="btn btn-block" href="https://spfcticket.net" target="_blank" ' +
+        'rel="noopener noreferrer">Comprar em spfcticket.net ↗</a></div>';
+  }
+
   function forumViewHtml() {
     return backButton() + '<h2>Fórum da Torcida</h2><div data-notice></div>' +
       '<p class="muted small">Conversa por assunto: abra um tópico ou responda aos ' +
@@ -490,9 +500,9 @@
       '<div data-forum-detail hidden></div>';
   }
 
-  function setoristasViewHtml() {
-    return backButton() + '<h2>Setoristas &amp; Vídeos</h2><div data-notice></div>' +
-      '<div data-setoristas-embed></div>';
+  function youtubeViewHtml() {
+    return backButton() + '<div data-notice></div>' +
+      '<div data-youtube-embed></div>';
   }
 
   function adminViewHtml(admin) {
@@ -510,13 +520,14 @@
       '</div>';
   }
 
-  /* Hook do renderizador de Setoristas: usa o renderizador exposto
-     por screens-setoristas.js (App.renderSetoristas /
-     window.renderSetoristas — os nomes antigos SPPSetoristas.render
-     e App.renderSetoristasView NÃO existem; o embed ficava no
-     fallback até esta correção, rodada 2 integrador). Senão,
-     devolve false e a subvisão mostra o atalho para a aba Setoristas. */
-  function tryEmbedSetoristas(container) {
+  /* Hook do renderizador do YouTube (screens-setoristas.js).
+     Senão, devolve false e a subvisão mostra o atalho para a
+     tela própria do YouTube. */
+  function tryEmbedYoutube(container) {
+    if (window.App && typeof window.App.renderYoutube === 'function') {
+      window.App.renderYoutube(container);
+      return true;
+    }
     if (window.App && typeof window.App.renderSetoristas === 'function') {
       window.App.renderSetoristas(container);
       return true;
@@ -525,42 +536,55 @@
       window.renderSetoristas(container);
       return true;
     }
-    if (window.SPPSetoristas && typeof window.SPPSetoristas.render === 'function') {
-      window.SPPSetoristas.render(container);
-      return true;
-    }
-    if (window.App && typeof window.App.renderSetoristasView === 'function') {
-      window.App.renderSetoristasView(container);
-      return true;
-    }
     return false;
   }
 
-  function setoristasFallbackHtml() {
-    return '<div class="card"><p><strong>Setoristas &amp; vídeos</strong></p>' +
+  function youtubeFallbackHtml() {
+    return '<h2>YouTube</h2><div class="card"><p><strong>Vídeos do Tricolor</strong></p>' +
       '<p class="small">Canais de YouTube, perfis de X e Instagram que cobrem o ' +
       'Tricolor, com os vídeos mais recentes para assistir dentro do app.</p>' +
-      '<button type="button" class="btn btn-block" data-action="mais-open-setoristas-tab">' +
-      'Abrir Setoristas</button></div>';
+      '<button type="button" class="btn btn-block" data-action="mais-open-youtube-tab">' +
+      'Abrir YouTube</button></div>';
   }
 
-  App.registerScreen('mais', async function (el) {
+  /* Visão inicial a partir da rota: #/mais/forum, #/mais/cotia,
+     #/mais/youtube, #/mais/historia, #/mais/ingressos,
+     #/mais/admin, #/mais/comunidade e #/mais/perfil (hub
+     rolando até a seção). forcedView vem dos renderizadores
+     expostos (App.renderForum etc.) e das rotas fallback. */
+  function initialView(forcedView) {
+    var name = forcedView || null;
+    if (!name) {
+      var parts = (window.location.hash || '').replace(/^#\/?/, '').split('/');
+      if (parts[0] === 'mais' && parts[1]) name = parts[1];
+    }
+    if (name === 'cotia' || name === 'feminino' || name === 'politica') {
+      return { name: 'section', arg: name, anchor: null };
+    }
+    if (name === 'setoristas') name = 'youtube';
+    if (name === 'comunidade' || name === 'perfil') {
+      return { name: 'hub', arg: null, anchor: name };
+    }
+    if (['forum', 'youtube', 'admin', 'historia', 'ingressos'].indexOf(name) !== -1) {
+      return { name: name, arg: null, anchor: null };
+    }
+    return { name: 'hub', arg: null, anchor: null };
+  }
+
+  async function renderMais(el, forcedView) {
     el.innerHTML = '<h2>Mais</h2><div class="loading">Carregando…</div>';
     var seed = await App.data.loadSeed();
     var user = App.data.getUser();
     var sections = (seed && seed.sections) || {};
-    var prices = (App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
     var isAdmin = App.data.isAdmin();
 
-    // Navegação interna: o router recria a tela a cada abertura da
-    // aba, então o estado volta ao hub ao sair e voltar — esperado.
-    var view = { name: 'hub', arg: null };
+    var view = initialView(forcedView);
 
     // Estado do fórum (só nesta renderização).
     var forum = { filter: 'todas', topics: [], replyCounts: {}, notReady: false, openTopic: null };
 
     var ctx = {
-      seed: seed, user: user, sections: sections, prices: prices, isAdmin: isAdmin
+      seed: seed, user: user, sections: sections, isAdmin: isAdmin
     };
 
     function renderView() {
@@ -573,26 +597,58 @@
         loadForum();
         return;
       }
-      if (view.name === 'setoristas') {
-        el.innerHTML = setoristasViewHtml();
-        var box = el.querySelector('[data-setoristas-embed]');
-        if (box && !tryEmbedSetoristas(box)) {
-          box.innerHTML = setoristasFallbackHtml();
+      if (view.name === 'youtube') {
+        el.innerHTML = youtubeViewHtml();
+        var box = el.querySelector('[data-youtube-embed]');
+        if (box && !tryEmbedYoutube(box)) {
+          box.innerHTML = youtubeFallbackHtml();
         }
         return;
       }
+      if (view.name === 'historia') {
+        el.innerHTML = backButton() + historiaHtml();
+        return;
+      }
+      if (view.name === 'ingressos') {
+        el.innerHTML = backButton() + ingressosHtml();
+        return;
+      }
       if (view.name === 'admin') {
+        if (!isAdmin) {
+          el.innerHTML = backButton() + '<h2>Área do admin</h2>' +
+            '<div class="empty-state"><b>Acesso restrito</b>' +
+            'Esta área é só para administradores.</div>';
+          return;
+        }
         el.innerHTML = adminViewHtml((seed && seed.admin_status) || {});
         loadAdmin();
         return;
       }
       el.innerHTML = hubHtml(ctx);
       loadCommunity();
+      if (view.anchor) {
+        var anchor = view.anchor;
+        view.anchor = null;
+        requestAnimationFrame(function () {
+          var target = el.querySelector('[data-anchor="' + anchor + '"]');
+          if (target) target.scrollIntoView({ block: 'start' });
+        });
+      }
     }
 
     function go(name, arg) {
+      if (name === 'setoristas') name = 'youtube';
       view.name = name;
       view.arg = arg || null;
+      view.anchor = null;
+      // Mantém a rota sincronizada sem disparar o router, para
+      // deep-link/compartilhar apontarem para a subvisão certa.
+      if (el.id === 'screen-mais' && window.history && history.replaceState) {
+        var hash = '#/mais';
+        if (name === 'section' && arg) hash += '/' + arg;
+        else if (name !== 'hub') hash += '/' + name;
+        try { history.replaceState(null, '', hash); } catch (e) { /* segue sem */ }
+      }
       renderView();
       window.scrollTo({ top: 0 });
     }
@@ -834,8 +890,6 @@
         '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
         'na comunidade fechada do WhatsApp para assinantes. O convite só aparece ' +
         'aqui para quem tem assinatura ativa.</p>' +
-        '<p class="small">Planos: <strong>' + money(prices.monthly) + '/mês</strong> ou ' +
-        '<strong>' + money(prices.yearly) + '</strong> à vista por 1 ano.</p>' +
         '<p class="muted small">As assinaturas ainda não estão abertas. Quando ' +
         'estiverem, assinar libera o convite aqui.</p>' +
         (note ? '<p class="muted small">' + esc(note) + '</p>' : '') +
@@ -924,7 +978,12 @@
         return;
       }
 
-      if (action === 'mais-open-setoristas-tab') {
+      if (action === 'mais-route') {
+        window.location.hash = '#/' + t.getAttribute('data-route');
+        return;
+      }
+
+      if (action === 'mais-open-youtube-tab') {
         App.showScreen('setoristas');
         return;
       }
@@ -1221,5 +1280,76 @@
         return;
       }
     };
+  }
+
+  /* ---------- Renderizadores expostos (integrador / worker A) ----------
+     App.renderForum(el)      -> fórum completo dentro de el
+                                 (aba Fórum nova pode usar direto)
+     App.renderIngressos(el)  -> página Ingressos
+     App.renderHistoria(el)   -> página São Paulo – História
+     App.renderMaisAdmin(el)  -> área do admin (hambúrguer);
+                                 gating isAdmin dentro, como antes
+     App.playGoalCelebration()-> comemoração de gol reutilizável */
+  App.renderMais = renderMais;
+  App.renderForum = function (el) { return renderMais(el, 'forum'); };
+  App.renderIngressos = function (el) {
+    if (el) el.innerHTML = ingressosHtml();
+  };
+  App.renderHistoria = function (el) {
+    if (el) el.innerHTML = historiaHtml();
+  };
+  App.renderMaisAdmin = function (el) { return renderMais(el, 'admin'); };
+  App.playGoalCelebration = playGoalCelebration;
+
+  App.registerScreen('mais', function (el) { return renderMais(el); });
+  // Se o integrador criar as seções no index.html + SCREENS em
+  // app.js, estas telas registram sozinhas; sem a seção, as
+  // rotas fallback abaixo cuidam de #/ingressos e #/historia.
+  if (document.getElementById('screen-ingressos')) {
+    App.registerScreen('ingressos', App.renderIngressos);
+  }
+  if (document.getElementById('screen-historia')) {
+    App.registerScreen('historia', App.renderHistoria);
+  }
+  if (document.getElementById('screen-forum')) {
+    App.registerScreen('forum', App.renderForum);
+  }
+
+  /* Rotas próprias sem seção no index.html (app.js só conhece
+     as telas dele e cairia na Home): #/ingressos, #/historia,
+     #/forum, #/cotia, #/feminino, #/politica, #/comunidade e
+     #/youtube renderizam aqui. Se a seção passar a existir
+     (worker A), o router do app assume e isto não interfere. */
+  var EXTRA_ROUTES = ['ingressos', 'historia', 'forum', 'cotia',
+    'feminino', 'politica', 'comunidade', 'youtube'];
+  function handleExtraRoute() {
+    var name = (window.location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    if (EXTRA_ROUTES.indexOf(name) === -1) return;
+    if (document.getElementById('screen-' + name)) return;
+    if (name === 'youtube') {
+      if (App.showScreen) App.showScreen('setoristas');
+      return;
+    }
+    var maisEl = document.getElementById('screen-mais');
+    if (!maisEl) return;
+    document.querySelectorAll('.screen').forEach(function (sec) {
+      sec.hidden = sec !== maisEl;
+    });
+    document.querySelectorAll('.nav-item').forEach(function (a) {
+      a.classList.remove('active');
+      a.removeAttribute('aria-current');
+    });
+    renderMais(maisEl, name);
+    window.scrollTo({ top: 0 });
+  }
+  window.addEventListener('hashchange', function () {
+    // Depois do routeFromHash do app.js (listener síncrono).
+    setTimeout(handleExtraRoute, 0);
+  });
+  // Abertura direta numa rota extra: o boot do app espera a
+  // sessão antes de rotear, então confere algumas vezes — só
+  // assume se o hash continua sendo a rota extra.
+  [0, 400, 1200, 2500].forEach(function (delay) {
+    setTimeout(handleExtraRoute, delay);
   });
 })();
