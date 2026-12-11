@@ -73,9 +73,14 @@
      Sombras sempre em 2–3 camadas (desfoques e offsets diferentes),
      nunca uma sombra só. O fundo recua (mais escuro) e o conteúdo
      flutua por cima dele. */
-  --elev-1: 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30);
-  --elev-2: 0 2px 4px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .35), 0 16px 40px rgba(0, 0, 0, .25);
-  --elev-3: 0 4px 8px rgba(0, 0, 0, .40), 0 16px 32px rgba(0, 0, 0, .40), 0 32px 64px rgba(0, 0, 0, .35);
+  /* Rodada visual 2: elevação em camadas bem mais profundas —
+     contato curto + corpo + halo ambiente largo (flutuar). */
+  --elev-1: 0 1px 1px rgba(0, 0, 0, .45), 0 3px 6px rgba(0, 0, 0, .38),
+    0 10px 22px rgba(0, 0, 0, .34), 0 22px 44px rgba(0, 0, 0, .22);
+  --elev-2: 0 2px 3px rgba(0, 0, 0, .45), 0 8px 16px rgba(0, 0, 0, .42),
+    0 22px 44px rgba(0, 0, 0, .38), 0 44px 88px rgba(0, 0, 0, .28);
+  --elev-3: 0 4px 8px rgba(0, 0, 0, .50), 0 18px 36px rgba(0, 0, 0, .48),
+    0 40px 80px rgba(0, 0, 0, .42), 0 72px 140px rgba(0, 0, 0, .32);
   --bg-recess: #070709; /* fundo empurrado para trás (mais escuro que --bg) */
 
   /* ---- Compatibilidade com as telas (nomes antigos) ---- */
@@ -120,11 +125,12 @@
   --green: #14713a;
   --gold: #8a6d00;
   color-scheme: light;
-  --elev-1: 0 1px 2px rgba(74, 58, 32, .10), 0 4px 14px rgba(74, 58, 32, .10);
-  --elev-2: 0 2px 4px rgba(74, 58, 32, .12), 0 10px 24px rgba(74, 58, 32, .14),
-    0 20px 44px rgba(74, 58, 32, .10);
-  --elev-3: 0 4px 8px rgba(74, 58, 32, .14), 0 18px 36px rgba(74, 58, 32, .16),
-    0 36px 72px rgba(74, 58, 32, .12);
+  --elev-1: 0 1px 1px rgba(74, 58, 32, .12), 0 3px 7px rgba(74, 58, 32, .12),
+    0 12px 26px rgba(74, 58, 32, .14), 0 26px 52px rgba(74, 58, 32, .10);
+  --elev-2: 0 2px 3px rgba(74, 58, 32, .14), 0 10px 20px rgba(74, 58, 32, .15),
+    0 26px 52px rgba(74, 58, 32, .16), 0 52px 100px rgba(74, 58, 32, .12);
+  --elev-3: 0 4px 8px rgba(74, 58, 32, .16), 0 20px 40px rgba(74, 58, 32, .18),
+    0 46px 92px rgba(74, 58, 32, .18), 0 80px 150px rgba(74, 58, 32, .14);
   --bg-recess: #ece4d3;
   --header-bg: rgba(244, 241, 234, .86);
   --nav-bg: rgba(255, 253, 248, .78);
@@ -923,3 +929,135 @@ html.spp-theme-anim .app-drawer * {
 .nav-item.active .nav-ic { fill: none; stroke: currentColor; }
 :root[data-theme="dark"] { --nav-glass: linear-gradient(135deg, rgba(30, 30, 34, .84), rgba(16, 16, 20, .76) 50%, rgba(30, 30, 34, .82)); }
 :root[data-theme="light"] { --nav-glass: linear-gradient(135deg, rgba(255, 253, 248, .92), rgba(244, 241, 234, .84) 50%, rgba(255, 253, 248, .90)); }
+
+/* ============================================================
+   RODADA VISUAL 2 (2026-12-11) — camada sobre a premium.
+   Topo com foto do usuário, logo vermelha maior, splash Santo
+   Paulo animado, profundidade reforçada, comemoração de gol.
+   Vidro continua só nos pontos de assinatura (nav/drawer/topo).
+   ============================================================ */
+
+/* ---------- topo: logo maior + trio foto/tema/menu apertado ---------- */
+.app-header { gap: 7px; padding: calc(9px + var(--sat)) 14px 9px; }
+.app-logo {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #7a0d08; object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, .22);
+  box-shadow: var(--elev-2), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.app-title strong { font-size: 1.12rem; }
+.icon-btn { width: 47px; height: 47px; box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1); }
+.header-avatar-btn { padding: 0; overflow: hidden; }
+.header-avatar {
+  width: 100%; height: 100%; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; letter-spacing: .02em;
+  color: #fff; background: linear-gradient(150deg, #d5001c, #7a0d08);
+}
+.header-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- splash: Santo Paulo de capa vermelha se movimentando ---------- */
+.splash-santo {
+  position: relative; width: min(78vw, 330px); aspect-ratio: 1;
+  animation: splash-santo-in .7s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+@keyframes splash-santo-in {
+  from { transform: translateY(34px) scale(.86); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.splash-glow {
+  position: absolute; inset: 8% 4% 0;
+  background: radial-gradient(50% 50% at 50% 55%, rgba(213, 0, 28, .45), transparent 70%);
+  filter: blur(18px);
+  animation: splash-glow-pulse 2.2s ease-in-out infinite;
+}
+@keyframes splash-glow-pulse {
+  0%, 100% { opacity: .65; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.splash-santo-img, .splash-santo-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .65));
+  animation: splash-santo-float 2.6s ease-in-out infinite;
+}
+.splash-santo-video { opacity: 0; transition: opacity .35s ease; }
+.splash-santo-video.is-ready { opacity: 1; }
+.splash-santo-photo { border-radius: 50%; object-fit: cover; object-position: center 14%; }
+@keyframes splash-santo-float {
+  0%, 100% { transform: translateY(0) rotate(-1.1deg); }
+  50% { transform: translateY(-11px) rotate(1.1deg); }
+}
+.splash-spark {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: #ffd21f; box-shadow: 0 0 12px 3px rgba(255, 210, 31, .55);
+  animation: splash-spark 1.8s ease-in-out infinite;
+}
+.splash-spark.s1 { top: 12%; left: 6%; }
+.splash-spark.s2 { top: 6%; right: 10%; animation-delay: .45s; background: #fff; box-shadow: 0 0 12px 3px rgba(255,255,255,.5); }
+.splash-spark.s3 { bottom: 22%; left: 0; animation-delay: .9s; }
+.splash-spark.s4 { bottom: 30%; right: 2%; animation-delay: 1.3s; background: #ff6b61; box-shadow: 0 0 12px 3px rgba(255,107,97,.55); }
+@keyframes splash-spark {
+  0%, 100% { opacity: .15; transform: translateY(4px) scale(.7); }
+  50% { opacity: 1; transform: translateY(-7px) scale(1.15); }
+}
+.splash-wordmark { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .splash-santo, .splash-santo-img, .splash-santo-video,
+  .splash-glow, .splash-spark { animation: none !important; }
+}
+
+/* ---------- profundidade: cards flutuando mais alto ---------- */
+.card, .news-card, .empty-state {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+}
+.lift:hover { transform: translateY(-3px); box-shadow: var(--elev-2); }
+.pressable:active { transform: scale(.975) translateY(1px); }
+
+/* ---------- comemoração de gol ---------- */
+.goal-overlay {
+  position: fixed; inset: 0; z-index: 120;
+  display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(70% 55% at 50% 42%, rgba(213, 0, 28, .38), rgba(5, 5, 8, .88) 72%);
+  animation: splash-in .25s ease-out;
+  overflow: hidden;
+}
+.goal-inner { text-align: center; color: #fff; padding: 24px; position: relative; z-index: 2; }
+.goal-santo {
+  position: relative; width: min(72vw, 300px); aspect-ratio: 1; margin: 0 auto;
+  animation: goal-jump .62s cubic-bezier(0.05, 0.7, 0.1, 1) infinite alternate;
+}
+.goal-santo img, .goal-santo video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 30px 36px rgba(0, 0, 0, .7));
+}
+.goal-santo video { opacity: 0; transition: opacity .3s ease; }
+.goal-santo video.is-ready { opacity: 1; }
+.goal-santo-photo { border-radius: 50%; object-fit: cover !important; object-position: center 14%; }
+@keyframes goal-jump {
+  from { transform: translateY(10px) scale(.97) rotate(-1.6deg); }
+  to { transform: translateY(-26px) scale(1.03) rotate(1.6deg); }
+}
+.goal-word {
+  font-family: var(--font-display); font-size: clamp(52px, 15vw, 84px);
+  font-weight: 800; letter-spacing: .01em; line-height: 1; margin-top: 6px;
+  color: #fff; text-shadow: 0 4px 0 #d5001c, 0 14px 34px rgba(0, 0, 0, .65);
+  animation: goal-word-pop .5s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+@keyframes goal-word-pop {
+  from { transform: scale(.55); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.goal-sub { font-size: 19px; font-weight: 800; letter-spacing: .22em; margin-top: 8px; }
+.goal-hint { color: rgba(255, 255, 255, .66); font-size: .85rem; margin-top: 18px; }
+.goal-confetti-layer { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.goal-confetti {
+  position: absolute; top: -16px; display: block;
+  animation: goal-confetti-fall linear infinite;
+}
+@keyframes goal-confetti-fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-santo, .goal-word { animation: none !important; }
+}
