@@ -1,9 +1,17 @@
-// Service worker — esqueleto PWA do São Paulo Prime.
+// Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v3';
+const CACHE = 'sp-prime-v4';
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
-const SHELL = ['/', '/index.html', '/manifest.webmanifest'];
+const SHELL = [
+  '/', '/index.html', '/manifest.webmanifest',
+  '/app/', '/app/index.html',
+  '/app/app.css', '/app/app.js',
+  '/app/screens-home.js', '/app/screens-jogos.js', '/app/screens-home-jogos.css',
+  '/app/screens-setoristas.js', '/app/screens-mais.js', '/app/screens-setoristas-mais.css',
+  '/app/data/seed.json',
+  '/js/supabase.min.js',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,6 +32,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  const path = new URL(request.url).pathname;
+  // /login.html NUNCA é cacheado nem servido do cache (ver regra acima).
+  if (path === '/login.html') return;
   // Imagens: cache primeiro, rede como fallback.
   if (request.destination === 'image') {
     event.respondWith(
@@ -43,15 +54,21 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((res) => {
-        const path = new URL(request.url).pathname;
-        const cacheable = path === '/' || path === '/index.html' || path === '/manifest.webmanifest';
+        const cacheable =
+          path === '/' || path === '/index.html' || path === '/manifest.webmanifest' ||
+          path === '/app/' || path === '/app/index.html' ||
+          (path.startsWith('/app/') && (path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.json')));
         if (cacheable) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(request).then((hit) => hit || caches.match('/index.html')))
+      .catch(() =>
+        caches.match(request).then(
+          (hit) => hit || caches.match(path.startsWith('/app/') ? '/app/index.html' : '/index.html')
+        )
+      )
   );
 });
 
