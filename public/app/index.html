@@ -164,7 +164,7 @@
     <p style="padding:24px;text-align:center">O São Paulo Prime precisa de JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=20261211-menu-aprovado"></script>
   <script src="./screens-home.js" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
   <script src="./screens-noticias.js" onerror="window.__sppScreenError && window.__sppScreenError('noticias')"></script>
   <script src="./screens-elenco.js" onerror="window.__sppScreenError && window.__sppScreenError('elenco')"></script>
@@ -186,7 +186,7 @@
         swReloaded = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register('/sw.js').then(function (reg) {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
         if (reg && reg.update) reg.update().catch(function () {});
       }).catch(function () {});
     }
