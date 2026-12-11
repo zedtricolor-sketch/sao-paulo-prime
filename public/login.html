@@ -37,7 +37,6 @@
     footer { color:#999; font-size:.85rem; margin-top:28px; text-align:center; }
   </style>
   <script src="/js/supabase.min.js"></script>
-  <script src="/js/diag.js" defer></script>
   <!-- Biblioteca Supabase hospedada no próprio site: carrega de forma síncrona
        ANTES do script de login, então window.supabase já existe quando o código roda. -->
 </head>
@@ -92,10 +91,8 @@
     <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
   </div>
 
-  <div id="diag" style="font-size:.75rem;color:#888;margin-top:16px">JS: aguardando…</div>
 
   <script>
-    try { document.getElementById('diag').textContent = 'JS rodou. supabase=' + (typeof window.supabase) + ' createClient=' + (window.supabase && typeof window.supabase.createClient); } catch (e) { document.getElementById('diag').textContent = 'JS erro inicial: ' + e.message; }
     // ============ Configuração pública do Supabase ============
     // SUPABASE_URL: endereço do projeto (não é segredo).
     // SUPABASE_ANON_KEY: chave "anon / public" do projeto — preencher em
@@ -197,7 +194,7 @@
       document.getElementById('setPasswordCard').style.display = 'block';
       logoutBtn.style.display = 'block';
       googleBtn.textContent = 'Continuar para o app';
-      googleBtn.addEventListener('click', () => { location.href = '/'; });
+      googleBtn.addEventListener('click', () => { location.href = '/app/'; });
     }
 
 document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
