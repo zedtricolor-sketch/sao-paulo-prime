@@ -1,25 +1,53 @@
 /* ============================================================
-   São Paulo Prime — design system do app (frente b)
-   Mesmo sistema visual da página de vendas e do login:
-   fundo escuro quase preto, vermelho #c8102e, texto branco,
-   cards escuros arredondados, faixa tricolor fina. Mobile-first.
+   São Paulo Prime — design system do app (rodada 2)
+   Identidade: fundo claro #f4f1ea / escuro #101014,
+   vermelho #d5001c (claro) / #e8112d (escuro),
+   raio 14px, fonte Archivo, coluna central max-w-3xl.
+   Claro é o padrão; escuro segue o sistema do aparelho.
    ============================================================ */
 
 :root {
-  --red: #c8102e;
-  --red-dark: #9c0c24;
-  --black: #111;
-  --dark: #1a1a1a;
-  --card: #1e1e1e;
-  --card-border: #2c2c2c;
-  --white: #fff;
-  --grey: #bbb;
-  --muted: #999;
-  --green: #7fd48a;
-  --gold: #ffd21f;
-  --radius: 16px;
+  --red: #d5001c;
+  --red-dark: #a80016;
+  --bg: #f4f1ea;
+  --bg-outer: #e6e2d5;
+  --surface: #fffdf7;
+  --surface-2: #ece8db;
+  --text: #1b1917;
+  --grey: #57534a;
+  --muted: #7a7365;
+  --border: #ddd5c2;
+  --card-border: #e0d9c6;
+  --header-bg: rgba(244, 241, 234, .97);
+  --nav-bg: rgba(255, 253, 247, .97);
+  --green: #1c7a33;
+  --gold: #b8860b;
+  --radius: 14px;
   --nav-height: 64px;
   --header-height: 64px;
+  --col: 768px; /* max-w-3xl */
+  --shadow: 0 8px 30px rgba(27, 25, 23, .10);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --red: #e8112d;
+    --red-dark: #ff3b52;
+    --bg: #101014;
+    --bg-outer: #08080b;
+    --surface: #1b1b21;
+    --surface-2: #232329;
+    --text: #f5f2ea;
+    --grey: #c9c4b8;
+    --muted: #9a948a;
+    --border: #2c2c34;
+    --card-border: #2e2e36;
+    --header-bg: rgba(16, 16, 20, .97);
+    --nav-bg: rgba(27, 27, 33, .97);
+    --green: #7fd48a;
+    --gold: #ffd21f;
+    --shadow: 0 8px 30px rgba(0, 0, 0, .45);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -27,14 +55,14 @@
 html, body { margin: 0; padding: 0; }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--black);
-  color: var(--white);
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg-outer);
+  color: var(--text);
   line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
 }
 
-a { color: var(--white); }
+a { color: inherit; }
 img { max-width: 100%; }
 
 /* Faixa tricolor fina (vermelho / branco / preto) */
@@ -43,12 +71,31 @@ img { max-width: 100%; }
   background: linear-gradient(90deg, var(--red) 0 33%, #fff 33% 66%, #111 66%);
 }
 
+/* ---------------- Coluna central (desktop + celular) ----------------
+   No desktop a coluna fica centrada (max-w-3xl) e o fundo do app
+   continua ao redor dela — nada de faixas pretas vazias. */
+#app {
+  max-width: var(--col);
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+@media (min-width: 769px) {
+  #app {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+
 /* ---------------- Splash ---------------- */
 #splash {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--black);
+  background: #101014;
+  color: #f5f2ea;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,8 +138,8 @@ img { max-width: 100%; }
   margin: 20px 0 0;
   line-height: 1.1;
 }
-.splash-wordmark span { color: var(--red); }
-.splash-slogan { color: var(--grey); font-size: 1.05rem; margin: 6px 0 0; }
+.splash-wordmark span { color: #e8112d; }
+.splash-slogan { color: #bbb; font-size: 1.05rem; margin: 6px 0 0; }
 .splash-bar {
   width: 180px;
   height: 6px;
@@ -105,11 +152,11 @@ img { max-width: 100%; }
   height: 100%;
   width: 40%;
   border-radius: 999px;
-  background: var(--red);
+  background: #e8112d;
   animation: splash-load 2.6s ease-in-out forwards;
 }
 @keyframes splash-load { from { width: 8%; } to { width: 100%; } }
-.splash-skip { color: var(--muted); font-size: .85rem; margin-top: 18px; }
+.splash-skip { color: #999; font-size: .85rem; margin-top: 18px; }
 .splash-stripe {
   position: absolute;
   left: 0; right: 0; bottom: 0;
@@ -117,6 +164,7 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .splash-star, .splash-logo { animation: none; }
   .splash-bar-fill { animation-duration: .6s; }
+  .santo-avatar, .marquee-track { animation: none !important; }
 }
 
 /* ---------------- Header ---------------- */
@@ -124,33 +172,109 @@ img { max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 20;
-  height: var(--header-height);
+  min-height: var(--header-height);
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 16px;
-  background: rgba(17, 17, 17, .96);
-  border-bottom: 1px solid var(--card-border);
+  padding: 8px 16px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(6px);
 }
 .app-logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; flex: none; }
 .app-title { flex: 1; min-width: 0; line-height: 1.25; }
 .app-title strong { font-size: 1.05rem; letter-spacing: .02em; white-space: nowrap; }
 .app-title strong span { color: var(--red); }
-.app-title small { display: block; color: var(--muted); font-size: .78rem; }
+.app-greeting {
+  display: block;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Santo Paulo animado (48px, foto real em /images/santo-paulo.jpg) */
+.santo-avatar {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 16%;
+  border: 2px solid var(--red);
+  background: var(--surface-2);
+  animation: santo-bob 2.4s ease-in-out infinite;
+}
+@keyframes santo-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-4px) rotate(2deg); }
+}
+/* Fallback SVG (mesma animação) caso a foto não esteja publicada */
+.santo-fallback {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  background: var(--surface-2);
+  animation: santo-bob 2.4s ease-in-out infinite;
+}
+
+/* Letreiro preto rolante com o slogan */
+.marquee {
+  overflow: hidden;
+  background: #111;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1;
+  padding: 9px 0;
+  white-space: nowrap;
+}
+.marquee-track {
+  display: inline-block;
+  padding-left: 0;
+  animation: marquee-scroll 22s linear infinite;
+}
+.marquee-track span { padding-right: .5em; }
+.marquee-track .dot { color: #e8112d; }
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
 
 /* ---------------- Telas ---------------- */
 #screens {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px 16px calc(var(--nav-height) + 24px);
+  padding: 16px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 32px);
 }
 .screen[hidden] { display: none; }
 .screen h2 { font-size: 1.4rem; margin: .2em 0 .6em; }
 .screen h3 { font-size: 1.1rem; margin: 1.2em 0 .5em; }
 
+/* ---------------- Truncamento de manchetes ----------------
+   PADRÃO (demais telas seguem o mesmo): line-clamp + reticências.
+   Nunca cortar palavra no meio: o clamp quebra só entre palavras e
+   `overflow-wrap: break-word` só parte palavras longas demais para
+   caber numa linha inteira. Uso: class="clamp-2" no título, etc. */
+.clamp-1, .clamp-2, .clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.clamp-1 { -webkit-line-clamp: 1; line-clamp: 1; }
+.clamp-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.clamp-3 { -webkit-line-clamp: 3; line-clamp: 3; }
+
 /* ---------------- Componentes ---------------- */
 .card {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 16px;
@@ -159,7 +283,7 @@ img { max-width: 100%; }
 .card h3, .card h4 { margin-top: 0; }
 
 .news-card {
-  background: var(--card);
+  background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
   padding: 16px;
@@ -172,12 +296,12 @@ img { max-width: 100%; }
   border-radius: 10px;
   display: block;
   margin-bottom: 10px;
-  background: #2a2a2a;
+  background: var(--surface-2);
 }
 .news-card h3 { margin: 0 0 6px; font-size: 1.08rem; line-height: 1.35; }
 .news-card p { margin: 0; color: var(--grey); font-size: .95rem; }
 .news-card .news-meta { color: var(--muted); font-size: .82rem; margin-top: 8px; }
-.news-card .news-meta a { color: #ddd; }
+.news-card .news-meta a { color: var(--grey); }
 
 .btn {
   display: inline-block;
@@ -185,6 +309,7 @@ img { max-width: 100%; }
   color: #fff;
   font-weight: 700;
   font-size: 1rem;
+  font-family: inherit;
   text-decoration: none;
   border: 0;
   border-radius: 999px;
@@ -194,9 +319,9 @@ img { max-width: 100%; }
   line-height: 1.3;
 }
 .btn:hover { background: var(--red-dark); }
-.btn:disabled { background: #555; cursor: not-allowed; }
-.btn-ghost { background: transparent; border: 2px solid #fff; }
-.btn-ghost:hover { background: rgba(255, 255, 255, .1); }
+.btn:disabled { background: #888; cursor: not-allowed; }
+.btn-ghost { background: transparent; border: 2px solid currentColor; color: inherit; }
+.btn-ghost:hover { background: rgba(128, 128, 128, .12); }
 .btn-small { padding: 8px 16px; font-size: .9rem; }
 .btn-block { display: block; width: 100%; }
 
@@ -211,17 +336,17 @@ img { max-width: 100%; }
   white-space: nowrap;
 }
 .badge.green { background: #0d3a1a; color: #9fe8b4; }
-.badge.grey { background: #2c2c2c; color: var(--grey); }
+.badge.grey { background: var(--surface-2); color: var(--grey); }
 
 .empty-state {
   text-align: center;
   color: var(--grey);
   padding: 32px 16px;
-  background: var(--card);
+  background: var(--surface);
   border: 1px dashed var(--card-border);
   border-radius: var(--radius);
 }
-.empty-state b { display: block; color: var(--white); font-size: 1.05rem; margin-bottom: 4px; }
+.empty-state b { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
 
 .loading { color: var(--muted); text-align: center; padding: 32px 16px; }
 .loading::after { content: "…"; animation: dots 1.2s steps(4) infinite; }
@@ -244,10 +369,8 @@ img { max-width: 100%; }
 
 /* ---------------- Rodapé ---------------- */
 .app-footer {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 8px 16px calc(var(--nav-height) + 16px);
-  border-top: 1px solid var(--card-border);
+  padding: 8px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 16px);
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: .85rem;
   text-align: center;
@@ -255,31 +378,46 @@ img { max-width: 100%; }
 .app-footer p { margin: .4em 0; }
 .footer-prices { color: var(--grey); }
 
-/* ---------------- Navegação inferior ---------------- */
+/* ---------------- Navegação inferior ----------------
+   Fica dentro da largura da coluna (max-w-3xl) em qualquer tela e
+   nunca cobre conteúdo: #screens e o rodapé reservam
+   nav-height + safe-area + 32px no fim. */
 .bottom-nav {
   position: fixed;
-  left: 0; right: 0; bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: 100%;
+  max-width: var(--col);
   z-index: 30;
-  height: var(--nav-height);
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
   display: flex;
-  background: rgba(26, 26, 26, .98);
-  border-top: 1px solid var(--card-border);
+  background: var(--nav-bg);
+  border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .nav-item {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--grey);
+  color: var(--muted);
   text-decoration: none;
-  font-size: .78rem;
+  font-size: .72rem;
   font-weight: 600;
+  line-height: 1.15;
 }
-.nav-item .nav-icon { font-size: 1.35rem; line-height: 1; }
-.nav-item.active { color: #fff; }
+.nav-item .nav-icon { font-size: 1.3rem; line-height: 1; }
+.nav-item .nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.nav-item.active { color: var(--red); }
 .nav-item.active .nav-icon { color: var(--red); }
 .nav-item.active::before {
   content: "";
@@ -287,11 +425,14 @@ img { max-width: 100%; }
   height: 3px;
   border-radius: 999px;
   background: var(--red);
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 
-/* Telas maiores: conteúdo centralizado, nav vira barra inferior larga */
-@media (min-width: 760px) {
+@media (min-width: 769px) {
   #screens { padding-top: 24px; }
-  .bottom-nav { max-width: 720px; margin: 0 auto; border-radius: 16px 16px 0 0; }
+  .bottom-nav {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+  }
 }
