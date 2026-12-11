@@ -1,62 +1,91 @@
 /* ============================================================
-   São Paulo Prime — design system do app (rodada 2)
-   Identidade: fundo claro #f4f1ea / escuro #101014,
-   vermelho #d5001c (claro) / #e8112d (escuro),
-   raio 14px, fonte Archivo, coluna central max-w-3xl.
-   Claro é o padrão; escuro segue o sistema do aparelho.
+   São Paulo Prime — design system do app (rodada 2, retrabalho
+   do shell pela pesquisa UI/UX de 2026-12-11, §B-01/B-02/B-07/
+   B-08/B-10/B-12/B-13)
+   DECISÕES REGISTRADAS (o Zed pode vetar):
+   (i)  5 abas na navegação (Início, Notícias, Jogos, Escalação,
+        Mais) — Elenco virou rota oculta (#/elenco), embutida no
+        seletor da Escalação e em links de Mais. Fallback de 6 abas
+        documentado no §B-02 do relatório.
+   (ii) Sistema de tokens escuros como tema do app (tema único,
+        sem claro/escuro por aparelho).
+   Contraste verificado por script antes de fechar (2026-12-11):
+   - #b8b8bf sobre #141416 = 9,33:1; #8e8e96 sobre #141416 = 5,66:1
+     (meta ≥12px); #ff6b61 sobre #141416 = 6,60:1; #f5f5f4 = 16,87:1.
+   - Branco sobre #e63329 = 4,31:1 (< 4,5:1) → botões cheios e
+     selos usam --red-cta #c81e14 (branco = 5,75:1). #e63329 fica
+     só como acento (pílula ativa, LIVE, CTA em texto grande).
    ============================================================ */
 
 :root {
-  --red: #d5001c;
-  --red-dark: #a80016;
-  --bg: #f4f1ea;
-  --bg-outer: #e6e2d5;
-  --surface: #fffdf7;
-  --surface-2: #ece8db;
-  --text: #1b1917;
-  --grey: #57534a;
-  --muted: #7a7365;
-  --border: #ddd5c2;
-  --card-border: #e0d9c6;
-  --header-bg: rgba(244, 241, 234, .97);
-  --nav-bg: rgba(255, 253, 247, .97);
-  --green: #1c7a33;
-  --gold: #b8860b;
-  --radius: 14px;
-  --nav-height: 64px;
-  --header-height: 64px;
-  --col: 768px; /* max-w-3xl */
-  --shadow: 0 8px 30px rgba(27, 25, 23, .10);
-}
+  /* ---- Tokens escuros (§B-07) ---- */
+  --bg: #0a0a0c;
+  --surface-1: #141416;
+  --surface-2: #1c1c1f;
+  --surface-3: #26262a;
+  --text: #f5f5f4;
+  --text-2: #b8b8bf;
+  --text-3: #8e8e96;
+  --line: rgba(255, 255, 255, .08);
+  --line-2: rgba(255, 255, 255, .14);
+  --red: #e63329;
+  --red-text: #ff6b61;
+  --red-soft: rgba(230, 51, 41, .16);
+  --red-cta: #c81e14; /* vermelho cheio com texto branco (5,75:1) */
+  --green: #22c55e;
+  --gold: #f5c518;
+  color-scheme: dark;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --red: #e8112d;
-    --red-dark: #ff3b52;
-    --bg: #101014;
-    --bg-outer: #08080b;
-    --surface: #1b1b21;
-    --surface-2: #232329;
-    --text: #f5f2ea;
-    --grey: #c9c4b8;
-    --muted: #9a948a;
-    --border: #2c2c34;
-    --card-border: #2e2e36;
-    --header-bg: rgba(16, 16, 20, .97);
-    --nav-bg: rgba(27, 27, 33, .97);
-    --green: #7fd48a;
-    --gold: #ffd21f;
-    --shadow: 0 8px 30px rgba(0, 0, 0, .45);
-  }
+  /* ---- Concha / safe-area (§B-01) ---- */
+  --nav-h: 64px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+
+  /* ---- Espaçamento + raios (§B-08) ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s7: 32px;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px;
+
+  /* ---- Movimento (§B-10) ---- */
+  --ease-std: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-in: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --d-fast: 150ms;
+  --d-med: 300ms;
+  --d-slow: 400ms;
+
+  /* ---- Compatibilidade com as telas (nomes antigos) ---- */
+  --surface: var(--surface-1);
+  --grey: var(--text-2);
+  --muted: var(--text-3);
+  --border: var(--line);
+  --card-border: var(--line);
+  --header-bg: rgba(20, 20, 22, .92);
+  --nav-bg: rgba(20, 20, 22, .92);
+  --red-dark: #a81a10;
+  --bg-outer: #050506;
+  --radius: var(--r-lg);
+  --nav-height: var(--nav-h);
+  --header-height: 64px;
+  --col: 480px;
+  --shadow: 0 0 64px rgba(0, 0, 0, .6);
 }
 
 * { box-sizing: border-box; }
 
-html, body { margin: 0; padding: 0; }
+html { font-size: 16px; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior: none;
+  background: #0a0a0c;
+}
 
 body {
   font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg-outer);
+  background: var(--bg);
   color: var(--text);
   line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
@@ -65,27 +94,70 @@ body {
 a { color: inherit; }
 img { max-width: 100%; }
 
+/* ---------------- Tipo (§B-08) ---------------- */
+h1, .t-hero { font-size: clamp(28px, 7vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+h2, .t-title { font-size: 22px; font-weight: 700; line-height: 1.25; }
+.t-headline { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.t-body { font-size: 16px; font-weight: 400; line-height: 1.5; }
+.t-callout { font-size: 15px; line-height: 1.45; }
+.t-meta { font-size: 12px; font-weight: 500; line-height: 1.4; color: var(--text-2); }
+.t-caption { font-size: 11px; line-height: 1.35; color: var(--text-3); }
+/* Nunca abaixo de 11px. */
+.score, .countdown, table { font-variant-numeric: tabular-nums; }
+
+.page { padding: 0 16px; }
+.section { margin-top: 24px; }
+.stack > * + * { margin-top: 12px; }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 16px 12px; }
+
+/* ---------------- Acessibilidade (§B-12) ---------------- */
+:focus-visible { outline: 2px solid #ff6b61; outline-offset: 2px; border-radius: 4px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+button, [role="tab"] { min-height: 44px; min-width: 44px; }
+
+/* ---------------- Movimento (§B-10) ---------------- */
+.pressable { transition: transform var(--d-fast) var(--ease-std), opacity var(--d-fast) var(--ease-std); }
+.pressable:active { transform: scale(.97); }
+.view { animation: view-in var(--d-med) var(--ease-out); }
+@keyframes view-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes score-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); color: #ff6b61; } 100% { transform: scale(1); } }
+.score-changed { animation: score-pop 600ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
 /* Faixa tricolor fina (vermelho / branco / preto) */
 .stripe {
   height: 8px;
   background: linear-gradient(90deg, var(--red) 0 33%, #fff 33% 66%, #111 66%);
 }
 
-/* ---------------- Coluna central (desktop + celular) ----------------
-   No desktop a coluna fica centrada (max-w-3xl) e o fundo do app
-   continua ao redor dela — nada de faixas pretas vazias. */
+/* ---------------- Coluna central (§B-13) ----------------
+   Coluna de 480px centrada; no desktop, fundo #050506 com wash
+   radial vermelho sutil (≤14%) + listras diagonais ≤2,5%.
+   Sem moldura falsa de celular. */
 #app {
-  max-width: var(--col);
+  max-width: 480px;
   margin: 0 auto;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
-  box-shadow: var(--shadow);
 }
-@media (min-width: 769px) {
+@media (min-width: 520px) {
+  body {
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(230, 51, 41, .14), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 14px),
+      #050506;
+  }
   #app {
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    box-shadow: 0 0 64px rgba(0, 0, 0, .6);
   }
 }
 
@@ -176,10 +248,11 @@ img { max-width: 100%; }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 16px;
+  padding: calc(8px + var(--sat)) 16px 8px;
   background: var(--header-bg);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 .app-logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; flex: none; }
 .app-title { flex: 1; min-width: 0; line-height: 1.25; }
@@ -187,7 +260,7 @@ img { max-width: 100%; }
 .app-title strong span { color: var(--red); }
 .app-greeting {
   display: block;
-  color: var(--muted);
+  color: var(--text-2);
   font-size: .85rem;
   font-weight: 600;
   white-space: nowrap;
@@ -251,11 +324,14 @@ img { max-width: 100%; }
   to { transform: translateX(-50%); }
 }
 
-/* ---------------- Telas ---------------- */
+/* ---------------- Telas (§B-01: a nav nunca cobre conteúdo) ---------------- */
 #screens {
-  padding: 16px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 32px);
+  padding: 16px 16px calc(var(--nav-h) + var(--sab) + 16px);
+  scroll-padding-bottom: calc(var(--nav-h) + var(--sab) + 16px);
 }
+main { scroll-padding-bottom: calc(var(--nav-h) + var(--sab) + 16px); }
 .screen[hidden] { display: none; }
+.screen:not([hidden]) { animation: view-in var(--d-med) var(--ease-out); }
 .screen h2 { font-size: 1.4rem; margin: .2em 0 .6em; }
 .screen h3 { font-size: 1.1rem; margin: 1.2em 0 .5em; }
 
@@ -276,18 +352,19 @@ img { max-width: 100%; }
 
 /* ---------------- Componentes ---------------- */
 .card {
-  background: var(--surface);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   padding: 16px;
   margin-bottom: 12px;
 }
+.card-raised { background: var(--surface-2); }
 .card h3, .card h4 { margin-top: 0; }
 
 .news-card {
-  background: var(--surface);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   padding: 16px;
   margin-bottom: 12px;
 }
@@ -301,13 +378,13 @@ img { max-width: 100%; }
   background: var(--surface-2);
 }
 .news-card h3 { margin: 0 0 6px; font-size: 1.08rem; line-height: 1.35; }
-.news-card p { margin: 0; color: var(--grey); font-size: .95rem; }
-.news-card .news-meta { color: var(--muted); font-size: .82rem; margin-top: 8px; }
-.news-card .news-meta a { color: var(--grey); }
+.news-card p { margin: 0; color: var(--text-2); font-size: .95rem; }
+.news-card .news-meta { color: var(--text-3); font-size: .82rem; margin-top: 8px; }
+.news-card .news-meta a { color: var(--text-2); }
 
 .btn {
   display: inline-block;
-  background: var(--red);
+  background: var(--red-cta);
   color: #fff;
   font-weight: 700;
   font-size: 1rem;
@@ -321,7 +398,7 @@ img { max-width: 100%; }
   line-height: 1.3;
 }
 .btn:hover { background: var(--red-dark); }
-.btn:disabled { background: #888; cursor: not-allowed; }
+.btn:disabled { background: #555; cursor: not-allowed; }
 .btn-ghost { background: transparent; border: 2px solid currentColor; color: inherit; }
 .btn-ghost:hover { background: rgba(128, 128, 128, .12); }
 .btn-small { padding: 8px 16px; font-size: .9rem; }
@@ -329,7 +406,7 @@ img { max-width: 100%; }
 
 .badge {
   display: inline-block;
-  background: var(--red);
+  background: var(--red-cta);
   color: #fff;
   font-size: .78rem;
   font-weight: 700;
@@ -338,19 +415,19 @@ img { max-width: 100%; }
   white-space: nowrap;
 }
 .badge.green { background: #0d3a1a; color: #9fe8b4; }
-.badge.grey { background: var(--surface-2); color: var(--grey); }
+.badge.grey { background: var(--surface-2); color: var(--text-2); }
 
 .empty-state {
   text-align: center;
-  color: var(--grey);
+  color: var(--text-2);
   padding: 32px 16px;
-  background: var(--surface);
-  border: 1px dashed var(--card-border);
-  border-radius: var(--radius);
+  background: var(--surface-1);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
 }
 .empty-state b { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
 
-.loading { color: var(--muted); text-align: center; padding: 32px 16px; }
+.loading { color: var(--text-3); text-align: center; padding: 32px 16px; }
 .loading::after { content: "…"; animation: dots 1.2s steps(4) infinite; }
 @keyframes dots { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }
 
@@ -364,77 +441,94 @@ img { max-width: 100%; }
 .notice.error { background: #3a0d0d; color: #ffb3b3; }
 .notice.ok { background: #0d3a1a; color: #9fe8b4; }
 
-.muted { color: var(--muted); }
+.muted { color: var(--text-3); }
 .small { font-size: .85rem; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .spacer { flex: 1; }
 
 /* ---------------- Rodapé ---------------- */
 .app-footer {
-  padding: 8px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 16px);
-  border-top: 1px solid var(--border);
-  color: var(--muted);
+  padding: 8px 16px calc(var(--nav-h) + var(--sab) + 16px);
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
   font-size: .85rem;
   text-align: center;
 }
 .app-footer p { margin: .4em 0; }
-.footer-prices { color: var(--grey); }
+.footer-prices { color: var(--text-2); }
 
-/* ---------------- Navegação inferior ----------------
-   Fica dentro da largura da coluna (max-w-3xl) em qualquer tela e
-   nunca cobre conteúdo: #screens e o rodapé reservam
-   nav-height + safe-area + 32px no fim. */
+/* ---------------- Navegação inferior (§B-01 + §B-02) ----------------
+   5 abas, fixa e centralizada dentro da coluna de 480px, com blur.
+   A nav nunca cobre conteúdo: #screens e o rodapé reservam
+   nav-height + safe-area + 16px no fim. Pílula ativa 56×32px com
+   tint vermelho; ícone preenchido quando ativo, contorno quando
+   inativo; labels sempre; alvos mín. 44px. */
 .bottom-nav {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   bottom: 0;
-  width: 100%;
-  max-width: var(--col);
-  z-index: 30;
-  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-  display: flex;
-  background: var(--nav-bg);
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom);
+  width: min(480px, 100%);
+  z-index: 50;
+  height: calc(var(--nav-h) + var(--sab));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: rgba(20, 20, 22, .92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  padding-bottom: var(--sab);
 }
 .nav-item {
-  flex: 1;
-  min-width: 0;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--muted);
+  color: var(--text-2);
   text-decoration: none;
-  font-size: .72rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
 }
-.nav-item .nav-icon { font-size: 1.3rem; line-height: 1; }
+.nav-pill {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+}
+.nav-ic {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .nav-item .nav-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
 }
-.nav-item.active { color: var(--red); }
-.nav-item.active .nav-icon { color: var(--red); }
-.nav-item.active::before {
-  content: "";
-  width: 28px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--red);
-  margin-bottom: 1px;
-}
-
-@media (min-width: 769px) {
-  #screens { padding-top: 24px; }
-  .bottom-nav {
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-    border-radius: 16px 16px 0 0;
-  }
+.nav-item.active { color: #fff; font-weight: 600; }
+.nav-item.active .nav-pill { background: rgba(230, 51, 41, .22); }
+.nav-item.active .nav-ic { fill: currentColor; stroke: none; }
+.nav-badge {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 18px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--red-cta);
+  color: #fff;
+  font: 700 10px/16px system-ui, sans-serif;
+  text-align: center;
 }
