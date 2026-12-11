@@ -20,23 +20,30 @@
   --mais-gold: #ffd21f;
   --mais-radius: 14px;
   --mais-font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: var(--mais-bg);
+  background: transparent;
   color: var(--mais-text);
-  border-radius: var(--mais-radius);
-  padding: 4px 2px 8px;
+  padding: 0 0 8px;
 }
 
-@media (prefers-color-scheme: dark) {
-  #screen-mais {
-    --mais-bg: #101014;
-    --mais-surface: #1c1c22;
-    --mais-surface-2: #26262e;
-    --mais-text: #f5f5f5;
-    --mais-muted: #a9a9b2;
-    --mais-border: #33333d;
-    --mais-red: #e8112d;
-    --mais-red-dark: #b30d22;
-  }
+:root[data-theme="dark"] #screen-mais {
+  --mais-bg: transparent;
+  --mais-surface: var(--surface-1);
+  --mais-surface-2: var(--surface-2);
+  --mais-text: var(--text);
+  --mais-muted: var(--text-2);
+  --mais-border: var(--line);
+  --mais-red: var(--red-text);
+  --mais-red-dark: var(--red-cta);
+}
+:root[data-theme="light"] #screen-mais {
+  --mais-bg: transparent;
+  --mais-surface: var(--surface-1);
+  --mais-surface-2: var(--surface-2);
+  --mais-text: var(--text);
+  --mais-muted: var(--text-2);
+  --mais-border: var(--line);
+  --mais-red: #c8102e;
+  --mais-red-dark: #a80016;
 }
 
 #screen-mais h2,
@@ -396,3 +403,16 @@
 @media (min-width: 560px) {
   .mais-titles { grid-template-columns: repeat(3, 1fr); }
 }
+
+
+/* ---------- camada premium ---------- */
+#screen-mais .card, #screen-mais .news-card, .mais-tricolor-card,
+.mais-titles > span {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+}
+.mais-menu-btn { border-radius: var(--r-lg); padding: 18px; min-height: 72px; }
+.mais-sub-card { border-radius: var(--r-xl); }
+#screen-mais .news-card { padding: 10px 10px 14px; }
+#screen-mais .news-card .mais-news-media { border-radius: 14px; margin-bottom: 12px; }
+#screen-mais .news-card h3, #screen-mais .news-card p { margin-left: 6px; margin-right: 6px; }
