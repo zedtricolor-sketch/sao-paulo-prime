@@ -19,3 +19,30 @@
 
 /* Card de canal sem link: sem texto de depuração, só a informação. */
 .spp-channel-card--nolink .spp-channel-open { display: none; }
+
+/* ---------- Lift sutil nos cards de vídeo / canal (rodada 2, g) ----------
+   Profundidade por sombra, não por blur — sem vidro aqui. O carrossel
+   de vídeos ganha elevação em camadas e lift ao toque/hover. */
+.spp-video,
+.spp-channel-card {
+  box-shadow: var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
+  transition: transform var(--d-fast, 150ms) var(--ease-std, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--d-fast, 150ms) var(--ease-std, cubic-bezier(0.2, 0, 0, 1));
+}
+.spp-video:hover,
+.spp-channel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elev-2, 0 2px 4px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .35), 0 16px 40px rgba(0, 0, 0, .25));
+}
+.spp-video:active,
+.spp-channel-card:active {
+  transform: translateY(-1px) scale(.99);
+  box-shadow: var(--elev-2, 0 2px 4px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .35), 0 16px 40px rgba(0, 0, 0, .25));
+}
+@media (prefers-reduced-motion: reduce) {
+  .spp-video,
+  .spp-channel-card { transition: none; }
+  .spp-video:hover,
+  .spp-channel-card:hover,
+  .spp-video:active,
+  .spp-channel-card:active { transform: none; }
+}
