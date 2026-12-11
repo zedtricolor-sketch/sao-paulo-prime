@@ -1,9 +1,33 @@
 /* ============================================================
-   São Paulo Prime — screens-escalacao.js (frente c, rodada 2)
+   São Paulo Prime — screens-escalacao.js (retrabalho c2, rodada 2)
    Tela Escalação: "Monte sua escalação" — campo verde vertical
    com 11 slots, sheet de escolha por grupo, 5 formações, salvar
    em Supabase public.lineups e "Minhas escalações".
    Registra via App.registerScreen (ver app.js).
+
+   Comportamento (pesquisa UI/UX §B-05, §B-06, §B-14 — substitui
+   o briefing anterior da frente (c)):
+   - Trocar a formação PRESERVA os escolhidos: o goleiro fica
+     goleiro; os demais são reagrupados por papel (DEF/MEI/ATA)
+     e realocados nos novos slots por ordem. Excedente de um
+     papel vai para o "Banco" sob o campo — nunca é apagado.
+     NÃO há mais confirmação para limpar ao trocar de formação.
+   - "Pré-escalar" preenche os slots vazios a partir do elenco
+     por posição, sem sobrescrever picks existentes.
+   - Tap-to-place: tocar num slot vazio abre o sheet filtrado
+     por posição; tocar num slot preenchido abre o sheet com
+     "Tirar do time" + alternativas; tocar num jogador já
+     escalado em outro slot TROCA os dois de lugar.
+   - "Compartilhar escalação" fica DESATIVADO até 11/11, com
+     dica "Faltam N jogadores"; completo, usa navigator.share
+     (texto) com fallback para a área de transferência.
+     Exportação PNG por canvas é v2 — não implementada aqui.
+   - Rascunho em localStorage ('spfc-xi') a cada mudança,
+     restaurado ao abrir; "Limpar campo" apaga o rascunho.
+     O salvar/listar/apagar no Supabase (public.lineups)
+     continua como já existia.
+   - "Ver elenco completo" abre a rota oculta 'elenco'
+     (App.goTo) — o Elenco não tem aba própria.
 
    Fontes de dados — NADA inventado:
    - Elenco: seed.json (players: id, name, position, positionGroup,
@@ -12,48 +36,22 @@
    - Escalações: Supabase public.lineups via App.data.supa()
      (mesmas chamadas de screens-mais.js: insert com user_id,
      title, formation, players, is_public; select/delete do dono).
-   - Trocar a formação LIMPA o campo (comportamento do protótipo),
-     mas sempre com confirmação antes — nunca em silêncio.
    ============================================================ */
 (function () {
   'use strict';
 
-  /* 5 formações do protótipo, do ataque (topo) ao goleiro (base).
-     Cada linha: grupo + quantidade de slots naquela linha. */
+  /* 5 formações — coordenadas [x%, y%] por papel, do relatório
+     §B-06 (ataque no topo, goleiro na base). '5-3-2' não estava
+     no relatório: coordenadas derivadas por analogia às demais. */
   var FORMATIONS = {
-    '4-3-3': [
-      { group: 'ATA', count: 3 },
-      { group: 'MEI', count: 3 },
-      { group: 'DEF', count: 4 },
-      { group: 'GOL', count: 1 }
-    ],
-    '4-4-2': [
-      { group: 'ATA', count: 2 },
-      { group: 'MEI', count: 4 },
-      { group: 'DEF', count: 4 },
-      { group: 'GOL', count: 1 }
-    ],
-    '4-2-3-1': [
-      { group: 'ATA', count: 1 },
-      { group: 'MEI', count: 3 },
-      { group: 'MEI', count: 2 },
-      { group: 'DEF', count: 4 },
-      { group: 'GOL', count: 1 }
-    ],
-    '3-5-2': [
-      { group: 'ATA', count: 2 },
-      { group: 'MEI', count: 5 },
-      { group: 'DEF', count: 3 },
-      { group: 'GOL', count: 1 }
-    ],
-    '5-3-2': [
-      { group: 'ATA', count: 2 },
-      { group: 'MEI', count: 3 },
-      { group: 'DEF', count: 5 },
-      { group: 'GOL', count: 1 }
-    ]
+    '4-3-3': { GOL: [[50, 88]], DEF: [[15, 66], [38, 70], [62, 70], [85, 66]], MEI: [[25, 44], [50, 48], [75, 44]], ATA: [[18, 18], [50, 12], [82, 18]] },
+    '4-4-2': { GOL: [[50, 88]], DEF: [[15, 66], [38, 70], [62, 70], [85, 66]], MEI: [[15, 42], [38, 46], [62, 46], [85, 42]], ATA: [[35, 16], [65, 16]] },
+    '4-2-3-1': { GOL: [[50, 88]], DEF: [[15, 66], [38, 70], [62, 70], [85, 66]], MEI: [[35, 50], [65, 50]], ATA: [[18, 28], [50, 32], [82, 28], [50, 12]] },
+    '3-5-2': { GOL: [[50, 88]], DEF: [[25, 68], [50, 71], [75, 68]], MEI: [[12, 42], [32, 48], [50, 44], [68, 48], [88, 42]], ATA: [[35, 16], [65, 16]] },
+    '5-3-2': { GOL: [[50, 88]], DEF: [[12, 64], [31, 68], [50, 71], [69, 68], [88, 64]], MEI: [[25, 44], [50, 48], [75, 44]], ATA: [[35, 16], [65, 16]] }
   };
   var FORMATION_ORDER = ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '5-3-2'];
+  var ROLE_ORDER = ['GOL', 'DEF', 'MEI', 'ATA'];
   var GROUP_LABEL = { GOL: 'GOL', DEF: 'DEF', MEI: 'MEI', ATA: 'ATA' };
   var GROUP_NAME = { GOL: 'Goleiro', DEF: 'Defesa', MEI: 'Meio-campo', ATA: 'Ataque' };
   var POSITION_PT = {
@@ -62,6 +60,7 @@
     Midfielder: 'Meio-campista',
     Forward: 'Atacante'
   };
+  var DRAFT_KEY = 'spfc-xi';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) {
@@ -104,24 +103,21 @@
       esc(initials(p.name)) + '</span>';
   }
 
-  /* Slots de uma formação: chave grupo-número, linha/coluna no campo. */
+  /* Slots de uma formação, na ordem GOL → DEF → MEI → ATA, com as
+     coordenadas exatas do §B-06. Chave: grupo-número (ex.: DEF-2). */
   function buildSlots(formation) {
-    var rows = FORMATIONS[formation] || FORMATIONS['4-3-3'];
-    var counters = { GOL: 0, DEF: 0, MEI: 0, ATA: 0 };
+    var map = FORMATIONS[formation] || FORMATIONS['4-3-3'];
     var slots = [];
-    rows.forEach(function (row, rowIdx) {
-      for (var c = 0; c < row.count; c++) {
-        counters[row.group]++;
+    ROLE_ORDER.forEach(function (group) {
+      (map[group] || []).forEach(function (xy, i) {
         slots.push({
-          key: row.group + '-' + counters[row.group],
-          group: row.group,
-          label: GROUP_LABEL[row.group] || row.group,
-          row: rowIdx,
-          rows: rows.length,
-          col: c,
-          cols: row.count
+          key: group + '-' + (i + 1),
+          group: group,
+          label: GROUP_LABEL[group] || group,
+          x: xy[0],
+          y: xy[1]
         });
-      }
+      });
     });
     return slots;
   }
@@ -136,7 +132,10 @@
 
     var formation = '4-3-3';
     var picks = {}; /* slotKey -> playerId (string) */
+    var bench = []; /* playerIds excedentes na troca de formação */
     var selectedSlot = null;
+    var lastPlacedSlot = null;
+    var sheetSearch = '';
 
     function pickedCount() {
       return Object.keys(picks).length;
@@ -155,10 +154,131 @@
       return found;
     }
 
+    function isOnBench(playerId) {
+      return bench.some(function (id) { return String(id) === String(playerId); });
+    }
+
+    function removeFromBench(playerId) {
+      bench = bench.filter(function (id) { return String(id) !== String(playerId); });
+    }
+
+    /* ---- Rascunho local (§B-14) ---- */
+    function saveDraft() {
+      try {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          formation: formation, picks: picks, bench: bench
+        }));
+      } catch (e) { /* armazenamento indisponível: segue sem rascunho */ }
+    }
+
+    function clearDraft() {
+      try { window.localStorage.removeItem(DRAFT_KEY); } catch (e) { /* sem rascunho */ }
+    }
+
+    function restoreDraft() {
+      var raw = null;
+      try { raw = window.localStorage.getItem(DRAFT_KEY); } catch (e) { return; }
+      if (!raw) return;
+      var draft = null;
+      try { draft = JSON.parse(raw); } catch (e) { return; }
+      if (!draft || typeof draft !== 'object') return;
+      if (draft.formation && FORMATIONS[draft.formation]) formation = draft.formation;
+      var validSlots = {};
+      buildSlots(formation).forEach(function (s) { validSlots[s.key] = s.group; });
+      picks = {};
+      bench = [];
+      if (draft.picks && typeof draft.picks === 'object') {
+        Object.keys(draft.picks).forEach(function (k) {
+          var p = byId[String(draft.picks[k])];
+          if (!p || !validSlots[k]) return;
+          if (p.positionGroup && p.positionGroup !== validSlots[k]) { bench.push(String(p.id)); return; }
+          if (!playerPickedElsewhere(p.id, k)) picks[k] = String(p.id);
+        });
+      }
+      if (Array.isArray(draft.bench)) {
+        draft.bench.forEach(function (id) {
+          var p = byId[String(id)];
+          if (p && !playerPickedElsewhere(p.id, null) && !isOnBench(p.id)) bench.push(String(p.id));
+        });
+      }
+    }
+
+    restoreDraft();
+
+    /* ---- Troca de formação (§B-06): preserva os escolhidos ----
+       Goleiro fica goleiro; demais picks são reagrupados por papel
+       e realocados nos novos slots por ordem; quem já estava no
+       banco entra na fila do seu papel depois dos que estavam em
+       campo; o excedente volta para o banco — ninguém é apagado. */
+    function changeFormation(next) {
+      if (!FORMATIONS[next] || next === formation) return;
+      var queue = { GOL: [], DEF: [], MEI: [], ATA: [] };
+      Object.keys(picks).forEach(function (k) {
+        var p = playerInSlot(k);
+        if (p && queue[p.positionGroup]) queue[p.positionGroup].push(String(p.id));
+      });
+      bench.forEach(function (id) {
+        var p = byId[String(id)];
+        if (p && queue[p.positionGroup] && queue[p.positionGroup].indexOf(String(p.id)) === -1) {
+          queue[p.positionGroup].push(String(p.id));
+        }
+      });
+      var newPicks = {};
+      var newBench = [];
+      buildSlots(next).forEach(function (s) {
+        var id = queue[s.group].shift();
+        if (id) newPicks[s.key] = id;
+      });
+      ROLE_ORDER.forEach(function (g) {
+        queue[g].forEach(function (id) { newBench.push(id); });
+      });
+      formation = next;
+      picks = newPicks;
+      bench = newBench;
+      selectedSlot = null;
+      lastPlacedSlot = null;
+      saveDraft();
+      var sheetBox = el.querySelector('[data-sheet]');
+      if (sheetBox) sheetBox.innerHTML = '';
+      updatePitch();
+    }
+
+    /* ---- Pré-escalar (§B-06): preenche os vazios por posição,
+       sem sobrescrever picks existentes. Ordem: camisa, depois nome. */
+    function prefill() {
+      var slots = buildSlots(formation);
+      var filled = 0;
+      slots.forEach(function (s) {
+        if (picks[s.key]) return;
+        var pool = players
+          .filter(function (p) { return p.positionGroup === s.group; })
+          .filter(function (p) { return !playerPickedElsewhere(p.id, null) && !isOnBench(p.id); })
+          .sort(function (a, b) {
+            var ja = a.jersey == null ? 999 : a.jersey;
+            var jb = b.jersey == null ? 999 : b.jersey;
+            if (ja !== jb) return ja - jb;
+            return String(a.name).localeCompare(String(b.name), 'pt-BR');
+          });
+        if (pool.length) { picks[s.key] = String(pool[0].id); filled++; }
+      });
+      if (filled) {
+        lastPlacedSlot = null;
+        saveDraft();
+        updatePitch();
+        showNotice('ok', filled === 1
+          ? '1 jogador pré-escalado.'
+          : filled + ' jogadores pré-escalados.');
+      } else {
+        showNotice('warn', pickedCount() === 11
+          ? 'A escalação já está completa.'
+          : 'Não há jogadores disponíveis para os slots vazios.');
+      }
+    }
+
     /* ---- Campo ---- */
     function pitchHtml() {
       var slots = buildSlots(formation);
-      var html = '<div class="esc-pitch" role="group" aria-label="Campo de escalação">' +
+      var html = '<div class="esc-pitch" role="group" aria-label="Campo de escalação, formação ' + esc(formation) + '">' +
         '<div class="esc-pitch-lines" aria-hidden="true">' +
         '<span class="esc-line esc-line--half"></span>' +
         '<span class="esc-line esc-line--circle"></span>' +
@@ -166,18 +286,17 @@
         '<span class="esc-line esc-line--box-bottom"></span>' +
         '</div>';
       slots.forEach(function (s) {
-        var top = ((s.row + 0.5) / s.rows * 100).toFixed(1);
-        var left = ((s.col + 0.5) / s.cols * 100).toFixed(1);
         var p = playerInSlot(s.key);
         var isSel = selectedSlot === s.key;
+        var isPop = lastPlacedSlot === s.key;
         html += '<button type="button" class="esc-slot' + (isSel ? ' esc-slot--selected' : '') +
+          (isPop ? ' esc-slot--pop' : '') +
           '" data-action="esc-pick" data-slot="' + esc(s.key) + '" data-group="' + esc(s.group) +
-          '" style="top:' + top + '%;left:' + left + '%" aria-label="' +
+          '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' +
           esc(GROUP_NAME[s.group] || s.group) + ' ' + esc(s.key.split('-')[1]) +
           (p ? ': ' + esc(p.name) : ': vazio') + '">';
         if (p) {
-          html += '<span class="esc-slot-circle esc-slot-circle--filled">' +
-            esc(p.jersey != null ? p.jersey : '') + '</span>' +
+          html += '<span class="esc-slot-photo">' + avatarHtml(p, 'esc-avatar--48') + '</span>' +
             '<span class="esc-slot-name">' + esc(shortName(p.name)) + '</span>';
         } else {
           html += '<span class="esc-slot-circle">+</span>' +
@@ -189,6 +308,28 @@
       return html;
     }
 
+    function benchHtml() {
+      if (!bench.length) return '';
+      var rows = bench.map(function (id) {
+        var p = byId[String(id)];
+        if (!p) return '';
+        var hasEmpty = buildSlots(formation).some(function (s) {
+          return s.group === p.positionGroup && !picks[s.key];
+        });
+        return '<li class="esc-bench-row">' + avatarHtml(p, 'esc-avatar--40') +
+          '<span class="esc-picker-info"><strong>' + esc(p.name) + '</strong>' +
+          '<span class="muted small">' + esc(positionPt(p)) +
+          (p.jersey != null ? ' · #' + esc(p.jersey) : '') + '</span></span>' +
+          '<button type="button" class="btn btn-ghost btn-small" data-action="esc-bench-place" ' +
+          'data-player-id="' + esc(p.id) + '"' + (hasEmpty ? '' : ' disabled') + '>Escalar</button>' +
+          '<button type="button" class="btn btn-ghost btn-small" data-action="esc-bench-drop" ' +
+          'data-player-id="' + esc(p.id) + '" aria-label="Remover ' + esc(p.name) + ' do banco">×</button></li>';
+      }).join('');
+      return '<div class="esc-bench"><h3>Banco (' + bench.length + ')</h3>' +
+        '<p class="muted small">Fora da formação atual — toque em “Escalar” para recolocar no campo.</p>' +
+        '<ul class="esc-bench-list">' + rows + '</ul></div>';
+    }
+
     function pillsHtml() {
       return '<div class="esc-formations" role="group" aria-label="Formação">' +
         FORMATION_ORDER.map(function (f) {
@@ -198,68 +339,137 @@
         }).join('') + '</div>';
     }
 
+    function shareState() {
+      var n = pickedCount();
+      var btn = el.querySelector('[data-share]');
+      var hint = el.querySelector('[data-share-hint]');
+      if (btn) btn.disabled = n !== 11;
+      if (hint) {
+        hint.textContent = n === 11
+          ? 'Escalação completa — pronta para compartilhar.'
+          : (n === 10 ? 'Falta 1 jogador.' : 'Faltam ' + (11 - n) + ' jogadores.');
+      }
+      var counter = el.querySelector('[data-count]');
+      if (counter) counter.textContent = n + '/11 escalados';
+    }
+
     function updatePitch() {
       var pitchBox = el.querySelector('[data-pitch]');
       if (pitchBox) pitchBox.innerHTML = pitchHtml();
-      var counter = el.querySelector('[data-count]');
-      if (counter) counter.textContent = pickedCount() + '/11 escalados';
       var pillsBox = el.querySelector('[data-pills]');
       if (pillsBox) pillsBox.innerHTML = pillsHtml();
+      var benchBox = el.querySelector('[data-bench]');
+      if (benchBox) benchBox.innerHTML = benchHtml();
+      shareState();
     }
 
-    /* ---- Sheet de escolha ---- */
+    /* ---- Sheet de escolha (§B-05) ---- */
+    function pickerListHtml(slot) {
+      var q = sheetSearch.trim().toLowerCase();
+      var pool = players
+        .filter(function (p) { return p.positionGroup === slot.group; })
+        .filter(function (p) {
+          return !q || String(p.name).toLowerCase().indexOf(q) !== -1;
+        })
+        .slice()
+        .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pt-BR'); });
+      if (!pool.length) {
+        return '<p class="muted small esc-sheet-empty">Nenhum jogador encontrado para esta posição.</p>';
+      }
+      return '<div class="esc-picker-list">' + pool.map(function (p) {
+        var elsewhere = playerPickedElsewhere(p.id, slot.key);
+        var current = playerInSlot(slot.key);
+        var isCurrent = current && String(current.id) === String(p.id);
+        return '<button type="button" class="esc-picker-row' +
+          (elsewhere ? ' esc-picker-row--taken' : '') +
+          (isCurrent ? ' esc-picker-row--current' : '') +
+          '" data-action="esc-player" data-player-id="' + esc(p.id) + '">' +
+          avatarHtml(p, 'esc-avatar--40') +
+          '<span class="esc-picker-info"><strong>' + esc(p.name) + '</strong>' +
+          '<span class="muted small">' + esc(positionPt(p)) +
+          (p.jersey != null ? ' · #' + esc(p.jersey) : '') + '</span></span>' +
+          (isCurrent ? '<span class="badge">No time</span>' :
+            (elsewhere ? '<span class="badge grey">Já escalado</span>' : '')) +
+          '</button>';
+      }).join('') + '</div>';
+    }
+
     function openSheet(slotKey) {
       selectedSlot = slotKey;
+      sheetSearch = '';
       var slot = buildSlots(formation).filter(function (s) { return s.key === slotKey; })[0];
       if (!slot) return;
       var box = el.querySelector('[data-sheet]');
       if (!box) return;
       var current = playerInSlot(slotKey);
-      var pool = players
-        .filter(function (p) { return p.positionGroup === slot.group; })
-        .slice()
-        .sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pt-BR'); });
       var html = '<div class="esc-sheet-backdrop" data-action="esc-sheet-close"></div>' +
-        '<div class="esc-sheet" role="dialog" aria-label="Escolher ' +
+        '<div class="esc-sheet" role="dialog" aria-modal="true" aria-label="Escolher ' +
         esc(GROUP_NAME[slot.group] || slot.group) + '">' +
         '<div class="esc-sheet-handle" aria-hidden="true"></div>' +
         '<div class="esc-sheet-head"><strong>Escolher ' +
         esc((GROUP_NAME[slot.group] || slot.group).toLowerCase()) + '</strong>' +
-        '<button type="button" class="btn btn-ghost btn-small" data-action="esc-sheet-close">Fechar</button></div>';
-      if (current) {
-        html += '<button type="button" class="btn btn-ghost btn-block esc-sheet-remove" ' +
-          'data-action="esc-remove">Tirar do time — ' + esc(shortName(current.name)) + '</button>';
-      }
-      if (!pool.length) {
-        html += '<p class="muted small esc-sheet-empty">Nenhum jogador disponível para esta posição.</p>';
-      } else {
-        html += '<div class="esc-picker-list">' + pool.map(function (p) {
-          var elsewhere = playerPickedElsewhere(p.id, slotKey);
-          var isCurrent = current && String(current.id) === String(p.id);
-          return '<button type="button" class="esc-picker-row' +
-            (elsewhere ? ' esc-picker-row--taken' : '') +
-            (isCurrent ? ' esc-picker-row--current' : '') +
-            '" data-action="esc-player" data-player-id="' + esc(p.id) + '"' +
-            (elsewhere ? ' disabled aria-disabled="true"' : '') + '>' +
-            avatarHtml(p, 'esc-avatar--40') +
-            '<span class="esc-picker-info"><strong>' + esc(p.name) + '</strong>' +
-            '<span class="muted small">' + esc(positionPt(p)) +
-            (p.jersey != null ? ' · #' + esc(p.jersey) : '') + '</span></span>' +
-            (isCurrent ? '<span class="badge">No time</span>' :
-              (elsewhere ? '<span class="badge grey">Já escalado</span>' : '')) +
-            '</button>';
-        }).join('') + '</div>';
-      }
-      html += '</div>';
+        '<button type="button" class="btn btn-ghost btn-small" data-action="esc-sheet-close">Fechar</button></div>' +
+        '<input type="search" class="esc-sheet-search" data-sheet-search placeholder="Buscar jogador…" aria-label="Buscar jogador">' +
+        (current
+          ? '<button type="button" class="btn btn-ghost btn-block esc-sheet-remove" ' +
+            'data-action="esc-remove">Tirar do time — ' + esc(shortName(current.name)) + '</button>'
+          : '') +
+        '<p class="muted small esc-sheet-hint">Toque em um jogador já escalado para trocar de posição com ele.</p>' +
+        '<div data-picker-list>' + pickerListHtml(slot) + '</div>' +
+        '</div>';
       box.innerHTML = html;
+      var input = box.querySelector('[data-sheet-search]');
+      if (input) input.focus();
       updatePitch();
+    }
+
+    function refreshPickerList() {
+      var list = el.querySelector('[data-picker-list]');
+      if (!list || !selectedSlot) return;
+      var slot = buildSlots(formation).filter(function (s) { return s.key === selectedSlot; })[0];
+      if (slot) list.innerHTML = pickerListHtml(slot);
     }
 
     function closeSheet() {
       var box = el.querySelector('[data-sheet]');
       if (box) box.innerHTML = '';
       selectedSlot = null;
+      sheetSearch = '';
       updatePitch();
+    }
+
+    /* ---- Compartilhar (§B-14) ---- */
+    function shareText() {
+      var lines = ['Minha escalação — São Paulo Prime (' + formation + ')'];
+      buildSlots(formation).forEach(function (s) {
+        var p = playerInSlot(s.key);
+        if (p) lines.push(GROUP_LABEL[s.group] + ' — ' + p.name);
+      });
+      return lines.join('\n');
+    }
+
+    function shareLineup() {
+      if (pickedCount() !== 11) return;
+      var text = shareText();
+      if (navigator.share) {
+        navigator.share({ title: 'Minha escalação — São Paulo Prime', text: text })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyShareText(text);
+          });
+      } else {
+        copyShareText(text);
+      }
+    }
+
+    function copyShareText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showNotice('ok', 'Escalação copiada para a área de transferência.');
+        }, function () { showNotice('error', 'Não foi possível copiar a escalação.'); });
+      } else {
+        showNotice('error', 'Compartilhar não é suportado neste navegador.');
+      }
     }
 
     /* ---- Minhas escalações (mesma tabela/chamadas de screens-mais.js) ---- */
@@ -322,8 +532,13 @@
       '<div data-pills>' + pillsHtml() + '</div>' +
       '<div class="row esc-counter-row"><span class="esc-counter" data-count>0/11 escalados</span>' +
       '<span class="spacer"></span>' +
+      '<button type="button" class="btn btn-ghost btn-small" data-action="esc-prefill">Pré-escalar</button>' +
       '<button type="button" class="btn btn-ghost btn-small" data-action="esc-clear">Limpar campo</button></div>' +
       '<div data-pitch>' + pitchHtml() + '</div>' +
+      '<div data-bench>' + benchHtml() + '</div>' +
+      '<div class="esc-share-row"><span class="muted small" data-share-hint>Faltam 11 jogadores.</span>' +
+      '<button type="button" class="btn" data-action="esc-share" data-share disabled>Compartilhar escalação</button></div>' +
+      '<button type="button" class="btn btn-ghost btn-block esc-elenco-link" data-action="esc-elenco">Ver elenco completo</button>' +
       '<form data-form="esc-save" class="esc-save-form">' +
       '<label class="mais-field"><span>Nome da escalação</span>' +
       '<input type="text" name="title" maxlength="80" placeholder="Ex.: Meu Tricolor ideal"></label>' +
@@ -334,7 +549,17 @@
       '<p class="muted small">São Paulo Prime — app de torcedores, não oficial. ' +
       'Não afiliado ao São Paulo Futebol Clube.</p>';
 
+    shareState();
     loadMyLineups();
+
+    /* ---- Busca do sheet ---- */
+    el.oninput = function (ev) {
+      var t = ev.target;
+      if (t && t.matches && t.matches('[data-sheet-search]')) {
+        sheetSearch = t.value || '';
+        refreshPickerList();
+      }
+    };
 
     /* ---- Interações (delegadas; atribuição, não addEventListener,
           para não acumular listeners a cada re-render da tela) ---- */
@@ -344,25 +569,33 @@
       var action = t.getAttribute('data-action');
 
       if (action === 'esc-formation') {
-        var next = t.getAttribute('data-formation');
-        if (!next || next === formation) return;
-        if (pickedCount() > 0) {
-          if (!window.confirm('Trocar a formação limpa o campo. Continuar?')) return;
-          picks = {};
-        }
-        formation = next;
-        selectedSlot = null;
-        var sheetBox = el.querySelector('[data-sheet]');
-        if (sheetBox) sheetBox.innerHTML = '';
-        updatePitch();
+        changeFormation(t.getAttribute('data-formation'));
+        return;
+      }
+
+      if (action === 'esc-prefill') {
+        prefill();
         return;
       }
 
       if (action === 'esc-clear') {
-        if (pickedCount() === 0) return;
+        if (pickedCount() === 0 && bench.length === 0) return;
         if (!window.confirm('Limpar o campo e tirar todos os jogadores?')) return;
         picks = {};
+        bench = [];
+        lastPlacedSlot = null;
+        clearDraft();
         closeSheet();
+        return;
+      }
+
+      if (action === 'esc-elenco') {
+        App.goTo('elenco');
+        return;
+      }
+
+      if (action === 'esc-share') {
+        shareLineup();
         return;
       }
 
@@ -378,6 +611,8 @@
 
       if (action === 'esc-remove') {
         if (selectedSlot) delete picks[selectedSlot];
+        lastPlacedSlot = null;
+        saveDraft();
         closeSheet();
         return;
       }
@@ -385,12 +620,48 @@
       if (action === 'esc-player') {
         var pid = t.getAttribute('data-player-id');
         if (!selectedSlot || !pid) return;
-        if (playerPickedElsewhere(pid, selectedSlot)) {
-          showNotice('warn', 'Esse jogador já está em outra posição da escalação.');
+        var otherSlot = playerPickedElsewhere(pid, selectedSlot);
+        if (otherSlot) {
+          /* Troca: o jogador do outro slot vem para o slot
+             selecionado; quem estava aqui vai para o outro slot
+             (ou o outro slot fica vazio, se aqui estava vazio). */
+          var cur = picks[selectedSlot];
+          picks[selectedSlot] = pid;
+          if (cur) picks[otherSlot] = cur;
+          else delete picks[otherSlot];
+          lastPlacedSlot = selectedSlot;
+          saveDraft();
+          closeSheet();
           return;
         }
         picks[selectedSlot] = pid;
+        removeFromBench(pid);
+        lastPlacedSlot = selectedSlot;
+        saveDraft();
         closeSheet();
+        return;
+      }
+
+      if (action === 'esc-bench-place') {
+        var bpid = t.getAttribute('data-player-id');
+        var bp = byId[String(bpid)];
+        if (!bp) return;
+        var empty = buildSlots(formation).filter(function (s) {
+          return s.group === bp.positionGroup && !picks[s.key];
+        })[0];
+        if (!empty) return;
+        picks[empty.key] = String(bp.id);
+        removeFromBench(bp.id);
+        lastPlacedSlot = empty.key;
+        saveDraft();
+        updatePitch();
+        return;
+      }
+
+      if (action === 'esc-bench-drop') {
+        removeFromBench(t.getAttribute('data-player-id'));
+        saveDraft();
+        updatePitch();
         return;
       }
 
@@ -459,6 +730,9 @@
           showNotice('ok', 'Escalação salva.');
           form.reset();
           picks = {};
+          bench = [];
+          lastPlacedSlot = null;
+          clearDraft();
           updatePitch();
           loadMyLineups();
         }
