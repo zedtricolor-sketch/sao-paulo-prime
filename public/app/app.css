@@ -195,7 +195,9 @@ img { max-width: 100%; }
   text-overflow: ellipsis;
 }
 
-/* Santo Paulo animado (48px, foto real em /images/santo-paulo.jpg) */
+/* Santo Paulo animado (48px). Usa a foto real quando publicada em
+   /images/santo-paulo.jpg; sem ela, o onerror do <img> troca pelo
+   motivo SVG (.santo-fallback) com a mesma animação. */
 .santo-avatar {
   width: 48px;
   height: 48px;
