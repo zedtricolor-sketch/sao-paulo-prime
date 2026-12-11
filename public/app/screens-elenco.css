@@ -1,0 +1,42 @@
+/* ============================================================
+   São Paulo Prime — screens-elenco.css (frente c, rodada 2)
+   Estilos da tela Elenco: lista agrupada por posição, linhas
+   densas com foto, nome, posição e camisa.
+   Segue app.css (escuro, vermelho, mobile-first). Raio 14px.
+   ============================================================ */
+
+.elenco-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.elenco-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.elenco-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.elenco-info strong {
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.elenco-jersey {
+  flex: none;
+  min-width: 34px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--red);
+}
