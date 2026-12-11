@@ -884,6 +884,7 @@
       }
       var counter = el.querySelector('[data-count]');
       if (counter) counter.textContent = n + '/11 escalados';
+      if (typeof pregenerateShare === 'function') pregenerateShare();
     }
 
     function updatePitch() {
@@ -1006,49 +1007,69 @@
       }));
     }
 
-    var sharing = false;
-    function shareLineup(downloadOnly) {
-      if (pickedCount() !== 11 || sharing) return;
-      sharing = true;
-      var btn = el.querySelector(downloadOnly ? '[data-download]' : '[data-share]');
-      var label = btn ? btn.textContent : '';
-      if (btn) { btn.disabled = true; btn.textContent = 'Gerando imagem…'; }
+    /* Pré-geração da imagem (bug 2026-12-11): gerar o PNG depois do
+       toque (preload + canvas + toBlob assíncronos) expirava o gesto
+       do usuário que o Web Share exige — o card do jogo, mais leve,
+       costumava caber no gesto; a escalação, não. Agora a imagem é
+       pré-gerada ao completar 11/11 e a cada mudança, e o toque
+       chama navigator.share de forma síncrona com o arquivo pronto.
+       É só compartilhar, nunca baixar (direção do Zed). */
+    var readyFile = null;
+    var readyKey = '';
+    var generatingKey = '';
+    function lineupKey() {
+      return formation + '|' + buildSlots(formation).map(function (s) {
+        return picks[s.key] || '';
+      }).join(',');
+    }
+    function pregenerateShare() {
+      if (pickedCount() !== 11) { readyFile = null; readyKey = ''; return; }
+      var key = lineupKey();
+      if (key === readyKey || key === generatingKey) return;
+      generatingKey = key;
       preloadFaces(lineupEntries()).then(function (entries) {
-      var canvas;
-      try {
-        canvas = buildLineupCanvas(formation, entries);
-      } catch (e) {
-        sharing = false;
-        if (btn) { btn.disabled = false; btn.textContent = label; }
-        showNotice('error', 'Não foi possível gerar a imagem neste navegador.');
+        var canvas = buildLineupCanvas(formation, entries);
+        return canvasToBlob(canvas);
+      }).then(function (blob) {
+        if (generatingKey !== key) return;
+        generatingKey = '';
+        try {
+          readyFile = new File([blob], 'minha-escalacao-sao-paulo-prime.png',
+            { type: 'image/png' });
+          readyKey = key;
+        } catch (e) { readyFile = null; readyKey = ''; }
+      }).catch(function () {
+        if (generatingKey === key) generatingKey = '';
+      });
+    }
+
+    function shareLineup() {
+      if (pickedCount() !== 11) return;
+      var text = shareText();
+      var title = 'Minha escalação — São Paulo Prime';
+      /* Caminho principal: arquivo já pronto, share síncrono no toque. */
+      if (readyFile && readyKey === lineupKey() && navigator.share &&
+          navigator.canShare && navigator.canShare({ files: [readyFile] })) {
+        navigator.share({ title: title, text: text, files: [readyFile] })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            shareTextOnly(title, text);
+          });
         return;
       }
-      var filename = 'minha-escalacao-sao-paulo-prime.png';
-      var done = function (result) {
-        sharing = false;
-        if (btn) { btn.disabled = false; btn.textContent = label; }
-        if (result === 'downloaded') {
-          showNotice('ok', downloadOnly
-            ? 'Imagem baixada — é só postar onde quiser.'
-            : 'Imagem baixada e texto com o link copiado — é só colar e postar.');
-        }
-      };
-      var fail = function (err) {
-        sharing = false;
-        if (btn) { btn.disabled = false; btn.textContent = label; }
-        if (err && err.name === 'AbortError') return;
-        /* Último recurso: baixar a imagem direto. */
-        downloadCanvas(canvas, filename).then(done, function () {
-          showNotice('error', 'Não foi possível compartilhar nem baixar a imagem.');
-        });
-      };
-      if (downloadOnly) {
-        downloadCanvas(canvas, filename).then(done, fail);
-      } else {
-        shareCanvas(canvas, filename, 'Minha escalação — São Paulo Prime', shareText())
-          .then(done, fail);
+      /* Imagem ainda gerando ou share de arquivo indisponível:
+         compartilha texto + link, sem download e sem erro feio. */
+      pregenerateShare();
+      shareTextOnly(title, text);
+    }
+    function shareTextOnly(title, text) {
+      if (navigator.share) {
+        navigator.share({ title: title, text: text }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showNotice('ok', 'Texto com o link copiado — é só colar e postar.');
+        }, function () {});
       }
-      });
     }
 
     /* ---- Minhas escalações (mesma tabela/chamadas de screens-mais.js) ---- */
@@ -1119,7 +1140,6 @@
       '<div class="esc-share-head"><strong>Compartilhar como imagem</strong>' +
       '<span class="muted small" data-share-hint>Complete os 11 para gerar a imagem.</span></div>' +
       '<button type="button" class="btn btn-block esc-share-main" data-action="esc-share" data-share disabled>Compartilhar imagem</button>' +
-      '<button type="button" class="btn btn-ghost btn-block" data-action="esc-download" data-download disabled>Baixar imagem</button>' +
       '</div>' +
       '<button type="button" class="btn btn-ghost btn-block esc-elenco-link" data-action="esc-elenco">Ver elenco completo</button>' +
       '<form data-form="esc-save" class="esc-save-form">' +
@@ -1176,14 +1196,10 @@
       }
 
       if (action === 'esc-share') {
-        shareLineup(false);
+        shareLineup();
         return;
       }
 
-      if (action === 'esc-download') {
-        shareLineup(true);
-        return;
-      }
 
       if (action === 'esc-pick') {
         openSheet(t.getAttribute('data-slot'));
