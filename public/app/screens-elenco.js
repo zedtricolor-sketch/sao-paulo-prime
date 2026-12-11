@@ -85,9 +85,6 @@
         'Não foi possível carregar a lista de jogadores agora.</div>';
     }
 
-    html += '<p class="muted small">São Paulo Prime — app de torcedores, não oficial. ' +
-      'Não afiliado ao São Paulo Futebol Clube.</p>';
-
     el.innerHTML = html;
   });
 })();
