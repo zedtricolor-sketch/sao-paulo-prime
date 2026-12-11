@@ -18,8 +18,9 @@
    - História (ex-O Clube): página própria #/historia
      (App.renderHistoria). Ingressos: página #/ingressos
      (App.renderIngressos).
-   - Comemoração de gol: card no hub #/mais +
-     App.playGoalCelebration() p/ reusar onde quiser.
+   - Comemoração de gol: card no hub #/mais chama
+     App.celebrateGoal() (app.js); App.playGoalCelebration()
+     continua exposto como apelido p/ compatibilidade.
    - Comunidade: seção no hub, #/mais/comunidade rola até ela
      (âncora [data-anchor="comunidade"] mantida p/ o drawer).
    - Perfil: seção no hub (#/mais/perfil) + menu hambúrguer.
@@ -40,8 +41,9 @@
    - Comunidade: slot do WhatsApp fechado, só para assinantes
      ativos (public.subscriptions); sem link inventado.
    - Admin: gating por App.data.isAdmin() (profiles.is_admin).
-   - Comemoração: fanfarra SINTETIZADA via WebAudio + confetes
-     em CSS. Nenhuma gravação oficial é usada.
+   - Comemoração: delega p/ App.celebrateGoal() (app.js —
+     Santo Paulo animado + confetes + som de estádio
+     sintetizado). A comemoração antiga foi removida (integrador).
 
    Fontes de dados — nada inventado: seções e elenco vêm do
    arquivo de dados do app; escalações e fórum vêm do Supabase
@@ -108,93 +110,17 @@
     return /could not find the table|does not exist/i.test(err.message || '');
   }
 
-  /* ---------- Comemoração de gol (fanfarra sintetizada) ---------- */
-  var goalPlaying = false;
-
-  function playFanfare() {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
-      // Fanfarra curta em dó maior, voz de "metais" (triângulo +
-      // quadrada suave) + grave de impacto. Nada de gravação.
-      var seq = [
-        { f: 523.25, t: 0.00, d: 0.16 },
-        { f: 659.25, t: 0.14, d: 0.16 },
-        { f: 783.99, t: 0.28, d: 0.16 },
-        { f: 1046.50, t: 0.42, d: 0.34 },
-        { f: 783.99, t: 0.80, d: 0.14 },
-        { f: 1046.50, t: 0.94, d: 0.55 },
-        { f: 1318.51, t: 0.94, d: 0.55 }
-      ];
-      seq.forEach(function (n) {
-        var o = ctx.createOscillator();
-        var g = ctx.createGain();
-        o.type = (n.f >= 1318.51) ? 'triangle' : 'square';
-        o.frequency.value = n.f;
-        g.gain.setValueAtTime(0.0001, ctx.currentTime + n.t);
-        g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + n.t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.t + n.d);
-        o.connect(g).connect(ctx.destination);
-        o.start(ctx.currentTime + n.t);
-        o.stop(ctx.currentTime + n.t + n.d + 0.05);
-      });
-      // Grave de impacto no início.
-      var boom = ctx.createOscillator();
-      var bg = ctx.createGain();
-      boom.type = 'sine';
-      boom.frequency.setValueAtTime(150, ctx.currentTime);
-      boom.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.35);
-      bg.gain.setValueAtTime(0.22, ctx.currentTime);
-      bg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
-      boom.connect(bg).connect(ctx.destination);
-      boom.start(ctx.currentTime);
-      boom.stop(ctx.currentTime + 0.45);
-      setTimeout(function () { ctx.close(); }, 2200);
-    } catch (e) { /* sem som: só o visual */ }
-  }
-
+  /* ---------- Comemoração de gol ----------
+     Integrador rodada visual 2: a comemoração antiga deste
+     arquivo (som triste, reprovado pelo Zed) foi REMOVIDA.
+     Todo caminho chama App.celebrateGoal() (app.js: Santo Paulo
+     animado + confetes + solo de guitarra sintetizado + grito
+     de torcida, ~3,8s). App.playGoalCelebration segue exposto
+     como apelido para compatibilidade. */
   function playGoalCelebration() {
-    if (goalPlaying) return;
-    goalPlaying = true;
-    var reduced = window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var overlay = document.createElement('div');
-    overlay.className = 'mais-goal-overlay';
-    overlay.setAttribute('role', 'status');
-    overlay.setAttribute('aria-label', 'Gol do São Paulo!');
-    var html = '<div class="mais-goal-inner">' +
-      '<div class="mais-goal-word">GOOOL!</div>' +
-      '<div class="mais-goal-sub">DO SÃO PAULO!</div>' +
-      '<p class="mais-goal-hint">Toque para fechar</p></div>';
-    if (!reduced) {
-      var colors = ['#d5001c', '#ffffff', '#ffd21f', '#111111'];
-      var confetti = '';
-      for (var i = 0; i < 56; i++) {
-        var left = (Math.random() * 100).toFixed(1);
-        var delay = (Math.random() * 0.9).toFixed(2);
-        var dur = (2.2 + Math.random() * 1.6).toFixed(2);
-        var size = (6 + Math.floor(Math.random() * 8));
-        var color = colors[i % colors.length];
-        var round = (i % 3 === 0) ? '50%' : '2px';
-        confetti += '<span class="mais-confetti" style="left:' + left + '%;' +
-          'animation-delay:' + delay + 's;animation-duration:' + dur + 's;' +
-          'width:' + size + 'px;height:' + (size * 0.6).toFixed(0) + 'px;' +
-          'background:' + color + ';border-radius:' + round + '"></span>';
-      }
-      html += '<div class="mais-confetti-layer" aria-hidden="true">' + confetti + '</div>';
+    if (window.App && typeof App.celebrateGoal === 'function') {
+      App.celebrateGoal();
     }
-    overlay.innerHTML = html;
-    overlay.addEventListener('click', function () {
-      overlay.remove();
-      goalPlaying = false;
-    });
-    document.body.appendChild(overlay);
-    playFanfare();
-    setTimeout(function () {
-      if (overlay.parentNode) overlay.remove();
-      goalPlaying = false;
-    }, reduced ? 2200 : 3600);
   }
 
   /* ---------- Cartões de notícia / seção ---------- */
@@ -406,7 +332,7 @@
     h += '<section class="mais-hub-group" aria-label="Comemoração de gol">' +
       '<h3>Comemoração de gol</h3>' +
       '<div class="card mais-goal-card"><p><strong>É gol do Tricolor!</strong></p>' +
-      '<p class="small muted">Teste a comemoração: confetes na tela e a fanfarra do gol.</p>' +
+      '<p class="small muted">Teste a comemoração: Santo Paulo, confetes e som de estádio.</p>' +
       '<button type="button" class="btn btn-block" data-action="mais-goal">' +
       'Testar comemoração</button></div></section>';
 
@@ -477,10 +403,27 @@
       '<p class="muted small mais-page-note">App de torcedores, não oficial do clube.</p>';
   }
 
-  /* Página INGRESSOS (#/ingressos): informações que já estavam
-     no hub + link oficial. */
-  function ingressosHtml() {
+  /* Página INGRESSOS (#/ingressos): próximo jogo real do seed
+     (card vindo do stub do worker A, fundido aqui pelo
+     integrador) + informações que já estavam no hub + link
+     oficial. Sem próximo jogo no seed, o card some. */
+  function ingressosNextMatchHtml(seed) {
+    var next = seed && seed.home && seed.home.nextMatch;
+    if (!next || !next.homeTeam || !next.awayTeam) return '';
+    var when = next.startsAt
+      ? new Date(next.startsAt).toLocaleString('pt-BR', {
+          timeZone: 'America/Sao_Paulo', weekday: 'long',
+          day: 'numeric', month: 'long',
+          hour: '2-digit', minute: '2-digit' })
+      : '';
+    var meta = [next.competition, when, next.venue].filter(Boolean).join(' · ');
+    return '<div class="card"><h3>Próximo jogo</h3><p><strong>' +
+      esc(next.homeTeam) + ' × ' + esc(next.awayTeam) + '</strong></p>' +
+      (meta ? '<p class="small">' + esc(meta) + '</p>' : '') + '</div>';
+  }
+  function ingressosHtml(seed) {
     return '<h2>Ingressos</h2><div data-notice></div>' +
+      ingressosNextMatchHtml(seed) +
       '<div class="card mais-tickets">' +
       '<p><strong>Venda exclusivamente online.</strong></p>' +
       '<p class="small">Sócios-torcedores compram primeiro. O acesso ao estádio ' +
@@ -610,7 +553,7 @@
         return;
       }
       if (view.name === 'ingressos') {
-        el.innerHTML = backButton() + ingressosHtml();
+        el.innerHTML = backButton() + ingressosHtml(ctx.seed);
         return;
       }
       if (view.name === 'admin') {
@@ -1289,11 +1232,17 @@
      App.renderHistoria(el)   -> página São Paulo – História
      App.renderMaisAdmin(el)  -> área do admin (hambúrguer);
                                  gating isAdmin dentro, como antes
-     App.playGoalCelebration()-> comemoração de gol reutilizável */
+     App.playGoalCelebration()-> apelido de App.celebrateGoal() */
   App.renderMais = renderMais;
   App.renderForum = function (el) { return renderMais(el, 'forum'); };
   App.renderIngressos = function (el) {
-    if (el) el.innerHTML = ingressosHtml();
+    if (!el) return;
+    el.innerHTML = '<h2>Ingressos</h2><div class="loading">Carregando…</div>';
+    return App.data.loadSeed().then(function (seed) {
+      el.innerHTML = ingressosHtml(seed);
+    }).catch(function () {
+      el.innerHTML = ingressosHtml(null);
+    });
   };
   App.renderHistoria = function (el) {
     if (el) el.innerHTML = historiaHtml();
