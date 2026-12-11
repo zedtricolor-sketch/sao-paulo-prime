@@ -30,6 +30,9 @@
     user: null,
     isAdmin: false,
     displayName: null,
+    avatarUrl: null,
+    localName: null,
+    localAvatar: null,
     profileChecked: false,
     seed: null,
     seedLoaded: false,
@@ -111,7 +114,7 @@
   // (Google) → prefixo do e-mail → "torcedor".
   function resolveDisplayName(profileName) {
     var meta = (state.user && state.user.user_metadata) || {};
-    var name = profileName || meta.full_name || meta.name || '';
+    var name = state.localName || profileName || meta.full_name || meta.name || '';
     if (!name && state.user && state.user.email) {
       name = state.user.email.split('@')[0].replace(/[._-]+/g, ' ').trim();
     }
@@ -133,7 +136,7 @@
     var timeoutMs = 15000;
     var query = authedClient(session.access_token)
       .from('profiles')
-      .select('is_admin,display_name')
+      .select('is_admin,display_name,avatar_url')
       .eq('id', session.user.id)
       .single();
     var timeout = new Promise(function (_, reject) {
@@ -149,6 +152,7 @@
         } else {
           state.isAdmin = !!(result.data && result.data.is_admin);
           state.displayName = (result.data && result.data.display_name) || null;
+          state.avatarUrl = (result.data && result.data.avatar_url) || null;
         }
         updateGreeting();
         return state.isAdmin;
@@ -180,6 +184,10 @@
       }
       state.session = session;
       state.user = session.user;
+      try {
+        state.localName = window.localStorage.getItem('spp-name-' + session.user.id);
+        state.localAvatar = window.localStorage.getItem('spp-avatar-' + session.user.id);
+      } catch (e) {}
       updateGreeting();
       return checkProfile(session).then(function () {
         // Sessão válida: app liberado. isAdmin fica disponível em
@@ -270,7 +278,19 @@
       'Estamos preparando esta seção. Volte em breve.</div>';
   }
 
+  var firstShow = true;
   App.showScreen = function (name) {
+    var reduce = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!firstShow && !reduce && document.startViewTransition &&
+        name !== state.currentScreen) {
+      document.startViewTransition(function () { doShowScreen(name); });
+      return;
+    }
+    firstShow = false;
+    doShowScreen(name);
+  };
+  function doShowScreen(name) {
     if (SCREENS.indexOf(name) === -1) name = 'home';
     var previous = state.currentScreen;
     var isRetap = (name === previous);
@@ -511,12 +531,445 @@
     }
   }
 
+  /* ---------- 10b. Tema claro/escuro ----------
+     Escolha salva no aparelho (spp-theme); sem escolha, segue o
+     sistema; o script inline do index.html já aplicou antes da
+     primeira pintura (sem flash). Aqui só sincroniza e alterna. */
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light'
+      ? 'light' : 'dark';
+  }
+  function syncThemeUi() {
+    var theme = currentTheme();
+    var btn = document.getElementById('btn-theme');
+    if (btn) {
+      btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      btn.setAttribute('aria-label', theme === 'light'
+        ? 'Usar tema escuro' : 'Usar tema claro');
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0a0a0c');
+    var label = document.querySelector('[data-theme-label]');
+    if (label) label.textContent = theme === 'light' ? 'Tema claro' : 'Tema escuro';
+  }
+  App.setTheme = function (theme, persist) {
+    var reduce = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      document.documentElement.classList.add('spp-theme-anim');
+      setTimeout(function () {
+        document.documentElement.classList.remove('spp-theme-anim');
+      }, 380);
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    if (persist) {
+      try { window.localStorage.setItem('spp-theme', theme); } catch (e) {}
+    }
+    syncThemeUi();
+  };
+  App.toggleTheme = function () {
+    App.setTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  };
+  function initTheme() {
+    syncThemeUi();
+    var btn = document.getElementById('btn-theme');
+    if (btn) btn.addEventListener('click', App.toggleTheme);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var onSystem = function () {
+        var saved = null;
+        try { saved = window.localStorage.getItem('spp-theme'); } catch (e) {}
+        if (saved !== 'light' && saved !== 'dark') {
+          App.setTheme(mq.matches ? 'light' : 'dark', false);
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onSystem);
+    }
+  }
+
+  /* ---------- 10c. Menu hambúrguer (drawer) ----------
+     Substitui o botão Sair do topo: Sair é o último item.
+     Ordem aprovada pelo Zed: Meu perfil, Minha assinatura,
+     Minhas escalações, Comunidade WhatsApp, Notificações,
+     Ajuda, Termos e privacidade, (Tema), Sair no fim.
+     Destinos reais: assinatura/comunidade (cards do Mais),
+     escalações salvas (Escalação). Sem destino ainda:
+     notificações em estado "em breve" honesto. */
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function userInitials() {
+    var name = resolveDisplayName(state.displayName);
+    var parts = name.split(/\s+/).filter(Boolean);
+    var ini = (parts[0] || 'T').charAt(0);
+    if (parts.length > 1) ini += parts[parts.length - 1].charAt(0);
+    return ini.toUpperCase();
+  }
+  function avatarUrl() {
+    var meta = (state.user && state.user.user_metadata) || {};
+    return state.avatarUrl || state.localAvatar ||
+      meta.avatar_url || meta.picture || null;
+  }
+  App.data.getAvatarUrl = avatarUrl;
+  function avatarHtml(cls) {
+    var url = avatarUrl();
+    if (url) {
+      return '<img class="' + cls + '" src="' + escHtml(url) +
+        '" alt="" onerror="this.outerHTML=\'<span class=&quot;' + cls +
+        '&quot; aria-hidden=&quot;true&quot;>' + escHtml(userInitials()) + '</span>\'">';
+    }
+    return '<span class="' + cls + '" aria-hidden="true">' +
+      escHtml(userInitials()) + '</span>';
+  }
+  var DRAWER_ICONS = {
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+    assinatura: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+    escalacoes: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15M12 12m-2.8 0a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0"/>',
+    comunidade: '<path d="M21 12a9 9 0 1 1-4.4-7.6L21 3l-1.2 4.1c.8 1.4 1.2 3 1.2 4.9z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 3 1.5c-.3 1.7-1.7 2.5-3.5 2.3C9.6 17.1 6.9 14.4 6.2 9.5 6 7.7 6.8 6.3 8.5 6l1.5 3z"/>',
+    notificacoes: '<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>',
+    ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
+    termos: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
+    tema: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    sair: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/>'
+  };
+  function drawerItem(action, icon, title, sub, extraCls) {
+    return '<button type="button" class="drawer-item' + (extraCls || '') +
+      '" data-drawer="' + action + '">' +
+      '<span class="drawer-item-ic"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      DRAWER_ICONS[icon] + '</svg></span>' +
+      '<span class="drawer-item-text"><strong>' + title + '</strong>' +
+      (sub ? '<small>' + sub + '</small>' : '') + '</span>' +
+      '<span class="drawer-item-chev" aria-hidden="true">›</span></button>';
+  }
+  function drawerMenuHtml() {
+    var name = resolveDisplayName(state.displayName);
+    var email = (state.user && state.user.email) || '';
+    return '<div class="drawer-head">' + avatarHtml('drawer-avatar') +
+      '<div class="drawer-user"><strong>' + escHtml(name) + '</strong>' +
+      '<span>' + escHtml(email) + '</span></div>' +
+      '<button type="button" class="icon-btn drawer-close" data-drawer="close" aria-label="Fechar menu">' +
+      '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<nav class="drawer-nav" aria-label="Menu do torcedor">' +
+      drawerItem('perfil', 'perfil', 'Meu perfil', 'Foto e nome de exibição') +
+      drawerItem('assinatura', 'assinatura', 'Minha assinatura', 'Tricolor Premium') +
+      drawerItem('escalacoes', 'escalacoes', 'Minhas escalações', 'Times que você montou') +
+      drawerItem('comunidade', 'comunidade', 'Comunidade WhatsApp', 'Conversa fechada de assinantes') +
+      drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
+      drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
+      drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
+      '<hr class="drawer-sep">' +
+      '<button type="button" class="drawer-item" data-drawer="tema">' +
+      '<span class="drawer-item-ic"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      DRAWER_ICONS.tema + '</svg></span>' +
+      '<span class="drawer-item-text"><strong>Tema</strong>' +
+      '<small data-theme-label>' + (currentTheme() === 'light' ? 'Tema claro' : 'Tema escuro') +
+      '</small></span><span class="drawer-item-chev" aria-hidden="true">›</span></button>' +
+      '<hr class="drawer-sep">' +
+      drawerItem('sair', 'sair', 'Sair', '', ' drawer-item--logout') +
+      '</nav>';
+  }
+  function drawerSubHtml(title, body) {
+    return '<div class="drawer-sub">' +
+      '<button type="button" class="drawer-back" data-drawer="menu">‹ Menu</button>' +
+      '<h3>' + title + '</h3>' + body + '</div>';
+  }
+  var pendingPhoto = null; // {blob, dataUrl} aguardando Salvar
+  var photoRemoved = false;
+  function drawerProfileHtml() {
+    var meta = (state.user && state.user.user_metadata) || {};
+    var name = state.localName || state.displayName ||
+      meta.full_name || meta.name || '';
+    var hasPhoto = !!avatarUrl();
+    return drawerSubHtml('Meu perfil',
+      '<div class="profile-photo-row"><span data-profile-preview>' +
+      avatarHtml('profile-photo') + '</span>' +
+      '<div><button type="button" class="btn btn-ghost btn-small" data-drawer="photo-pick">Alterar foto</button>' +
+      (hasPhoto
+        ? ' <button type="button" class="btn btn-ghost btn-small" data-drawer="photo-remove">Remover</button>'
+        : '') +
+      '<p class="drawer-note">A foto aparece no menu e no seu perfil.</p></div></div>' +
+      '<input type="file" accept="image/*" data-profile-file hidden>' +
+      '<label class="drawer-field"><span>Nome de exibição</span>' +
+      '<input type="text" data-profile-name maxlength="60" autocomplete="name" ' +
+      'placeholder="Seu nome" value="' + escHtml(name) + '"></label>' +
+      '<button type="button" class="btn btn-block" data-drawer="profile-save">Salvar perfil</button>' +
+      '<p class="drawer-msg" data-profile-msg role="status"></p>');
+  }
+  function drawerViewHtml(view) {
+    if (view === 'perfil') return drawerProfileHtml();
+    if (view === 'notificacoes') {
+      return drawerSubHtml('Notificações',
+        '<div class="drawer-soon"><b>Em breve</b>' +
+        'Alertas de gol, início de jogo e notícias importantes vão ' +
+        'chegar aqui. Quando estiverem prontos, você ativa neste ' +
+        'mesmo lugar.</div>');
+    }
+    if (view === 'ajuda') {
+      return drawerSubHtml('Ajuda',
+        '<p><strong>Notícias</strong> — manchete, resumo, foto e link ' +
+        'para a matéria original, com a fonte citada em cada card.</p>' +
+        '<p><strong>Jogos</strong> — próximos jogos, resultados, tabela ' +
+        'e estatísticas do Tricolor.</p>' +
+        '<p><strong>Escalação</strong> — monte seu time ideal no campo, ' +
+        'salve e compartilhe.</p>' +
+        '<p><strong>Mais</strong> — fórum da torcida, setoristas, Crias ' +
+        'de Cotia, São Paulo Feminino e Política Tricolor.</p>' +
+        '<p>Algo não carregou? Feche e reabra o app; o conteúdo é ' +
+        'atualizado ao longo do dia.</p>');
+    }
+    if (view === 'termos') {
+      return drawerSubHtml('Termos e privacidade',
+        '<p>O São Paulo Prime é um app feito por torcedores, ' +
+        '<strong>não oficial</strong> e sem afiliação com o São Paulo ' +
+        'Futebol Clube.</p>' +
+        '<p>As notícias mostram manchete, resumo e link para a fonte ' +
+        'original. Fotos e vídeos pertencem aos seus autores e são ' +
+        'creditados.</p>' +
+        '<p>Guardamos os dados da sua conta (e-mail, nome e foto de ' +
+        'perfil), suas escalações e suas participações no fórum, ' +
+        'para o app funcionar. Curtidas e o tema escolhido ficam ' +
+        'salvos neste aparelho.</p>' +
+        '<p>Não vendemos seus dados. Para sair da conta, use ' +
+        '<strong>Sair</strong> no fim do menu.</p>');
+    }
+    return drawerMenuHtml();
+  }
+  var drawerOpen = false;
+  var lastFocus = null;
+  function renderDrawer(view) {
+    var box = document.getElementById('drawer-content');
+    if (!box) return;
+    pendingPhoto = null;
+    photoRemoved = false;
+    box.innerHTML = drawerViewHtml(view || 'menu');
+    syncThemeUi();
+  }
+  function openDrawer() {
+    var drawer = document.getElementById('app-drawer');
+    var backdrop = document.getElementById('drawer-backdrop');
+    var burger = document.getElementById('btn-menu');
+    if (!drawer || drawerOpen) return;
+    lastFocus = document.activeElement;
+    renderDrawer('menu');
+    drawer.hidden = false;
+    backdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      drawer.classList.add('open');
+      backdrop.classList.add('open');
+    });
+    drawerOpen = true;
+    if (burger) burger.setAttribute('aria-expanded', 'true');
+    var close = drawer.querySelector('.drawer-close');
+    if (close) close.focus();
+  }
+  function closeDrawer() {
+    var drawer = document.getElementById('app-drawer');
+    var backdrop = document.getElementById('drawer-backdrop');
+    var burger = document.getElementById('btn-menu');
+    if (!drawer || !drawerOpen) return;
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    drawerOpen = false;
+    if (burger) burger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    setTimeout(function () {
+      if (!drawerOpen) { drawer.hidden = true; backdrop.hidden = true; }
+    }, 380);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  App.openDrawer = openDrawer;
+  App.closeDrawer = closeDrawer;
+
+  // Vai para uma tela e rola até um card dela (assinatura,
+  // comunidade, escalações salvas), esperando a renderização.
+  App.goToAnchor = function (screen, selector) {
+    closeDrawer();
+    App.goTo(screen);
+    var tries = 0;
+    (function poll() {
+      var el = document.querySelector(selector);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (++tries < 24) setTimeout(poll, 150);
+    })();
+  };
+
+  function profileMsg(text, ok) {
+    var msg = document.querySelector('[data-profile-msg]');
+    if (!msg) return;
+    msg.textContent = text;
+    msg.className = 'drawer-msg ' + (ok ? 'ok' : 'err');
+  }
+  function localKey(kind) {
+    return 'spp-' + kind + '-' + ((state.user && state.user.id) || 'anon');
+  }
+  function saveProfileRow(fields) {
+    var client = App.data.supa();
+    return client.from('profiles').update(fields)
+      .eq('id', state.user.id).select('id')
+      .then(function (res) {
+        if (res.error) throw res.error;
+        if (res.data && res.data.length) return true;
+        var insert = { id: state.user.id };
+        if (fields.display_name != null) insert.display_name = fields.display_name;
+        if (fields.avatar_url !== undefined) insert.avatar_url = fields.avatar_url;
+        return client.from('profiles').insert(insert).then(function (res2) {
+          if (res2.error) throw res2.error;
+          return true;
+        });
+      });
+  }
+  function saveProfile() {
+    var input = document.querySelector('[data-profile-name]');
+    var name = input ? input.value.trim() : '';
+    if (!name) { profileMsg('Escreva um nome para salvar.', false); return; }
+    profileMsg('Salvando…', true);
+    var notes = [];
+    var chain = saveProfileRow({ display_name: name })
+      .then(function () {
+        state.displayName = name;
+        state.localName = null;
+        try { window.localStorage.removeItem(localKey('name')); } catch (e) {}
+      })
+      .catch(function () {
+        // Sem rede/permissão: nome fica neste aparelho e a saudação usa.
+        state.localName = name;
+        try { window.localStorage.setItem(localKey('name'), name); } catch (e) {}
+        notes.push('Nome salvo neste aparelho por enquanto.');
+      });
+    if (pendingPhoto) {
+      var photo = pendingPhoto;
+      chain = chain.then(function () {
+        var client = App.data.supa();
+        var path = state.user.id + '/avatar.jpg';
+        return client.storage.from('avatars')
+          .upload(path, photo.blob, { upsert: true, contentType: 'image/jpeg' })
+          .then(function (res) {
+            if (res.error) throw res.error;
+            var pub = client.storage.from('avatars').getPublicUrl(path);
+            var url = pub && pub.data && pub.data.publicUrl;
+            if (!url) throw new Error('sem URL pública');
+            url += '?v=' + Date.now();
+            return saveProfileRow({ avatar_url: url }).then(function () {
+              state.avatarUrl = url;
+              state.localAvatar = null;
+              try { window.localStorage.removeItem(localKey('avatar')); } catch (e) {}
+            });
+          })
+          .catch(function () {
+            // Bucket ainda não liberado: foto fica neste aparelho;
+            // quando o SQL do bucket for aplicado, o mesmo botão
+            // passa a sincronizar sem mudar o app.
+            state.localAvatar = photo.dataUrl;
+            try {
+              window.localStorage.setItem(localKey('avatar'), photo.dataUrl);
+            } catch (e) {}
+            notes.push('Foto salva neste aparelho por enquanto.');
+          });
+      });
+    } else if (photoRemoved) {
+      chain = chain.then(function () {
+        state.localAvatar = null;
+        try { window.localStorage.removeItem(localKey('avatar')); } catch (e) {}
+        return saveProfileRow({ avatar_url: null })
+          .then(function () { state.avatarUrl = null; })
+          .catch(function () { state.avatarUrl = null; });
+      });
+    }
+    chain.then(function () {
+      pendingPhoto = null;
+      photoRemoved = false;
+      updateGreeting();
+      profileMsg(notes.length ? notes.join(' ') : 'Perfil salvo.', true);
+    });
+  }
+  function onPhotoFile(file) {
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var size = 256;
+      var canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      var side = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2,
+        side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      canvas.toBlob(function (blob) {
+        pendingPhoto = { blob: blob, dataUrl: dataUrl };
+        photoRemoved = false;
+        var prev = document.querySelector('[data-profile-preview]');
+        if (prev) {
+          prev.innerHTML = '<img class="profile-photo" src="' + dataUrl + '" alt="">';
+        }
+        profileMsg('Foto pronta — toque em Salvar perfil.', true);
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      profileMsg('Não consegui ler essa imagem. Tente outra.', false);
+    };
+    img.src = url;
+  }
+  function initMenu() {
+    var burger = document.getElementById('btn-menu');
+    var backdrop = document.getElementById('drawer-backdrop');
+    var drawer = document.getElementById('app-drawer');
+    if (burger) burger.addEventListener('click', openDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawerOpen) closeDrawer();
+    });
+    if (!drawer) return;
+    drawer.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-drawer]') : null;
+      if (!t) return;
+      var action = t.getAttribute('data-drawer');
+      if (action === 'close') closeDrawer();
+      else if (action === 'menu') renderDrawer('menu');
+      else if (action === 'perfil') renderDrawer('perfil');
+      else if (action === 'notificacoes') renderDrawer('notificacoes');
+      else if (action === 'ajuda') renderDrawer('ajuda');
+      else if (action === 'termos') renderDrawer('termos');
+      else if (action === 'tema') App.toggleTheme();
+      else if (action === 'assinatura') App.goToAnchor('mais', '[data-anchor="assinatura"]');
+      else if (action === 'comunidade') App.goToAnchor('mais', '[data-anchor="comunidade"]');
+      else if (action === 'escalacoes') App.goToAnchor('escalacao', '[data-my-lineups]');
+      else if (action === 'sair') { closeDrawer(); App.logout(); }
+      else if (action === 'photo-pick') {
+        var file = drawer.querySelector('[data-profile-file]');
+        if (file) file.click();
+      } else if (action === 'photo-remove') {
+        pendingPhoto = null;
+        photoRemoved = true;
+        var prev = drawer.querySelector('[data-profile-preview]');
+        if (prev) {
+          prev.innerHTML = '<span class="profile-photo" aria-hidden="true">' +
+            escHtml(userInitials()) + '</span>';
+        }
+        profileMsg('Foto removida — toque em Salvar perfil.', true);
+      } else if (action === 'profile-save') saveProfile();
+    });
+    drawer.addEventListener('change', function (e) {
+      if (e.target.matches && e.target.matches('[data-profile-file]')) {
+        onPhotoFile(e.target.files && e.target.files[0]);
+      }
+    });
+  }
+
   /* ---------- 11. Boot ---------- */
   function boot() {
     initSplash();
     initReveals();
-    var logoutBtn = document.getElementById('btn-logout');
-    if (logoutBtn) logoutBtn.addEventListener('click', App.logout);
+    initTheme();
+    initMenu();
     window.addEventListener('hashchange', routeFromHash);
     // Re-toque na aba ativa volta ao topo (o hash não muda, então o
     // hashchange não dispara — tratado aqui). Respeita o movimento
