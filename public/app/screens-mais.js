@@ -6,21 +6,23 @@
 
    ESTRUTURA
    - Hub: Central do torcedor (Fórum, Setoristas & Vídeos,
-     Montar escalação, Área do Admin só p/ admin), Universo
-     Tricolor (Cotia / Feminino / Política), Comemoração de gol,
-     O Clube, Ingressos, Assinatura, Comunidade, Seu perfil.
+     Elenco, Montar escalação — link para a aba Escalação —,
+     Área do Admin só p/ admin), Universo Tricolor (Cotia /
+     Feminino / Política), Comemoração de gol, O Clube,
+     Ingressos, Assinatura, Comunidade, Seu perfil.
    - Subvisões (com "Voltar" para o hub): fórum, setoristas,
-     escalação, admin e cada seção do Universo Tricolor.
-   - O conteúdo longo (listas de notícias, fórum, formulário de
-     escalação) vive nas subvisões; o hub só tem menu e blocos
-     curtos.
+     admin e cada seção do Universo Tricolor. O montador antigo
+     de 11 dropdowns foi REMOVIDO (rodada 2, integrador): a
+     Escalação vive na aba própria reconstruída (campo + sheet).
+   - O conteúdo longo (listas de notícias, fórum) vive nas
+     subvisões; o hub só tem menu e blocos curtos.
 
    REAPROVEITADO (não reconstruído)
    - Fórum: tabelas forum_topics / forum_posts / forum_reports
      (migração 001_forum.sql, já aplicada em produção).
-   - Setoristas: tenta embutir o renderizador exposto por
-     screens-setoristas.js (window.SPPSetoristas.render ou
-     App.renderSetoristasView); se não existir, o botão abre a
+   - Setoristas: embute o renderizador exposto por
+     screens-setoristas.js (App.renderSetoristas /
+     window.renderSetoristas); se não existir, o botão abre a
      aba Setoristas (App.showScreen('setoristas')).
    - Comunidade: slot do WhatsApp fechado, só para assinantes
      ativos (public.subscriptions); sem link inventado.
@@ -36,18 +38,12 @@
 (function () {
   'use strict';
 
-  /* ---------- Estilo e fonte próprios da tela Mais ---------- */
-  // screens-mais.css não está ligado no index.html do app (só o
-  // screens-setoristas-mais.css compartilhado está); o link é
-  // injetado aqui para não tocar em arquivos de outras frentes.
+  /* ---------- Fonte própria da tela Mais ---------- */
+  // screens-mais.css JÁ é ligado pelo index.html (rodada 2,
+  // integrador) — sem injeção em runtime, para o CSS carregar
+  // exatamente uma vez. Só a fonte Archivo (pesos 500/900)
+  // continua sendo injetada aqui.
   (function ensureMaisAssets() {
-    if (!document.querySelector('link[data-spp-mais-css]')) {
-      var l = document.createElement('link');
-      l.rel = 'stylesheet';
-      l.href = './screens-mais.css';
-      l.setAttribute('data-spp-mais-css', '1');
-      document.head.appendChild(l);
-    }
     if (!document.querySelector('link[data-spp-archivo]')) {
       var f = document.createElement('link');
       f.rel = 'stylesheet';
@@ -57,15 +53,6 @@
     }
   })();
 
-  var FORMATIONS = {
-    '4-3-3': { GOL: 1, DEF: 4, MEI: 3, ATA: 3 },
-    '4-4-2': { GOL: 1, DEF: 4, MEI: 4, ATA: 2 },
-    '3-5-2': { GOL: 1, DEF: 3, MEI: 5, ATA: 2 },
-    '4-2-3-1': { GOL: 1, DEF: 4, MEI: 5, ATA: 1 },
-    '3-4-3': { GOL: 1, DEF: 3, MEI: 4, ATA: 3 },
-    '5-3-2': { GOL: 1, DEF: 5, MEI: 3, ATA: 2 }
-  };
-  var GROUP_LABEL = { GOL: 'Goleiro', DEF: 'Defesa', MEI: 'Meio-campo', ATA: 'Ataque' };
   var SECTION_INITIAL = 8; // notícias mostradas antes de "ver mais"
 
   var FORUM_CATEGORIES = [
@@ -203,11 +190,29 @@
   }
 
   /* ---------- Cartões de notícia / seção ---------- */
+  /* Fallback determinístico de imagem (B-04, mesmo padrão de
+     Home/Notícias): gradiente por hash do título (4 gradientes
+     da família vermelho/preto/branco) + "SPFC". A caixa 16:9
+     nunca colapsa; onerror remove o <img> e o fallback aparece
+     — sem glifo quebrado até o upload das fotos. */
+  var FALLBACK_GRADIENTS = [
+    'linear-gradient(135deg,#7a0d08,#e63329 55%,#1a1a1c)',
+    'linear-gradient(135deg,#1a1a1c,#3d0a08 60%,#8f1d1d)',
+    'linear-gradient(135deg,#8f1d1d,#141416 55%,#b91c1c)',
+    'linear-gradient(135deg,#b91c1c,#450a0a 60%,#1a1a1c)'
+  ];
+  function fallbackGradient(title) {
+    var h = 5381; var str = String(title || '');
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    return FALLBACK_GRADIENTS[h % FALLBACK_GRADIENTS.length];
+  }
   function newsCard(item) {
-    var img = item.imageUrl
-      ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy">'
-      : '';
-    return '<article class="news-card">' + img +
+    var media = '<div class="mais-news-media" style="--fb:' + fallbackGradient(item.headline) + '">' +
+      (item.imageUrl
+        ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+        : '') +
+      '<span class="mais-news-fallback" aria-hidden="true">SPFC</span></div>';
+    return '<article class="news-card">' + media +
       '<h3>' + esc(item.headline) + '</h3>' +
       (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') +
       '<p class="news-meta">' + esc(item.sourceName || 'Fonte não informada') +
@@ -278,44 +283,6 @@
   }
 
   /* ---------- Montador de escalação (formulário) ---------- */
-  function slotSelectsHtml(formation, players) {
-    var spec = FORMATIONS[formation] || FORMATIONS['4-3-3'];
-    var html = '';
-    Object.keys(spec).forEach(function (group) {
-      var n = spec[group];
-      var pool = players.filter(function (p) { return p.positionGroup === group; });
-      for (var i = 1; i <= n; i++) {
-        var slot = group + ' ' + i;
-        html += '<label class="mais-slot"><span>' + esc(GROUP_LABEL[group] || group) +
-          ' ' + i + '</span><select data-slot="' + esc(slot) + '" data-group="' +
-          esc(group) + '"><option value="">Escolher jogador…</option>' +
-          pool.map(function (p) {
-            return '<option value="' + esc(p.id) + '">' +
-              esc((p.jersey ? '#' + p.jersey + ' ' : '') + p.name) + '</option>';
-          }).join('') + '</select></label>';
-      }
-    });
-    return html;
-  }
-
-  function lineupCard(l, isMine) {
-    var players = Array.isArray(l.players) ? l.players : [];
-    return '<article class="card mais-lineup" data-lineup-card="' + esc(l.id) + '"><div class="row"><strong>' +
-      esc(l.title || 'Minha escalação') + '</strong>' +
-      '<span class="badge grey">' + esc(l.formation || '') + '</span>' +
-      '<span class="spacer"></span><span class="muted small">' +
-      fmtDate(l.created_at) + '</span></div>' +
-      '<p class="small">' + players.map(function (p) {
-        return esc((p.slot ? p.slot + ': ' : '') + (p.player_name || p.name || ''));
-      }).join(' · ') + '</p>' +
-      '<div class="row">' +
-      '<button type="button" class="btn btn-ghost btn-small" data-action="lineup-copy" ' +
-        'data-lineup-id="' + esc(l.id) + '">Copiar escalação</button>' +
-      (isMine ? '<button type="button" class="btn btn-ghost btn-small" ' +
-        'data-action="lineup-delete" data-lineup-id="' + esc(l.id) + '">Apagar</button>' : '') +
-      '</div></article>';
-  }
-
   /* ---------- Fórum: peças ---------- */
   function reportFormHtml(target, id) {
     return '<div class="mais-report-form" hidden>' +
@@ -399,9 +366,12 @@
       '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
         'data-action="mais-nav" data-view="setoristas"><span>SETORISTAS &amp; VÍDEOS</span>' +
         '<small>YouTube, X e Instagram do Tricolor</small></button>' +
+      '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
+        'data-action="mais-goto" data-goto="elenco"><span>ELENCO</span>' +
+        '<small>Jogadores do Tricolor por posição</small></button>' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
-        'data-action="mais-nav" data-view="lineup"><span>MONTAR ESCALAÇÃO</span>' +
-        '<small>Monte seu time ideal com o elenco</small></button>';
+        'data-action="mais-goto" data-goto="escalacao"><span>MONTAR ESCALAÇÃO</span>' +
+        '<small>Monte seu time ideal no campo</small></button>';
     if (ctx.isAdmin) {
       h += '<button type="button" class="mais-menu-btn mais-menu-btn--light" ' +
         'data-action="mais-nav" data-view="admin"><span>ÁREA DO ADMIN</span>' +
@@ -527,25 +497,6 @@
       '<div data-setoristas-embed></div>';
   }
 
-  function lineupViewHtml(formation, players) {
-    return backButton() + '<h2>Montar escalação</h2><div data-notice></div>' +
-      '<p class="muted small">Escolha a formação e 11 jogadores do elenco. ' +
-      'A escalação salva fica na sua conta.</p>' +
-      '<div class="card"><form data-form="lineup">' +
-      '<label class="mais-field"><span>Nome da escalação</span>' +
-      '<input type="text" name="title" maxlength="80" placeholder="Ex.: Meu time ideal" required></label>' +
-      '<label class="mais-field"><span>Formação</span>' +
-      '<select name="formation">' +
-      Object.keys(FORMATIONS).map(function (f) {
-        return '<option value="' + f + '"' + (f === formation ? ' selected' : '') + '>' + f + '</option>';
-      }).join('') + '</select></label>' +
-      '<div class="mais-slots" data-slots>' + slotSelectsHtml(formation, players) + '</div>' +
-      '<p class="muted small">Trocar a formação limpa os jogadores escolhidos.</p>' +
-      '<button type="submit" class="btn btn-block">Salvar escalação</button>' +
-      '</form></div>' +
-      '<div data-my-lineups><div class="loading">Carregando suas escalações…</div></div>';
-  }
-
   function adminViewHtml(admin) {
     return backButton() + '<h2>Área do admin</h2><div data-notice></div>' +
       '<div class="card">' +
@@ -562,9 +513,20 @@
   }
 
   /* Hook do renderizador de Setoristas: usa o renderizador exposto
-     por screens-setoristas.js quando existir; senão, devolve false
-     e a subvisão mostra o atalho para a aba Setoristas. */
+     por screens-setoristas.js (App.renderSetoristas /
+     window.renderSetoristas — os nomes antigos SPPSetoristas.render
+     e App.renderSetoristasView NÃO existem; o embed ficava no
+     fallback até esta correção, rodada 2 integrador). Senão,
+     devolve false e a subvisão mostra o atalho para a aba Setoristas. */
   function tryEmbedSetoristas(container) {
+    if (window.App && typeof window.App.renderSetoristas === 'function') {
+      window.App.renderSetoristas(container);
+      return true;
+    }
+    if (typeof window.renderSetoristas === 'function') {
+      window.renderSetoristas(container);
+      return true;
+    }
     if (window.SPPSetoristas && typeof window.SPPSetoristas.render === 'function') {
       window.SPPSetoristas.render(container);
       return true;
@@ -589,10 +551,8 @@
     var seed = await App.data.loadSeed();
     var user = App.data.getUser();
     var sections = (seed && seed.sections) || {};
-    var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
     var prices = (App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
     var isAdmin = App.data.isAdmin();
-    var formation = '4-3-3';
 
     // Navegação interna: o router recria a tela a cada abertura da
     // aba, então o estado volta ao hub ao sair e voltar — esperado.
@@ -623,11 +583,6 @@
         }
         return;
       }
-      if (view.name === 'lineup') {
-        el.innerHTML = lineupViewHtml(formation, players);
-        loadMyLineups();
-        return;
-      }
       if (view.name === 'admin') {
         el.innerHTML = adminViewHtml((seed && seed.admin_status) || {});
         loadAdmin();
@@ -642,35 +597,6 @@
       view.arg = arg || null;
       renderView();
       window.scrollTo({ top: 0 });
-    }
-
-    /* ---- Carregar escalações do usuário ---- */
-    function loadMyLineups() {
-      var box = el.querySelector('[data-my-lineups]');
-      if (!box) return Promise.resolve();
-      var client;
-      try { client = App.data.supa(); } catch (e) {
-        box.innerHTML = '<div class="notice error">Não foi possível carregar suas escalações: ' +
-          esc(e.message) + '</div>';
-        return Promise.resolve();
-      }
-      return client.from('lineups')
-        .select('id,title,formation,players,created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .then(function (res) {
-          if (res.error) {
-            box.innerHTML = '<div class="notice error">Não foi possível carregar suas ' +
-              'escalações: ' + esc(res.error.message) + '</div>';
-            return;
-          }
-          var list = res.data || [];
-          box.innerHTML = list.length
-            ? '<h4>Suas escalações (' + list.length + ')</h4>' +
-              list.map(function (l) { return lineupCard(l, true); }).join('')
-            : '<div class="empty-state"><b>Nenhuma escalação salva</b>' +
-              'Monte sua escalação acima e salve para vê-la aqui.</div>';
-        });
     }
 
     /* ---- Fórum: lista de tópicos ---- */
@@ -990,6 +916,11 @@
         return;
       }
 
+      if (action === 'mais-goto') {
+        App.goTo(t.getAttribute('data-goto'));
+        return;
+      }
+
       if (action === 'mais-goal') {
         playGoalCelebration();
         return;
@@ -1010,35 +941,6 @@
 
       if (action === 'logout') {
         App.logout();
-        return;
-      }
-
-      if (action === 'lineup-copy') {
-        var id = t.getAttribute('data-lineup-id');
-        var card = el.querySelector('[data-lineup-card="' + id + '"]');
-        var text = card ? card.innerText : '';
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showNotice(el, 'ok', 'Escalação copiada.');
-          }, function () { showNotice(el, 'error', 'Não foi possível copiar.'); });
-        } else {
-          showNotice(el, 'error', 'Copiar não é suportado neste navegador.');
-        }
-        return;
-      }
-
-      if (action === 'lineup-delete') {
-        if (!window.confirm('Apagar esta escalação?')) return;
-        var lid = t.getAttribute('data-lineup-id');
-        var client;
-        try { client = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        client.from('lineups').delete().eq('id', lid).eq('user_id', user.id)
-          .then(function (res) {
-            if (res.error) showNotice(el, 'error', 'Não foi possível apagar: ' + res.error.message);
-            else { showNotice(el, 'ok', 'Escalação apagada.'); loadMyLineups(); }
-          });
         return;
       }
 
@@ -1248,67 +1150,10 @@
       }
     };
 
-    el.onchange = function (ev) {
-      var sel = ev.target;
-      if (!sel || sel.tagName !== 'SELECT') return;
-      // Troca de formação: reconstrói os slots (limpa os escolhidos).
-      if (sel.name === 'formation') {
-        formation = sel.value;
-        var slotsBox = el.querySelector('[data-slots]');
-        if (slotsBox) slotsBox.innerHTML = slotSelectsHtml(formation, players);
-        return;
-      }
-      // Evita o mesmo jogador em dois lugares da escalação.
-      if (sel.hasAttribute('data-slot') && sel.value) {
-        var dup = null;
-        el.querySelectorAll('[data-slots] select[data-slot]').forEach(function (other) {
-          if (other !== sel && other.value === sel.value) dup = other;
-        });
-        if (dup) {
-          showNotice(el, 'warn', 'Esse jogador já está em outra posição da escalação.');
-          sel.value = '';
-        }
-      }
-    };
-
     el.onsubmit = function (ev) {
       ev.preventDefault();
       var form = ev.target;
       if (!form || form.tagName !== 'FORM') return;
-
-      if (form.getAttribute('data-form') === 'lineup') {
-        var title = (form.title.value || '').trim() || 'Minha escalação';
-        var formFormation = form.formation.value;
-        var picks = [];
-        var missing = false;
-        el.querySelectorAll('[data-slots] select[data-slot]').forEach(function (s) {
-          if (!s.value) { missing = true; return; }
-          var p = players.find(function (pl) { return String(pl.id) === s.value; });
-          if (p) picks.push({ slot: s.getAttribute('data-slot'), player_id: p.id, player_name: p.name, position: p.position || p.positionGroup });
-        });
-        if (missing || picks.length !== 11) {
-          showNotice(el, 'warn', 'Escolha os 11 jogadores para salvar a escalação.');
-          return;
-        }
-        var client;
-        try { client = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        client.from('lineups').insert({
-          user_id: user.id, title: title, formation: formFormation,
-          players: picks, is_public: true
-        }).then(function (res) {
-          if (res.error) showNotice(el, 'error', 'Não foi possível salvar: ' + res.error.message);
-          else {
-            showNotice(el, 'ok', 'Escalação salva.');
-            form.reset();
-            var slotsBox = el.querySelector('[data-slots]');
-            if (slotsBox) slotsBox.innerHTML = slotSelectsHtml('4-3-3', players);
-            loadMyLineups();
-          }
-        });
-        return;
-      }
 
       if (form.getAttribute('data-form') === 'forum-topic') {
         var topicTitle = (form.title.value || '').trim();
