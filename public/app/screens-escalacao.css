@@ -1,17 +1,19 @@
 /* ============================================================
-   São Paulo Prime — screens-escalacao.css (frente c, rodada 2)
+   São Paulo Prime — screens-escalacao.css (retrabalho c2, rodada 2)
    Estilos da tela Escalação: seletor de formação, campo verde,
-   slots, sheet de escolha e escalações salvas.
-   Segue app.css (escuro, vermelho, mobile-first).
-   Cores do briefing: campo #1d7a3a → #176b32 → #125c2b,
-   vermelho #d5001c, selecionado amarelo #ffd94d, raio 14px.
+   slots, sheet de escolha, banco, compartilhar e escalações salvas.
+   Alinhado à pesquisa UI/UX §B-05/§B-06/§B-14 e aos tokens do
+   §B-07/§B-08 — usa as variáveis do novo sistema com fallback
+   para as variáveis atuais do app.css (o shell ainda está
+   migrando os tokens; os fallbacks mantêm o visual até lá).
    ============================================================ */
 
-/* ---------- Seletor de formação (pílula preta) ---------- */
+/* ---------- Seletor de formação (pílula) ---------- */
 .esc-formations {
   display: flex;
   gap: 4px;
-  background: #000;
+  background: var(--surface-2, #000);
+  border: 1px solid var(--line, var(--card-border));
   border-radius: 999px;
   padding: 5px;
   margin-bottom: 12px;
@@ -20,7 +22,7 @@
   flex: 1;
   min-width: 0;
   background: transparent;
-  color: #fff;
+  color: var(--text, #fff);
   font: inherit;
   font-weight: 700;
   font-size: .95rem;
@@ -31,10 +33,10 @@
   white-space: nowrap;
 }
 .esc-formation:hover { background: rgba(255, 255, 255, .12); }
-.esc-formation--active { background: #d5001c; }
-.esc-formation:focus-visible { outline: 2px solid #ffd94d; outline-offset: 2px; }
+.esc-formation--active { background: var(--red, #d5001c); color: #fff; }
+.esc-formation:focus-visible { outline: 2px solid var(--gold, #ffd94d); outline-offset: 2px; }
 
-/* ---------- Contador / limpar ---------- */
+/* ---------- Contador / ações ---------- */
 .esc-counter-row { margin-bottom: 12px; }
 .esc-counter { font-weight: 700; font-size: .95rem; }
 
@@ -43,11 +45,15 @@
   position: relative;
   width: 100%;
   max-width: 430px;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 4.4;
   margin: 0 auto 16px;
   border-radius: 20px;
-  background: linear-gradient(180deg, #1d7a3a 0%, #176b32 55%, #125c2b 100%);
+  background:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px) 0 0 / 100% 25%,
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(165deg, #2f9e44, #1e7a2e 60%, #176324);
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .12);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
 }
 .esc-pitch-lines { position: absolute; inset: 0; }
@@ -78,10 +84,11 @@
   border-bottom: 0;
 }
 
-/* ---------- Slots ---------- */
+/* ---------- Slots (56px; círculo 44px vazio / foto 48px) ---------- */
 .esc-slot {
   position: absolute;
-  width: 76px;
+  width: 56px;
+  min-height: 56px;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
@@ -103,61 +110,121 @@
   font-size: 1.25rem;
   font-weight: 800;
   color: #fff;
-  background: rgba(0, 0, 0, .25);
-  border: 2px dashed rgba(255, 255, 255, .85);
+  background: rgba(0, 0, 0, .35);
+  border: 1.5px dashed rgba(255, 255, 255, .7);
 }
-.esc-slot-circle--filled {
-  background: #d5001c;
+.esc-slot-photo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
   border: 2px solid #fff;
-  font-size: 1rem;
+  margin: 0 auto;
+  display: block;
+  flex: none;
+}
+.esc-slot-photo img,
+.esc-slot-photo span {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.esc-slot-photo .esc-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .esc-slot-name {
-  max-width: 76px;
-  font-size: .72rem;
-  font-weight: 700;
-  line-height: 1.15;
+  display: block;
+  max-width: 64px;
+  margin-top: 3px;
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.2;
   color: #fff;
   text-align: center;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.esc-slot--selected .esc-slot-circle {
-  outline: 3px solid #ffd94d;
+.esc-slot--selected .esc-slot-circle,
+.esc-slot--selected .esc-slot-photo {
+  outline: 3px solid var(--gold, #ffd94d);
   outline-offset: 2px;
 }
 .esc-slot:focus-visible { outline: none; }
-.esc-slot:focus-visible .esc-slot-circle {
-  outline: 3px solid #ffd94d;
+.esc-slot:focus-visible .esc-slot-circle,
+.esc-slot:focus-visible .esc-slot-photo {
+  outline: 3px solid var(--gold, #ffd94d);
   outline-offset: 2px;
 }
+/* Pop de 200ms ao colocar o jogador (§B-05) */
+@keyframes esc-pop {
+  0% { transform: translate(-50%, -50%) scale(.7); }
+  60% { transform: translate(-50%, -50%) scale(1.08); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+.esc-slot--pop { animation: esc-pop 200ms cubic-bezier(0.2, 0, 0, 1); }
+
+/* ---------- Banco (excedente da troca de formação) ---------- */
+.esc-bench { margin: 0 0 16px; }
+.esc-bench h3 { margin: 0 0 4px; font-size: 1rem; }
+.esc-bench-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line, var(--card-border));
+}
+.esc-bench-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line, var(--card-border));
+}
+
+/* ---------- Compartilhar / ver elenco ---------- */
+.esc-share-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.esc-share-row [data-share-hint] { flex: 1; min-width: 0; }
+.esc-share-row .btn[disabled] { opacity: .45; cursor: not-allowed; }
+.esc-elenco-link { margin-bottom: 16px; }
 
 /* ---------- Avatares ---------- */
 .esc-avatar {
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  background: #2a2a2a;
+  background: var(--surface-3, #2a2a2a);
 }
 .esc-avatar--40 { width: 40px; height: 40px; }
+.esc-avatar--48 { width: 48px; height: 48px; }
 .esc-avatar-fallback {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #d5001c;
+  background: var(--red, #d5001c);
   color: #fff;
   font-weight: 800;
   font-size: .9rem;
 }
+.esc-avatar--48.esc-avatar-fallback { font-size: 1rem; }
 
 /* ---------- Formulário de salvar ---------- */
 .esc-save-form { margin-bottom: 8px; }
 .esc-save-form .mais-field input[type="text"] {
   width: 100%;
-  background: var(--dark);
-  color: var(--white);
-  border: 1px solid var(--card-border);
+  background: var(--surface-1, var(--dark));
+  color: var(--text, var(--white));
+  border: 1px solid var(--line, var(--card-border));
   border-radius: 10px;
   padding: 10px 12px;
   font: inherit;
@@ -170,9 +237,9 @@
 }
 
 /* ---------- Escalações salvas ---------- */
-.esc-lineup p { margin: .6em 0; color: var(--grey); }
+.esc-lineup p { margin: .6em 0; color: var(--text-2, var(--grey)); }
 
-/* ---------- Sheet de escolha ---------- */
+/* ---------- Sheet de escolha (§B-05) ---------- */
 .esc-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -184,25 +251,29 @@
   left: 50%;
   bottom: 0;
   z-index: 60;
-  width: 100%;
-  max-width: 720px;
+  width: min(480px, 100%);
   max-height: 78dvh;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  background: var(--card);
-  border: 1px solid var(--card-border);
+  background: var(--surface-1, var(--surface));
+  border: 1px solid var(--line, var(--card-border));
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
-  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -8px 32px rgba(0, 0, 0, .5);
+  animation: esc-sheet-in 400ms cubic-bezier(0.05, 0.7, 0.1, 1.0);
+}
+@keyframes esc-sheet-in {
+  from { transform: translate(-50%, 100%); }
+  to { transform: translate(-50%, 0); }
 }
 .esc-sheet-handle {
-  width: 44px;
-  height: 5px;
-  border-radius: 999px;
-  background: #3a3a3a;
-  margin: 4px auto 10px;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .3);
+  margin: 8px auto;
   flex: none;
 }
 .esc-sheet-head {
@@ -214,31 +285,48 @@
   flex: none;
 }
 .esc-sheet-head strong { font-size: 1.05rem; }
+.esc-sheet-search {
+  width: 100%;
+  flex: none;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, var(--card-border));
+  background: var(--surface-2);
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 1rem;
+}
+.esc-sheet-search:focus {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+}
 .esc-sheet-remove { margin-bottom: 10px; flex: none; }
+.esc-sheet-hint { margin: 0 0 8px; flex: none; }
 .esc-sheet-empty { padding: 16px 0; text-align: center; }
 .esc-picker-list {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  border-top: 1px solid var(--card-border);
+  border-top: 1px solid var(--line, var(--card-border));
 }
 .esc-picker-row {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px 2px;
+  min-height: 56px;
+  padding: 8px 16px;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--card-border);
-  color: var(--white);
+  border-bottom: 1px solid var(--line, var(--card-border));
+  color: var(--text, var(--white));
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 .esc-picker-row:hover { background: rgba(255, 255, 255, .04); }
-.esc-picker-row--current { background: rgba(213, 0, 28, .12); }
-.esc-picker-row--taken { opacity: .55; cursor: default; }
-.esc-picker-row--taken:hover { background: none; }
+.esc-picker-row--current { background: var(--red-soft, rgba(213, 0, 28, .12)); }
+.esc-picker-row--taken { opacity: .75; }
 .esc-picker-info {
   flex: 1;
   min-width: 0;
@@ -251,4 +339,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esc-slot--pop,
+  .esc-sheet { animation: none; }
 }
