@@ -491,3 +491,15 @@
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-3);
 }
 .jogos-standings th { top: calc(73px + var(--sat, 0px)); }
+
+/* ---------- rodada visual 2: espaçamento + profundidade (tokens globais) ---------- */
+.jogos-seg { margin-bottom: var(--s3, 12px); }
+.jogos-row {
+  margin-bottom: var(--s3, 12px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+}
+.jogos-standings-wrap {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+  margin-bottom: var(--s4, 16px);
+}
+.jogos-date-head { margin: var(--s5, 20px) 0 var(--s2, 8px); }
