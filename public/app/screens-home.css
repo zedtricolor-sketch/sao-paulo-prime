@@ -953,3 +953,66 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
   }
   .home-next-bg { transform: none; will-change: auto; }
 }
+
+
+/* próximos jogos: accordion da faixa compacta */
+.home-next-toggle {
+  width: 100%; min-height: 48px; margin-top: 14px; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-radius: 14px; border: 1px solid rgba(255,255,255,.18);
+  background: linear-gradient(115deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 48%, rgba(255,255,255,.09));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 10px 28px rgba(0,0,0,.28);
+  color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+@supports ((-webkit-backdrop-filter: blur(16px)) or (backdrop-filter: blur(16px))) {
+  .home-next-toggle { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
+}
+.home-next-chevron {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(0,0,0,.34); font-size: 22px; line-height: 1;
+  transition: transform 320ms cubic-bezier(.05,.7,.1,1);
+}
+.home-next-toggle.is-open .home-next-chevron { transform: rotate(180deg); }
+.home-upcoming-panel {
+  max-height: 0; opacity: 0; overflow: hidden; visibility: hidden;
+  transition: max-height 380ms cubic-bezier(.05,.7,.1,1), opacity 260ms ease, visibility 0s linear 380ms;
+}
+.home-upcoming-panel.is-open {
+  opacity: 1; visibility: visible;
+  transition: max-height 380ms cubic-bezier(.05,.7,.1,1), opacity 260ms ease;
+}
+.home-upcoming-list { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.home-upcoming-row {
+  display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+  border-radius: 14px; color: #fff; text-decoration: none;
+  background: rgba(10,10,12,.58); border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 22px rgba(0,0,0,.24);
+}
+@supports ((-webkit-backdrop-filter: blur(14px)) or (backdrop-filter: blur(14px))) {
+  .home-upcoming-row { -webkit-backdrop-filter: blur(14px) saturate(155%); backdrop-filter: blur(14px) saturate(155%); }
+}
+.home-upcoming-when { flex: none; width: 82px; font-size: 11px; font-weight: 800; line-height: 1.35; text-transform: uppercase; color: rgba(255,255,255,.78); }
+.home-upcoming-crests { flex: none; display: flex; align-items: center; }
+.home-upcoming-crest { width: 34px; height: 34px; object-fit: contain; display: block; }
+.home-upcoming-crest + .home-upcoming-crest { margin-left: -7px; }
+.home-upcoming-crest-fallback {
+  display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
+  font-size: 10px; font-weight: 800;
+}
+.home-upcoming-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.home-upcoming-main strong { font-size: 14px; line-height: 1.3; }
+.home-upcoming-main span { font-size: 12px; color: rgba(255,255,255,.72); }
+.home-upcoming-badge {
+  flex: none; padding: 4px 8px; border-radius: 999px;
+  background: rgba(230,51,41,.2); color: #ffb3ad;
+  font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+}
+@media (max-width: 380px) {
+  .home-upcoming-when { width: 68px; }
+  .home-upcoming-crest { width: 30px; height: 30px; }
+  .home-upcoming-badge { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-next-chevron, .home-upcoming-panel, .home-upcoming-panel.is-open { transition: none; }
+}
