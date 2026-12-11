@@ -4,12 +4,17 @@ const CACHE = 'sp-prime-v5';
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
-// Removidos os fantasmas screens-home-jogos.css e
-// screens-setoristas-mais.css (nunca existiram no repo — o
-// cache.addAll falhava por causa deles e o install do SW não
-// completava). Imagens locais NÃO entram no precache: ainda
-// não estão no repo (upload via navegador pendente); o fetch
-// em runtime já as cacheia quando existirem.
+// Correção do integrador: screens-home-jogos.css e
+// screens-setoristas-mais.css EXISTEM no repo (rodada 1) — o
+// erro anterior era outro: eles não estavam ligados no index.html.
+// screens-setoristas-mais.css é a base de Setoristas/Mais e agora
+// está ligado no index.html (antes dos CSS da rodada 2), por isso
+// entra no precache. screens-home-jogos.css continua sem link
+// (a rodada 2 redefiniu as classes dele que ainda são usadas; o
+// resto não é usado por nenhum JS atual), mas precacheado por
+// existir. Imagens locais NÃO entram no precache: ainda não
+// estão no repo (upload via navegador pendente); o fetch em
+// runtime já as cacheia quando existirem.
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/app/', '/app/index.html',
@@ -21,6 +26,7 @@ const SHELL = [
   '/app/screens-jogos.js', '/app/screens-jogos.css',
   '/app/screens-setoristas.js', '/app/screens-setoristas.css',
   '/app/screens-mais.js', '/app/screens-mais.css',
+  '/app/screens-home-jogos.css', '/app/screens-setoristas-mais.css',
   '/app/data/seed.json',
   '/js/supabase.min.js',
   '/icons/icon-512.jpg',
