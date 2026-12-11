@@ -435,7 +435,7 @@
         'rel="noopener noreferrer">spfcticket.net ↗</a></div></section>';
 
     /* ---- Assinatura ---- */
-    h += '<section class="mais-hub-group" aria-label="Assinatura">' +
+    h += '<section class="mais-hub-group" aria-label="Assinatura" data-anchor="assinatura">' +
       '<h3>Assinatura</h3>' +
       '<div class="mais-sub-card">' +
       '<span class="mais-sub-soon">Em breve</span>' +
@@ -448,13 +448,14 @@
       '</div></section>';
 
     /* ---- Comunidade (WhatsApp fechado, só assinantes) ---- */
-    h += '<section class="mais-hub-group" aria-label="Comunidade">' +
+    h += '<section class="mais-hub-group" aria-label="Comunidade" data-anchor="comunidade">' +
       '<h3>Comunidade</h3>' +
       '<div data-community><div class="loading">Verificando sua assinatura…</div></div>' +
       '</section>';
 
     /* ---- Seu perfil ---- */
-    var displayName = (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.display_name) ||
+    var displayName = (App.data.getDisplayName && App.data.getDisplayName()) ||
+      (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.display_name) ||
       (ctx.user && ctx.user.user_metadata && ctx.user.user_metadata.name) ||
       (ctx.seed && ctx.seed.home && ctx.seed.home.profile && ctx.seed.home.profile.displayName) || '';
     h += '<section class="mais-hub-group" aria-label="Seu perfil">' +
