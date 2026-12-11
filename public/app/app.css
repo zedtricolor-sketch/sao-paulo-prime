@@ -1097,3 +1097,6 @@ html.spp-theme-anim .app-drawer * {
   max-width: 64px; font-size: .66rem; font-weight: 700; line-height: 1.1;
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* Nome do usuário só embaixo da foto (direita); esquerda sem saudação. */
+.app-greeting { display: none !important; }
