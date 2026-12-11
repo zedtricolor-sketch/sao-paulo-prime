@@ -490,3 +490,4 @@
   border-color: var(--glass-border);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-3);
 }
+.jogos-standings th { top: calc(73px + var(--sat, 0px)); }
