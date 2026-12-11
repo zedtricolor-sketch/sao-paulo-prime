@@ -124,9 +124,28 @@
 
   function updateGreeting() {
     var el = document.getElementById('greeting');
-    if (!el) return;
-    el.textContent = 'Salve, ' + resolveDisplayName(state.displayName) + '!';
+    if (el) {
+      el.textContent = 'Salve, ' + resolveDisplayName(state.displayName) + '!';
+    }
+    syncHeaderAvatar();
   }
+  // Foto circular do usuário no topo (rodada visual 2): mesma fonte
+  // do perfil (bucket avatars -> avatar_url, senão foto local,
+  // senão iniciais). Toque abre Meu perfil (initMenu).
+  function syncHeaderAvatar() {
+    var box = document.querySelector('[data-header-avatar]');
+    if (!box) return;
+    var url = (typeof avatarUrl === 'function') ? avatarUrl() : null;
+    if (url) {
+      box.innerHTML = '<img src="' + escHtml(url) + '" alt="" ' +
+        'onerror="this.remove()">';
+      box.classList.add('has-photo');
+    } else {
+      box.textContent = (typeof userInitials === 'function') ? userInitials() : 'SP';
+      box.classList.remove('has-photo');
+    }
+  }
+  App.syncHeaderAvatar = syncHeaderAvatar;
   App.updateGreeting = updateGreeting;
 
   // Verifica profiles.is_admin e display_name do usuário logado, com o
@@ -217,15 +236,18 @@
   };
 
   /* ---------- 7. Roteador por abas (#/) ---------- */
-  // Navegação com 5 abas (pesquisa UI/UX §B-02 — decisão registrada,
-  // o Zed pode vetar e voltar às 6): home, noticias, jogos,
-  // escalacao, mais. "elenco" e "setoristas" NÃO têm aba: continuam
-  // como rotas ocultas válidas (elenco embutido no seletor da
-  // Escalação e em links de Mais; setoristas vive dentro de Mais e
-  // no carrossel da Início). Nenhum item de navegação fica ativo
+  // Navegação com 5 abas (rodada visual 2): home, noticias, jogos,
+  // escalacao, forum. "mais" saiu da nav e virou rota oculta válida
+  // (hub com assinatura/comunidade/admin — links #/mais antigos não
+  // quebram). "elenco", "setoristas", "ingressos" e "historia"
+  // também são rotas ocultas. Nenhum item de navegação fica ativo
   // numa rota oculta.
-  var NAV_TABS = ['home', 'noticias', 'jogos', 'escalacao', 'mais'];
-  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas']);
+  var NAV_TABS = ['home', 'noticias', 'jogos', 'escalacao', 'forum'];
+  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'mais', 'ingressos', 'historia']);
+  // Intenção de navegação para telas com subvisões (ex.: abrir o
+  // hub "mais" já na subvisão admin). Quem renderiza pode ler
+  // App.intent e limpar depois de usar.
+  App.intent = {};
   var renderers = {};
   var failedScreens = {};
   // Posição de rolagem preservada por aba (re-toque na aba ativa
@@ -344,13 +366,15 @@
     var labels = {
       home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
       elenco: 'Elenco', escalacao: 'Escalação',
-      setoristas: 'Setoristas', mais: 'Mais'
+      setoristas: 'Setoristas', mais: 'Mais', forum: 'Fórum da Torcida',
+      ingressos: 'Ingressos', historia: 'São Paulo — História'
     };
     return labels[name] || 'Início';
   }
 
   // Atalho usado pelas telas (ex.: "Ver todas" na Início → Notícias).
-  App.goTo = function (name) {
+  App.goTo = function (name, intent) {
+    if (intent) App.intent = intent;
     if (SCREENS.indexOf(name) === -1) name = 'home';
     if (('#/' + name) !== window.location.hash) {
       window.location.hash = '#/' + name;
@@ -434,6 +458,69 @@
     });
   };
 
+  /* Fórum como aba própria (rodada visual 2): a implementação do
+     fórum mora em screens-mais.js (subvisão do hub). Este stub
+     delega: renderiza o hub na seção do fórum e abre a subvisão
+     "forum" clicando no botão dela assim que ele aparecer. Se
+     screens-mais.js registrar 'forum' por cima, este stub some. */
+  function openMaisSubview(el, view) {
+    var tries = 0;
+    (function poll() {
+      var btn = el.querySelector('[data-action="mais-nav"][data-view="' + view + '"]');
+      if (btn) { btn.click(); return; }
+      if (++tries < 40) setTimeout(poll, 150);
+    })();
+  }
+  App.openMaisSubview = openMaisSubview;
+  App.renderForum = function (el) {
+    if (!renderers.mais) { showUnavailable('forum'); return; }
+    var out = renderers.mais(el);
+    openMaisSubview(el, 'forum');
+    return out;
+  };
+  /* Ingressos/História: páginas completas são de screens-mais.js
+     (registerScreen por cima). Estes stubs são o estado digno
+     enquanto isso — conteúdo real, sem inventar preço/data. */
+  App.renderIngressos = function (el) {
+    setLoading('ingressos', 'Carregando ingressos…');
+    return App.data.loadSeed().then(function (seed) {
+      var next = seed && seed.home && seed.home.nextMatch;
+      var when = next && next.startsAt
+        ? new Date(next.startsAt).toLocaleString('pt-BR', {
+            timeZone: 'America/Sao_Paulo', weekday: 'long',
+            day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+        : '';
+      el.innerHTML = '<h2>Ingressos</h2>' +
+        (next
+          ? '<div class="card"><h3>Próximo jogo</h3><p><strong>' +
+            escHtml(next.homeTeam || '') + ' × ' + escHtml(next.awayTeam || '') +
+            '</strong></p><p class="small">' +
+            escHtml([next.competition, when, next.venue].filter(Boolean).join(' · ')) +
+            '</p></div>'
+          : '') +
+        '<div class="card"><h3>Comprar no canal oficial</h3>' +
+        '<p>Os ingressos dos jogos do Tricolor são vendidos na ' +
+        'plataforma oficial de bilheteria do clube.</p>' +
+        '<p><a class="btn btn-block" href="https://www.spfcticket.net" ' +
+        'target="_blank" rel="noopener">Abrir spfcticket.net ↗</a></p>' +
+        '<p class="small">Confira setores, preços e abertura de vendas ' +
+        'direto na plataforma oficial.</p></div>';
+    });
+  };
+  App.renderHistoria = function (el) {
+    el.innerHTML = '<h2>São Paulo — História</h2>' +
+      '<div class="card"><h3>Fundação</h3><p>O São Paulo Futebol Clube ' +
+      'foi fundado em 25 de janeiro de 1930, na capital paulista, e ' +
+      'carrega as cores vermelho, branco e preto.</p></div>' +
+      '<div class="card"><h3>Títulos</h3><p>Três vezes campeão mundial ' +
+      '(1992, 1993 e 2005), três Libertadores, seis Campeonatos ' +
+      'Brasileiros e a Copa do Brasil de 2023 — o Tricolor é o clube ' +
+      'brasileiro com mais títulos internacionais.</p></div>' +
+      '<div class="card"><h3>MorumBIS</h3><p>A casa tricolor, inaugurada ' +
+      'em 1960 no Morumbi, é um dos maiores estádios particulares do ' +
+      'Brasil e palco das noites históricas da torcida.</p></div>';
+  };
+
   // Registra os stubs como padrão; as telas sobrescrevem.
   App.registerScreen('home', App.renderHome);
   App.registerScreen('noticias', App.renderNoticias);
@@ -442,9 +529,12 @@
   App.registerScreen('escalacao', App.renderEscalacao);
   App.registerScreen('setoristas', App.renderSetoristas);
   App.registerScreen('mais', App.renderMais);
+  App.registerScreen('forum', App.renderForum);
+  App.registerScreen('ingressos', App.renderIngressos);
+  App.registerScreen('historia', App.renderHistoria);
 
   /* ---------- 9. Splash (~3s, toque para pular) ---------- */
-  var SPLASH_MS = 3000;
+  var SPLASH_MS = 2800;
   var splashDone = false;
 
   function hideSplash() {
@@ -471,6 +561,10 @@
     // Versão rápida para quem prefere menos movimento.
     var quick = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (quick && splash) {
+      var v = splash.querySelector('.splash-santo-video');
+      if (v) { v.removeAttribute('autoplay'); v.pause(); v.remove(); }
+    }
     setTimeout(hideSplash, quick ? 600 : SPLASH_MS);
   }
 
@@ -632,6 +726,8 @@
     ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
     termos: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4.5"/>',
     tema: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    admin: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M12 8v5M9.5 10.5h5"/>',
+    gol: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2 14.6 10v3.1L12 15l-2.6-1.9V10z"/>',
     sair: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/>'
   };
   function drawerItem(action, icon, title, sub, extraCls) {
@@ -659,6 +755,10 @@
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
+      drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e fanfarra') +
+      (state.isAdmin
+        ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno')
+        : '') +
       '<hr class="drawer-sep">' +
       '<button type="button" class="drawer-item" data-drawer="tema">' +
       '<span class="drawer-item-ic"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
@@ -714,8 +814,10 @@
         'e estatísticas do Tricolor.</p>' +
         '<p><strong>Escalação</strong> — monte seu time ideal no campo, ' +
         'salve e compartilhe.</p>' +
-        '<p><strong>Mais</strong> — fórum da torcida, setoristas, Crias ' +
-        'de Cotia, São Paulo Feminino e Política Tricolor.</p>' +
+        '<p><strong>Fórum</strong> — a resenha da torcida organizada ' +
+        'por assunto. Na Início você encontra também Crias de Cotia, ' +
+        'São Paulo Feminino, Política Tricolor, elenco, ingressos e ' +
+        'a história do clube.</p>' +
         '<p>Algo não carregou? Feche e reabra o app; o conteúdo é ' +
         'atualizado ao longo do dia.</p>');
     }
@@ -729,7 +831,7 @@
         'creditados.</p>' +
         '<p>Guardamos os dados da sua conta (e-mail, nome e foto de ' +
         'perfil), suas escalações e suas participações no fórum, ' +
-        'para o app funcionar. Curtidas e o tema escolhido ficam ' +
+        'para o app funcionar. O tema escolhido fica ' +
         'salvos neste aparelho.</p>' +
         '<p>Não vendemos seus dados. Para sair da conta, use ' +
         '<strong>Sair</strong> no fim do menu.</p>');
@@ -885,6 +987,7 @@
       pendingPhoto = null;
       photoRemoved = false;
       updateGreeting();
+      syncHeaderAvatar();
       profileMsg(notes.length ? notes.join(' ') : 'Perfil salvo.', true);
     });
   }
@@ -920,6 +1023,13 @@
   }
   function initMenu() {
     var burger = document.getElementById('btn-menu');
+    var profileBtn = document.getElementById('btn-profile');
+    if (profileBtn) {
+      profileBtn.addEventListener('click', function () {
+        openDrawer();
+        renderDrawer('perfil');
+      });
+    }
     var backdrop = document.getElementById('drawer-backdrop');
     var drawer = document.getElementById('app-drawer');
     if (burger) burger.addEventListener('click', openDrawer);
@@ -939,6 +1049,12 @@
       else if (action === 'ajuda') renderDrawer('ajuda');
       else if (action === 'termos') renderDrawer('termos');
       else if (action === 'tema') App.toggleTheme();
+      else if (action === 'admin') {
+        closeDrawer();
+        App.goTo('mais', { maisView: 'admin' });
+        openMaisSubview(screenEl('mais'), 'admin');
+      }
+      else if (action === 'gol') { closeDrawer(); App.celebrateGoal(); }
       else if (action === 'assinatura') App.goToAnchor('mais', '[data-anchor="assinatura"]');
       else if (action === 'comunidade') App.goToAnchor('mais', '[data-anchor="comunidade"]');
       else if (action === 'escalacoes') App.goToAnchor('escalacao', '[data-my-lineups]');
@@ -963,6 +1079,98 @@
       }
     });
   }
+
+  /* ---------- 10d. Comemoração de gol (rodada visual 2) ----------
+     Santo Paulo animado (mesmo asset do splash) pulando, confetes
+     tricolores e fanfarra SINTETIZADA original via WebAudio —
+     nenhum hino/trecho protegido. Disparo real (gol ao vivo) é
+     outra frente; aqui fica App.celebrateGoal() + teste no menu
+     hambúrguer ("Comemoração de gol"). */
+  var goalPlaying = false;
+  function playGoalFanfare() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      // Fanfarra original curta (sol maior, metais sintetizados).
+      var seq = [
+        { f: 587.33, t: 0.00, d: 0.15 }, { f: 739.99, t: 0.13, d: 0.15 },
+        { f: 880.00, t: 0.26, d: 0.15 }, { f: 1174.66, t: 0.39, d: 0.32 },
+        { f: 880.00, t: 0.76, d: 0.13 }, { f: 1174.66, t: 0.89, d: 0.55 },
+        { f: 1479.98, t: 0.89, d: 0.55 }
+      ];
+      seq.forEach(function (n) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = n.f >= 1479.98 ? 'triangle' : 'square';
+        o.frequency.value = n.f;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + n.t);
+        g.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + n.t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.t + n.d);
+        o.connect(g).connect(ctx.destination);
+        o.start(ctx.currentTime + n.t);
+        o.stop(ctx.currentTime + n.t + n.d + 0.05);
+      });
+      var boom = ctx.createOscillator();
+      var bg = ctx.createGain();
+      boom.type = 'sine';
+      boom.frequency.setValueAtTime(160, ctx.currentTime);
+      boom.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.35);
+      bg.gain.setValueAtTime(0.2, ctx.currentTime);
+      bg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
+      boom.connect(bg).connect(ctx.destination);
+      boom.start(ctx.currentTime);
+      boom.stop(ctx.currentTime + 0.45);
+      setTimeout(function () { ctx.close(); }, 2200);
+    } catch (e) { /* sem som: só o visual */ }
+  }
+  App.celebrateGoal = function () {
+    if (goalPlaying) return;
+    goalPlaying = true;
+    var reduced = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var overlay = document.createElement('div');
+    overlay.className = 'goal-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-label', 'Gol do São Paulo!');
+    var confetti = '';
+    if (!reduced) {
+      var colors = ['#d5001c', '#ffffff', '#ffd21f', '#111111'];
+      for (var i = 0; i < 72; i++) {
+        confetti += '<span class="goal-confetti" style="left:' +
+          (Math.random() * 100).toFixed(1) + '%;animation-delay:' +
+          (Math.random() * 0.9).toFixed(2) + 's;animation-duration:' +
+          (2.2 + Math.random() * 1.6).toFixed(2) + 's;width:' +
+          (6 + Math.floor(Math.random() * 8)) + 'px;height:' +
+          (4 + Math.floor(Math.random() * 6)) + 'px;background:' +
+          colors[i % colors.length] + ';border-radius:' +
+          (i % 3 === 0 ? '50%' : '2px') + '"></span>';
+      }
+    }
+    overlay.innerHTML =
+      '<div class="goal-inner">' +
+      '<div class="goal-santo" aria-hidden="true">' +
+      '<img src="/app/images/santo-splash-poster.webp" alt="" ' +
+      'onerror="this.onerror=null;this.src=\'/images/santo-paulo.jpg\';this.classList.add(\'goal-santo-photo\')">' +
+      (reduced ? '' :
+        '<video autoplay muted loop playsinline aria-hidden="true" ' +
+        'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
+        '<source src="/app/images/santo-splash.webm" type="video/webm"></video>') +
+      '</div>' +
+      '<div class="goal-word">GOOOL!</div>' +
+      '<div class="goal-sub">DO SÃO PAULO!</div>' +
+      '<p class="goal-hint">Toque para fechar</p></div>' +
+      (confetti ? '<div class="goal-confetti-layer" aria-hidden="true">' + confetti + '</div>' : '');
+    function done() {
+      if (overlay.parentNode) overlay.remove();
+      goalPlaying = false;
+    }
+    overlay.addEventListener('click', done);
+    document.body.appendChild(overlay);
+    playGoalFanfare();
+    App.announce('Gol do São Paulo!');
+    setTimeout(done, reduced ? 2400 : 4200);
+  };
 
   /* ---------- 11. Boot ---------- */
   function boot() {
