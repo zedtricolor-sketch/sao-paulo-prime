@@ -951,8 +951,9 @@
         '<div data-picker-list>' + pickerListHtml(slot) + '</div>' +
         '</div>';
       box.innerHTML = html;
-      var input = box.querySelector('[data-sheet-search]');
-      if (input) input.focus();
+      /* Sem autofocus na busca: abrir a folha NÃO pode acionar o
+         teclado do celular (bug reportado pelo Zed). O teclado só
+         aparece se o usuário tocar no campo de busca. */
       updatePitch();
     }
 
