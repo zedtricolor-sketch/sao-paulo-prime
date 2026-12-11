@@ -18,10 +18,11 @@
      por posição; tocar num slot preenchido abre o sheet com
      "Tirar do time" + alternativas; tocar num jogador já
      escalado em outro slot TROCA os dois de lugar.
-   - "Compartilhar escalação" fica DESATIVADO até 11/11, com
-     dica "Faltam N jogadores"; completo, usa navigator.share
-     (texto) com fallback para a área de transferência.
-     Exportação PNG por canvas é v2 — não implementada aqui.
+   - "Compartilhar imagem" fica DESATIVADO até 11/11, com dica
+     "Faltam N jogadores"; completo, gera PNG 1080×1350 em
+     canvas próprio (motor SPPShareImage, reutilizável pelo
+     card do próximo jogo) e compartilha o arquivo via Web
+     Share API; fallback: download + copiar texto com o link.
    - Rascunho em localStorage ('spfc-xi') a cada mudança,
      restaurado ao abrir; "Limpar campo" apaga o rascunho.
      O salvar/listar/apagar no Supabase (public.lineups)
@@ -120,6 +121,524 @@
       });
     });
     return slots;
+  }
+
+  /* ============================================================
+     MOTOR DE IMAGEM COMPARTILHÁVEL (rodada visual 2, worker C)
+     Canvas próprio, sem biblioteca: 1080×1350 (4:5 — feed e
+     story sem corte). Reutilizável pela Escalação e pelo card
+     do próximo jogo da Home:
+       window.SPPShareImage.buildLineupCanvas(formation, entries)
+         entries: [{x, y, name, jersey, group}]  (x/y em %)
+       window.SPPShareImage.buildMatchCanvas(match)
+         match: {homeName, awayName, homeShort, awayShort,
+                 competition, dateLabel, timeLabel, stadium,
+                 broadcast, homeColors, awayColors,
+                 homeCrestImg, awayCrestImg}
+         homeCrestImg/awayCrestImg: HTMLImageElement já carregada
+         (opcional; sem ela desenha escudo com iniciais — nunca
+         inventa escudo oficial). Cuidado: imagem de outra origem
+         sem CORS "suja" o canvas e bloqueia o toBlob; nesse caso
+         o integrador deve passar só as cores/iniciais.
+       window.SPPShareImage.shareCanvas(canvas, filename, title, text)
+         → Promise<'shared'|'downloaded'>: Web Share com arquivo
+           quando suportado; senão baixa a imagem e copia o texto
+           (com o link) para a área de transferência.
+       window.SPPShareImage.downloadCanvas(canvas, filename)
+     QR code: a URL do app é fixa, então a matriz QR (29×29,
+     nível M, gerada e conferida por decodificação na VM) vai
+     embutida como texto — zero biblioteca, ~0,9 KB. Se a URL
+     mudar, regenerar a matriz.
+     ============================================================ */
+  var SHARE_W = 1080;
+  var SHARE_H = 1350;
+  var SHARE_URL = 'https://saopauloprime.pages.dev';
+  var SHARE_HOST = 'saopauloprime.pages.dev';
+  var SHARE_FONT = '-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+  var QR_MATRIX = [
+    '11111110000011000111001111111',
+    '10000010110001010010001000001',
+    '10111010101000010010001011101',
+    '10111010010000110100001011101',
+    '10111010000100111011001011101',
+    '10000010010010100111101000001',
+    '11111110101010101010101111111',
+    '00000000010110010100100000000',
+    '01110110011101100111100000110',
+    '11010001011100111011101110001',
+    '10100111101111010100001110010',
+    '11011101101000111001100110001',
+    '00011010101010111100010100111',
+    '11010001011110111101001101111',
+    '10000011111011010011101111011',
+    '11011001111011101011010011010',
+    '10001010010111010010110111000',
+    '01010101000000001000100001100',
+    '10111111001100110010101111000',
+    '00000100100111000111011001111',
+    '01101010110100001111111111110',
+    '00000000111110001001100011001',
+    '11111110010011000111101010110',
+    '10000010100001000010100010010',
+    '10111010000101000100111111101',
+    '10111010110010100111000011010',
+    '10111010110000101010100100001',
+    '10000010110110001000110011010',
+    '11111110011111000011110100010'
+  ];
+
+  function shareCanvasEl() {
+    var c = document.createElement('canvas');
+    c.width = SHARE_W;
+    c.height = SHARE_H;
+    return c;
+  }
+
+  function rrPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* Reduz a fonte até o texto caber em maxW; devolve o tamanho usado. */
+  function fitFont(ctx, text, maxW, weight, size) {
+    var s = size;
+    ctx.font = weight + ' ' + s + 'px ' + SHARE_FONT;
+    while (s > 16 && ctx.measureText(text).width > maxW) {
+      s -= 2;
+      ctx.font = weight + ' ' + s + 'px ' + SHARE_FONT;
+    }
+    return s;
+  }
+
+  function drawQr(ctx, x, y, size) {
+    var n = QR_MATRIX.length;
+    var quiet = 2;
+    var cell = size / (n + quiet * 2);
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    rrPath(ctx, x, y, size, size, 18);
+    ctx.fill();
+    ctx.fillStyle = '#111111';
+    for (var r = 0; r < n; r++) {
+      for (var col = 0; col < n; col++) {
+        if (QR_MATRIX[r].charAt(col) === '1') {
+          ctx.fillRect(x + (col + quiet) * cell, y + (r + quiet) * cell,
+            Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Fundo + marca no topo. opts: {kicker, pill} */
+  function drawShareFrame(ctx, opts) {
+    opts = opts || {};
+    var bg = ctx.createLinearGradient(0, 0, 0, SHARE_H);
+    bg.addColorStop(0, '#17171b');
+    bg.addColorStop(0.55, '#0d0d10');
+    bg.addColorStop(1, '#08080a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, SHARE_W, SHARE_H);
+    var glow = ctx.createRadialGradient(SHARE_W / 2, 90, 40, SHARE_W / 2, 90, 620);
+    glow.addColorStop(0, 'rgba(213,0,28,.30)');
+    glow.addColorStop(1, 'rgba(213,0,28,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, SHARE_W, 560);
+    /* Faixa tricolor no topo */
+    ctx.fillStyle = '#d5001c'; ctx.fillRect(0, 0, SHARE_W / 3, 14);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(SHARE_W / 3, 0, SHARE_W / 3, 14);
+    ctx.fillStyle = '#111111'; ctx.fillRect(2 * SHARE_W / 3, 0, SHARE_W / 3, 14);
+
+    /* Selo SPP */
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    var seal = ctx.createLinearGradient(48, 52, 48, 164);
+    seal.addColorStop(0, '#e63329');
+    seal.addColorStop(1, '#a81a10');
+    ctx.fillStyle = seal;
+    rrPath(ctx, 48, 52, 112, 112, 28);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 2;
+    rrPath(ctx, 48, 52, 112, 112, 28);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 40px ' + SHARE_FONT;
+    ctx.fillText('SPP', 104, 110);
+
+    /* Marca + kicker */
+    ctx.textAlign = 'left';
+    ctx.font = '800 56px ' + SHARE_FONT;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('SÃO PAULO ', 184, 96);
+    var w1 = ctx.measureText('SÃO PAULO ').width;
+    ctx.fillStyle = '#ff4d42';
+    ctx.fillText('PRIME', 184 + w1, 96);
+    ctx.font = '600 31px ' + SHARE_FONT;
+    ctx.fillStyle = '#c9c9cf';
+    ctx.fillText(opts.kicker || '', 186, 146);
+
+    /* Pílula à direita (formação / competição curta) */
+    if (opts.pill) {
+      ctx.font = '800 34px ' + SHARE_FONT;
+      var pw = ctx.measureText(opts.pill).width + 48;
+      var px = SHARE_W - 48 - pw;
+      ctx.fillStyle = 'rgba(255,255,255,.10)';
+      rrPath(ctx, px, 66, pw, 62, 31);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.28)';
+      ctx.lineWidth = 2;
+      rrPath(ctx, px, 66, pw, 62, 31);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.pill, px + pw / 2, 98);
+    }
+  }
+
+  /* Rodapé com link bem visível + QR. opts: {cta} */
+  function drawShareFooter(ctx, opts) {
+    opts = opts || {};
+    var y = 1108;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 30px ' + SHARE_FONT;
+    ctx.fillStyle = '#c9c9cf';
+    ctx.fillText(opts.cta || 'Acompanhe o Tricolor no app:', 48, y + 34);
+    fitFont(ctx, SHARE_HOST, 756, '800', 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(SHARE_HOST, 48, y + 96);
+    ctx.font = '500 24px ' + SHARE_FONT;
+    ctx.fillStyle = '#8e8e96';
+    ctx.fillText('App de torcedores, não oficial · aponte a câmera para o QR', 48, y + 152);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 8;
+    drawQr(ctx, SHARE_W - 48 - 196, y, 196);
+    ctx.restore();
+  }
+
+  function buildLineupCanvas(formation, entries) {
+    var canvas = shareCanvasEl();
+    var ctx = canvas.getContext('2d');
+    drawShareFrame(ctx, { kicker: 'Minha escalação do Tricolor', pill: formation });
+
+    var px = 48, py = 212, pw = SHARE_W - 96, ph = 862;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)';
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#1e7a2e';
+    rrPath(ctx, px, py, pw, ph, 36);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    rrPath(ctx, px, py, pw, ph, 36);
+    ctx.clip();
+    var bands = 8;
+    for (var i = 0; i < bands; i++) {
+      ctx.fillStyle = i % 2 ? '#278a3a' : '#2f9e44';
+      ctx.fillRect(px, py + ph * i / bands, pw, ph / bands + 1);
+    }
+    var shade = ctx.createLinearGradient(0, py, 0, py + ph);
+    shade.addColorStop(0, 'rgba(255,255,255,.08)');
+    shade.addColorStop(1, 'rgba(0,0,0,.18)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(px, py, pw, ph);
+    /* Linhas do campo */
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(px + 26, py + 26, pw - 52, ph - 52);
+    ctx.beginPath();
+    ctx.moveTo(px + 26, py + ph / 2);
+    ctx.lineTo(px + pw - 26, py + ph / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(px + pw / 2, py + ph / 2, 104, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeRect(px + pw / 2 - 252, py + 26, 504, 128);
+    ctx.strokeRect(px + pw / 2 - 252, py + ph - 154, 504, 128);
+    ctx.strokeRect(px + pw / 2 - 116, py + 26, 232, 56);
+    ctx.strokeRect(px + pw / 2 - 116, py + ph - 82, 232, 56);
+
+    (entries || []).forEach(function (e) {
+      var cx = Math.max(px + 104, Math.min(px + pw - 104, px + pw * e.x / 100));
+      var cy = py + ph * e.y / 100;
+      var r = 50;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.5)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 7;
+      var grad = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+      grad.addColorStop(0, '#e63329');
+      grad.addColorStop(1, '#a81a10');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var label = e.jersey != null ? String(e.jersey) : initials(e.name);
+      ctx.font = '800 ' + (label.length > 2 ? 34 : 44) + 'px ' + SHARE_FONT;
+      ctx.fillText(label, cx, cy + 2);
+      /* Nome curto em pílula escura, sempre dentro do campo */
+      var name = shortName(e.name);
+      fitFont(ctx, name, 196, '700', 29);
+      var tw = ctx.measureText(name).width;
+      var pillW = tw + 28;
+      var pillX = Math.max(px + 10, Math.min(px + pw - pillW - 10, cx - pillW / 2));
+      var pillY = Math.min(cy + r + 8, py + ph - 50);
+      ctx.fillStyle = 'rgba(0,0,0,.68)';
+      rrPath(ctx, pillX, pillY, pillW, 40, 20);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(name, pillX + pillW / 2, pillY + 21);
+    });
+    ctx.restore();
+
+    drawShareFooter(ctx, { cta: 'Monte a sua escalação também:' });
+    return canvas;
+  }
+
+  function shieldPath(ctx, cx, cy, w, h) {
+    var x = cx - w / 2, y = cy - h / 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.quadraticCurveTo(x + w, y + h * 0.62, cx, y + h);
+    ctx.quadraticCurveTo(x, y + h * 0.62, x, y);
+    ctx.closePath();
+  }
+
+  function drawShield(ctx, cx, cy, w, h, short, colors, crestImg) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.55)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 12;
+    if (crestImg) {
+      ctx.fillStyle = '#ffffff';
+      rrPath(ctx, cx - w / 2, cy - h / 2, w, h, 32);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      rrPath(ctx, cx - w / 2 + 14, cy - h / 2 + 14, w - 28, h - 28, 24);
+      ctx.clip();
+      var scale = Math.min((w - 28) / crestImg.width, (h - 28) / crestImg.height);
+      var iw = crestImg.width * scale, ih = crestImg.height * scale;
+      ctx.drawImage(crestImg, cx - iw / 2, cy - ih / 2, iw, ih);
+      ctx.restore();
+      return;
+    }
+    var cols = (colors && colors.length) ? colors : ['#d5001c', '#ffffff', '#111111'];
+    shieldPath(ctx, cx, cy, w, h);
+    ctx.fillStyle = cols[0];
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    shieldPath(ctx, cx, cy, w, h);
+    ctx.clip();
+    var stripeW = w / cols.length;
+    cols.forEach(function (c, i) {
+      ctx.fillStyle = c;
+      ctx.fillRect(cx - w / 2 + i * stripeW, cy - h / 2, stripeW + 1, h);
+    });
+    var sheen = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+    sheen.addColorStop(0, 'rgba(255,255,255,.22)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(0,0,0,.22)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 5;
+    shieldPath(ctx, cx, cy, w, h);
+    ctx.stroke();
+    /* Iniciais sobre faixa escura central */
+    ctx.font = '800 54px ' + SHARE_FONT;
+    var tw = ctx.measureText(short || '').width;
+    ctx.fillStyle = 'rgba(0,0,0,.72)';
+    rrPath(ctx, cx - tw / 2 - 24, cy - 38, tw + 48, 76, 20);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(short || '', cx, cy + 2);
+  }
+
+  function buildMatchCanvas(m) {
+    m = m || {};
+    var canvas = shareCanvasEl();
+    var ctx = canvas.getContext('2d');
+    drawShareFrame(ctx, { kicker: 'Próximo jogo do Tricolor', pill: m.pill || '' });
+
+    var px = 48, py = 212, pw = SHARE_W - 96, ph = 862;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.6)';
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 16;
+    var panel = ctx.createLinearGradient(0, py, 0, py + ph);
+    panel.addColorStop(0, '#1f1f24');
+    panel.addColorStop(1, '#121215');
+    ctx.fillStyle = panel;
+    rrPath(ctx, px, py, pw, ph, 36);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.14)';
+    ctx.lineWidth = 2;
+    rrPath(ctx, px, py, pw, ph, 36);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (m.competition) {
+      fitFont(ctx, String(m.competition).toUpperCase(), pw - 120, '800', 36);
+      ctx.fillStyle = '#ff6b61';
+      ctx.fillText(String(m.competition).toUpperCase(), SHARE_W / 2, py + 66);
+    }
+
+    drawShield(ctx, 292, py + 282, 272, 312, m.homeShort || initials(m.homeName),
+      m.homeColors, m.homeCrestImg || null);
+    drawShield(ctx, SHARE_W - 292, py + 282, 272, 312, m.awayShort || initials(m.awayName),
+      m.awayColors, m.awayCrestImg || null);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#d5001c';
+    ctx.beginPath();
+    ctx.arc(SHARE_W / 2, py + 282, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(SHARE_W / 2, py + 282, 58, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 44px ' + SHARE_FONT;
+    ctx.fillText('×', SHARE_W / 2, py + 284);
+
+    fitFont(ctx, m.homeName || '', 400, '800', 42);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(m.homeName || '', 292, py + 492);
+    fitFont(ctx, m.awayName || '', 400, '800', 42);
+    ctx.fillText(m.awayName || '', SHARE_W - 292, py + 492);
+
+    var when = [m.dateLabel, m.timeLabel].filter(Boolean).join(' · ');
+    if (when) {
+      fitFont(ctx, when, pw - 120, '800', 52);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(when, SHARE_W / 2, py + 580);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px + 72, py + 640);
+    ctx.lineTo(px + pw - 72, py + 640);
+    ctx.stroke();
+
+    var rows = [];
+    if (m.stadium) rows.push(['ESTÁDIO', m.stadium]);
+    if (m.broadcast) rows.push(['ONDE ASSISTIR', m.broadcast]);
+    rows.forEach(function (row, i) {
+      var ry = py + 692 + i * 86;
+      ctx.font = '700 25px ' + SHARE_FONT;
+      ctx.fillStyle = '#8e8e96';
+      ctx.fillText(row[0], SHARE_W / 2, ry);
+      fitFont(ctx, row[1], pw - 140, '700', 38);
+      ctx.fillStyle = '#f5f5f4';
+      ctx.fillText(row[1], SHARE_W / 2, ry + 42);
+    });
+
+    drawShareFooter(ctx, { cta: 'Acompanhe o Tricolor no app:' });
+    return canvas;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise(function (resolve, reject) {
+      if (canvas.toBlob) {
+        canvas.toBlob(function (b) {
+          if (b) resolve(b); else reject(new Error('Não foi possível gerar a imagem.'));
+        }, 'image/png');
+      } else {
+        try {
+          var data = canvas.toDataURL('image/png').split(',')[1];
+          var bin = atob(data);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: 'image/png' }));
+        } catch (e) { reject(e); }
+      }
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function downloadCanvas(canvas, filename) {
+    return canvasToBlob(canvas).then(function (blob) {
+      downloadBlob(blob, filename || 'sao-paulo-prime.png');
+      return 'downloaded';
+    });
+  }
+
+  /* Compartilha o arquivo (WhatsApp/redes) quando o navegador
+     suporta; senão baixa a imagem e copia o texto com o link. */
+  function shareCanvas(canvas, filename, title, text) {
+    return canvasToBlob(canvas).then(function (blob) {
+      var file = null;
+      try { file = new File([blob], filename || 'sao-paulo-prime.png', { type: 'image/png' }); } catch (e) { file = null; }
+      var payload = { title: title || 'São Paulo Prime', text: text || SHARE_URL };
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        payload.files = [file];
+        return navigator.share(payload).then(function () { return 'shared'; });
+      }
+      downloadBlob(blob, filename || 'sao-paulo-prime.png');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(payload.text)
+          .then(function () { return 'downloaded'; }, function () { return 'downloaded'; });
+      }
+      return 'downloaded';
+    });
+  }
+
+  if (typeof window !== 'undefined') {
+    window.SPPShareImage = {
+      WIDTH: SHARE_W, HEIGHT: SHARE_H, URL: SHARE_URL, HOST: SHARE_HOST,
+      buildLineupCanvas: buildLineupCanvas,
+      buildMatchCanvas: buildMatchCanvas,
+      shareCanvas: shareCanvas,
+      downloadCanvas: downloadCanvas
+    };
   }
 
   App.registerScreen('escalacao', async function (el) {
@@ -342,12 +861,15 @@
     function shareState() {
       var n = pickedCount();
       var btn = el.querySelector('[data-share]');
+      var dl = el.querySelector('[data-download]');
       var hint = el.querySelector('[data-share-hint]');
       if (btn) btn.disabled = n !== 11;
+      if (dl) dl.disabled = n !== 11;
       if (hint) {
         hint.textContent = n === 11
-          ? 'Escalação completa — pronta para compartilhar.'
-          : (n === 10 ? 'Falta 1 jogador.' : 'Faltam ' + (11 - n) + ' jogadores.');
+          ? 'Imagem pronta — campo, formação e link do app embaixo.'
+          : 'Complete os 11 para gerar a imagem. ' +
+            (n === 10 ? 'Falta 1 jogador.' : 'Faltam ' + (11 - n) + ' jogadores.');
       }
       var counter = el.querySelector('[data-count]');
       if (counter) counter.textContent = n + '/11 escalados';
@@ -438,37 +960,65 @@
       updatePitch();
     }
 
-    /* ---- Compartilhar (§B-14) ---- */
+    /* ---- Compartilhar como imagem (rodada visual 2) ---- */
     function shareText() {
       var lines = ['Minha escalação — São Paulo Prime (' + formation + ')'];
       buildSlots(formation).forEach(function (s) {
         var p = playerInSlot(s.key);
         if (p) lines.push(GROUP_LABEL[s.group] + ' — ' + p.name);
       });
+      lines.push('Monte a sua: ' + SHARE_URL);
       return lines.join('\n');
     }
 
-    function shareLineup() {
-      if (pickedCount() !== 11) return;
-      var text = shareText();
-      if (navigator.share) {
-        navigator.share({ title: 'Minha escalação — São Paulo Prime', text: text })
-          .catch(function (err) {
-            if (err && err.name === 'AbortError') return;
-            copyShareText(text);
-          });
-      } else {
-        copyShareText(text);
-      }
+    function lineupEntries() {
+      return buildSlots(formation).map(function (s) {
+        var p = playerInSlot(s.key);
+        return { x: s.x, y: s.y, group: s.group,
+          name: p ? p.name : '', jersey: p ? p.jersey : null };
+      });
     }
 
-    function copyShareText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          showNotice('ok', 'Escalação copiada para a área de transferência.');
-        }, function () { showNotice('error', 'Não foi possível copiar a escalação.'); });
+    var sharing = false;
+    function shareLineup(downloadOnly) {
+      if (pickedCount() !== 11 || sharing) return;
+      sharing = true;
+      var btn = el.querySelector(downloadOnly ? '[data-download]' : '[data-share]');
+      var label = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Gerando imagem…'; }
+      var canvas;
+      try {
+        canvas = buildLineupCanvas(formation, lineupEntries());
+      } catch (e) {
+        sharing = false;
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+        showNotice('error', 'Não foi possível gerar a imagem neste navegador.');
+        return;
+      }
+      var filename = 'minha-escalacao-sao-paulo-prime.png';
+      var done = function (result) {
+        sharing = false;
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+        if (result === 'downloaded') {
+          showNotice('ok', downloadOnly
+            ? 'Imagem baixada — é só postar onde quiser.'
+            : 'Imagem baixada e texto com o link copiado — é só colar e postar.');
+        }
+      };
+      var fail = function (err) {
+        sharing = false;
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+        if (err && err.name === 'AbortError') return;
+        /* Último recurso: baixar a imagem direto. */
+        downloadCanvas(canvas, filename).then(done, function () {
+          showNotice('error', 'Não foi possível compartilhar nem baixar a imagem.');
+        });
+      };
+      if (downloadOnly) {
+        downloadCanvas(canvas, filename).then(done, fail);
       } else {
-        showNotice('error', 'Compartilhar não é suportado neste navegador.');
+        shareCanvas(canvas, filename, 'Minha escalação — São Paulo Prime', shareText())
+          .then(done, fail);
       }
     }
 
@@ -536,8 +1086,12 @@
       '<button type="button" class="btn btn-ghost btn-small" data-action="esc-clear">Limpar campo</button></div>' +
       '<div data-pitch>' + pitchHtml() + '</div>' +
       '<div data-bench>' + benchHtml() + '</div>' +
-      '<div class="esc-share-row"><span class="muted small" data-share-hint>Faltam 11 jogadores.</span>' +
-      '<button type="button" class="btn" data-action="esc-share" data-share disabled>Compartilhar escalação</button></div>' +
+      '<div class="esc-share-card">' +
+      '<div class="esc-share-head"><strong>Compartilhar como imagem</strong>' +
+      '<span class="muted small" data-share-hint>Complete os 11 para gerar a imagem.</span></div>' +
+      '<button type="button" class="btn btn-block esc-share-main" data-action="esc-share" data-share disabled>Compartilhar imagem</button>' +
+      '<button type="button" class="btn btn-ghost btn-block" data-action="esc-download" data-download disabled>Baixar imagem</button>' +
+      '</div>' +
       '<button type="button" class="btn btn-ghost btn-block esc-elenco-link" data-action="esc-elenco">Ver elenco completo</button>' +
       '<form data-form="esc-save" class="esc-save-form">' +
       '<label class="mais-field"><span>Nome da escalação</span>' +
@@ -593,7 +1147,12 @@
       }
 
       if (action === 'esc-share') {
-        shareLineup();
+        shareLineup(false);
+        return;
+      }
+
+      if (action === 'esc-download') {
+        shareLineup(true);
         return;
       }
 
