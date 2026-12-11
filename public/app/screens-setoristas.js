@@ -1,26 +1,39 @@
 /* ============================================================
-   São Paulo Prime — screens-setoristas.js (frente d, rodada 2)
-   Tela Setoristas: galerias YouTube, X e Instagram.
+   São Paulo Prime — screens-setoristas.js (rodada visual 2)
+   Tela YOUTUBE: carrossel único de vídeos alternando entre os
+   canais (round-robin) + carrossel de ícones redondos dos
+   canais abaixo (toque filtra; "Todos" ou toque de novo no
+   canal ativo limpa o filtro). Abaixo, galerias X e Instagram.
    Registra por cima do stub em app.js via App.registerScreen.
-   Carregar DEPOIS de app.js.
+   Carregar DEPOIS de app.js. A rota interna continua
+   'setoristas' (nome em app.js/index.html — worker A renomeia
+   o rótulo se quiser); o título visível é "YouTube".
+
+   REUTILIZÁVEL NA HOME (screens-home.js, worker A):
+   - App.renderYoutubeSection(container, media, opts)
+       container: elemento onde a seção entra (substitui o
+       conteúdo dele). media: seed.media (ou o seed inteiro);
+       se omitido, carrega o seed via App.data.loadSeed().
+       opts: { title: 'YouTube', showTitle: true, limit: 0 }
+       limit > 0 corta a lista "Todos" nesse número de vídeos.
+   - App.youtubeSectionHtml(media, opts) -> string HTML pura
+     (para montar dentro de um template maior) e depois
+     App.bindYoutubeSection(root, media) liga filtro + player
+     no elemento que contém o HTML gerado.
+   Estilos: screens-setoristas.css + screens-setoristas-mais.css
+   (classes spp-yt-* / spp-video / spp-channel-*).
 
    Dados: SÓ seed.json (App.data.loadSeed()) — nada inventado.
    - YouTube: canais + vídeos do seed (media.channels /
      media.videos). Thumbnail do seed; ao tocar, embed OFICIAL
      do YouTube (youtube-nocookie.com/embed) assistível
      dentro do app. Vídeos deduplicados por videoId E por
-     título normalizado (o mesmo vídeo republicado em dois
-     canais aparece uma só vez).
-   - X: perfis do seed; a prévia de posts NÃO é embutida —
-     card limpo "ver no X" com link para o perfil.
-   - Instagram: perfis do seed, São Paulo Prime primeiro.
-     O handle do São Paulo Prime é @saopauloprime.app
-     (https://www.instagram.com/saopauloprime.app/).
-   - Exposto como App.renderSetoristas / window.renderSetoristas
-     (renderSetoristas(container, ctx)) para a tela Mais poder
-     embutir a galeria.
-   Estilos próprios em screens-setoristas.css, já ligado pelo
-   index.html (a injeção aqui é só fallback, como em Jogos).
+     título normalizado.
+   - X: perfis do seed; card limpo "ver no X" com link.
+   - Instagram: perfis do seed, São Paulo Prime primeiro
+     (@saopauloprime.app).
+   - Exposto como App.renderSetoristas / App.renderYoutube /
+     window.renderSetoristas para a tela Mais embutir.
    ============================================================ */
 (function () {
   'use strict';
@@ -58,9 +71,7 @@
       .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  /* Correção do handle do São Paulo Prime no Instagram:
-     o seed traz @saopauloprime sem link; o perfil certo é
-     @saopauloprime.app (ver patch de dados da rodada 2). */
+  /* Correção do handle do São Paulo Prime no Instagram. */
   function fixChannel(ch) {
     if (ch && ch.key === 'instagram:saopauloprime') {
       return {
@@ -104,20 +115,20 @@
   }
 
   function videoThumb(v) {
+    var thumb = v.thumbUrl || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg');
     return '<button type="button" class="spp-video" data-video-id="' + esc(v.videoId) + '" ' +
       'data-video-title="' + esc(v.title) + '" aria-label="Assistir: ' + esc(v.title) + '">' +
       '<span class="spp-video-thumb">' +
-        '<img src="' + esc(v.thumbUrl) + '" alt="" loading="lazy">' +
+        '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' +
         '<span class="spp-video-play" aria-hidden="true">▶</span>' +
       '</span>' +
       '<span class="spp-video-title">' + esc(v.title) + '</span>' +
-      '<span class="spp-video-meta">' + esc(v.channelName) +
+      '<span class="spp-video-meta">' + esc(v.channelName || '') +
         (v.publishedAt ? ' · ' + fmtDate(v.publishedAt) : '') + '</span>' +
     '</button>';
   }
 
-  // Deduplica por videoId e por título normalizado (mesmo vídeo
-  // republicado em canais diferentes). Mantém a primeira ocorrência.
+  // Deduplica por videoId e por título normalizado.
   function dedupeVideos(videos) {
     var seenIds = {};
     var seenTitles = {};
@@ -134,96 +145,147 @@
     return out;
   }
 
-  async function renderSetoristas(el, ctx) {
-    ensureStylesheet();
-    if (!el) return;
-    el.innerHTML = '<h2>Setoristas</h2><div class="loading">Carregando setoristas…</div>';
-    var seed;
-    try {
-      seed = await App.data.loadSeed();
-    } catch (err) {
-      el.innerHTML = '<h2>Setoristas</h2><div class="notice error">Não foi possível carregar os dados. Verifique a conexão e tente novamente.</div>';
-      return;
-    }
-    var media = (seed && seed.media) || {};
-    var channels = (Array.isArray(media.channels) ? media.channels : []).map(fixChannel);
-    var videos = dedupeVideos(Array.isArray(media.videos) ? media.videos : []);
+  function byNewest(a, b) {
+    return String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''));
+  }
 
-    var yt = channels.filter(function (c) { return c.platform === 'youtube'; });
-    var x = channels.filter(function (c) { return c.platform === 'x'; });
-    var ig = channels.filter(function (c) { return c.platform === 'instagram'; });
-    // São Paulo Prime primeiro na galeria do Instagram.
-    ig.sort(function (a, b) {
-      if (a.name === 'São Paulo Prime') return -1;
-      if (b.name === 'São Paulo Prime') return 1;
-      return String(a.name).localeCompare(String(b.name), 'pt-BR');
+  /* Round-robin: 1º vídeo de cada canal, depois o 2º de cada um…
+     (na ordem dos canais do seed; cada canal do mais novo para o
+     mais antigo). Vídeos de canal fora da lista entram no fim,
+     também alternando entre si. */
+  function roundRobin(videos, channels) {
+    var groups = channels.map(function (ch) {
+      return videos.filter(function (v) { return v.channelKey === ch.key; }).sort(byNewest);
     });
+    var orphans = videos.filter(function (v) {
+      return !channels.some(function (ch) { return ch.key === v.channelKey; });
+    }).sort(byNewest);
+    if (orphans.length) groups.push(orphans);
+    var out = [];
+    var max = groups.reduce(function (m, g) { return Math.max(m, g.length); }, 0);
+    for (var i = 0; i < max; i++) {
+      groups.forEach(function (g) { if (g[i]) out.push(g[i]); });
+    }
+    return out;
+  }
 
-    var html = '<h2>Setoristas</h2>' +
-      '<p class="muted small">Canais e perfis que cobrem o Tricolor.</p>';
+  function ytData(media) {
+    media = media || {};
+    if (!media.channels && media.media) media = media.media; // aceita o seed inteiro
+    var channels = (Array.isArray(media.channels) ? media.channels : [])
+      .map(fixChannel)
+      .filter(function (c) { return c.platform === 'youtube'; });
+    var videos = dedupeVideos(Array.isArray(media.videos) ? media.videos : []);
+    return { channels: channels, videos: videos };
+  }
 
-    /* ---- YouTube ---- */
-    html += '<h3>YouTube</h3>';
-    if (!yt.length && !videos.length) {
-      html += '<div class="empty-state"><b>Nenhum canal de YouTube disponível</b>' +
-        'Nenhum canal disponível no momento.</div>';
-    } else {
-      html += '<div class="spp-channel-list">' +
-        yt.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir canal' }); }).join('') +
-        '</div>';
-      yt.forEach(function (ch) {
-        var list = videos.filter(function (v) { return v.channelKey === ch.key; });
-        if (!list.length) return;
-        html += '<h4 class="spp-carousel-title">' + esc(ch.name) + '</h4>' +
-          '<div class="spp-carousel" role="list" aria-label="Vídeos de ' + esc(ch.name) + '">' +
-          list.map(videoThumb).join('') + '</div>';
-      });
-      var orphanVideos = videos.filter(function (v) {
-        return !yt.some(function (ch) { return ch.key === v.channelKey; });
-      });
-      if (orphanVideos.length) {
-        html += '<h4 class="spp-carousel-title">Outros vídeos</h4>' +
-          '<div class="spp-carousel" role="list">' +
-          orphanVideos.map(videoThumb).join('') + '</div>';
+  function channelRailHtml(channels, activeKey) {
+    var html = '<div class="spp-yt-channels" role="group" aria-label="Filtrar vídeos por canal">' +
+      '<button type="button" class="spp-yt-channel' + (!activeKey ? ' is-active' : '') + '" ' +
+        'data-yt-filter="" aria-pressed="' + (!activeKey ? 'true' : 'false') + '" ' +
+        'aria-label="Mostrar vídeos de todos os canais">' +
+        '<span class="spp-yt-channel-circle spp-yt-channel-circle--all" aria-hidden="true">▶</span>' +
+        '<span class="spp-yt-channel-name">Todos</span></button>';
+    channels.forEach(function (ch) {
+      var active = activeKey === ch.key;
+      html += '<button type="button" class="spp-yt-channel' + (active ? ' is-active' : '') + '" ' +
+        'data-yt-filter="' + esc(ch.key) + '" aria-pressed="' + (active ? 'true' : 'false') + '" ' +
+        'aria-label="Filtrar vídeos de ' + esc(ch.name) + '">' +
+        avatarHtml(ch, 'spp-yt-channel-circle') +
+        '<span class="spp-yt-channel-name">' + esc(ch.name) + '</span></button>';
+    });
+    return html + '</div>';
+  }
+
+  function carouselHtml(list, emptyText) {
+    if (!list.length) {
+      return '<div class="empty-state spp-yt-empty"><b>Sem vídeos no momento</b>' +
+        esc(emptyText || 'Nenhum vídeo disponível agora.') + '</div>';
+    }
+    return list.map(videoThumb).join('');
+  }
+
+  /* HTML puro da seção YouTube (carrossel + rail de canais).
+     Quem usar isto num template maior precisa chamar
+     App.bindYoutubeSection(root, media) depois de inserir. */
+  function youtubeSectionHtml(media, opts) {
+    opts = opts || {};
+    var data = ytData(media);
+    if (!data.channels.length && !data.videos.length) return '';
+    var list = roundRobin(data.videos, data.channels);
+    if (opts.limit > 0) list = list.slice(0, opts.limit);
+    var html = '<section class="spp-yt" data-yt-section aria-label="YouTube">';
+    if (opts.showTitle !== false) {
+      html += '<h3 class="spp-yt-title">' + esc(opts.title || 'YouTube') + '</h3>';
+    }
+    html += '<div class="spp-carousel spp-yt-carousel" data-yt-carousel role="list" ' +
+        'aria-label="Vídeos do YouTube">' +
+        carouselHtml(list) + '</div>' +
+      '<p class="spp-yt-filter-note" data-yt-note hidden></p>' +
+      channelRailHtml(data.channels, null) +
+      '</section>';
+    return html;
+  }
+
+  /* Liga filtro de canais + player numa seção já inserida.
+     Filtro: tocar num canal mostra só os vídeos dele; tocar de
+     novo no mesmo canal (ou em "Todos") volta para todos,
+     alternando entre canais (round-robin). */
+  function bindYoutubeSection(root, media, opts) {
+    if (!root) return;
+    opts = opts || {};
+    var section = root.querySelector ? (root.querySelector('[data-yt-section]') || root) : root;
+    if (!section || section.__sppYtBound) return;
+    section.__sppYtBound = true;
+    var data = ytData(media);
+    var activeKey = null;
+
+    function applyFilter(key) {
+      activeKey = key || null;
+      var carousel = section.querySelector('[data-yt-carousel]');
+      var note = section.querySelector('[data-yt-note]');
+      var list;
+      if (activeKey) {
+        list = data.videos.filter(function (v) { return v.channelKey === activeKey; }).sort(byNewest);
+      } else {
+        list = roundRobin(data.videos, data.channels);
+        if (opts.limit > 0) list = list.slice(0, opts.limit);
       }
-      if (!videos.length) {
-        html += '<div class="empty-state"><b>Sem vídeos no momento</b>' +
-          'Os canais estão listados acima.</div>';
+      if (carousel) {
+        carousel.innerHTML = carouselHtml(list,
+          'Este canal não tem vídeos recentes por aqui. Toque em "Todos" para voltar.');
+        carousel.scrollLeft = 0;
+      }
+      section.querySelectorAll('[data-yt-filter]').forEach(function (btn) {
+        var on = (btn.getAttribute('data-yt-filter') || null) === activeKey ||
+          (!activeKey && !btn.getAttribute('data-yt-filter'));
+        btn.classList.toggle('is-active', !!on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (note) {
+        var ch = data.channels.filter(function (c) { return c.key === activeKey; })[0];
+        if (ch) {
+          note.hidden = false;
+          note.innerHTML = 'Mostrando vídeos de <strong>' + esc(ch.name) + '</strong>' +
+            (ch.profileUrl
+              ? ' · <a href="' + esc(ch.profileUrl) + '" target="_blank" rel="noopener noreferrer">Abrir canal ↗</a>'
+              : '');
+        } else {
+          note.hidden = true;
+          note.innerHTML = '';
+        }
       }
     }
 
-    /* ---- X: card limpo, sem prévia embutida ---- */
-    html += '<h3>X (Twitter)</h3>' +
-      '<p class="muted small">Acompanhe os setoristas no X.</p>';
-    if (!x.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de X disponível</b>' +
-        'Nenhum perfil disponível no momento.</div>';
-    } else {
-      html += '<div class="spp-channel-list">' +
-        x.map(function (ch) { return channelCard(ch, { openLabel: 'Ver no X' }); }).join('') +
-        '</div>';
-    }
-
-    /* ---- Instagram ---- */
-    html += '<h3>Instagram</h3>';
-    if (!ig.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de Instagram disponível</b>' +
-        'Nenhum perfil disponível no momento.</div>';
-    } else {
-      html += '<div class="spp-channel-list">' +
-        ig.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir no Instagram' }); }).join('') +
-        '</div>';
-    }
-
-    html += '<p class="muted small">Canais e vídeos podem estar desatualizados até a próxima atualização.</p>';
-
-    el.innerHTML = html;
-
-    // Toque no vídeo: troca a miniatura pelo embed oficial do YouTube,
-    // assistível dentro do app (sem sair da tela).
-    el.onclick = function (ev) {
+    section.addEventListener('click', function (ev) {
+      var filterBtn = ev.target.closest ? ev.target.closest('[data-yt-filter]') : null;
+      if (filterBtn && section.contains(filterBtn)) {
+        var key = filterBtn.getAttribute('data-yt-filter') || null;
+        applyFilter(key === activeKey ? null : key); // toque de novo limpa
+        return;
+      }
       var btn = ev.target.closest ? ev.target.closest('[data-video-id]') : null;
-      if (!btn || !el.contains(btn)) return;
+      if (!btn || !section.contains(btn)) return;
       var id = btn.getAttribute('data-video-id');
       var title = btn.getAttribute('data-video-title') || 'Vídeo do YouTube';
       if (!id) return;
@@ -235,11 +297,86 @@
         'clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
         'allowfullscreen loading="lazy"></iframe>';
       btn.replaceWith(frame);
-    };
+    });
   }
 
-  // Exposto para a tela Mais embutir a galeria: renderSetoristas(container, ctx).
+  /* Renderiza a seção YouTube dentro de um container.
+     media pode ser seed.media, o seed inteiro ou omitido
+     (aí carrega o seed). É o ponto de ligação da Home. */
+  async function renderYoutubeSection(container, media, opts) {
+    ensureStylesheet();
+    if (!container) return;
+    if (!media) {
+      var seed = await App.data.loadSeed();
+      media = (seed && seed.media) || {};
+    }
+    container.innerHTML = youtubeSectionHtml(media, opts);
+    bindYoutubeSection(container, media, opts);
+  }
+
+  async function renderSetoristas(el, ctx) {
+    ensureStylesheet();
+    if (!el) return;
+    el.innerHTML = '<h2>YouTube</h2><div class="loading">Carregando vídeos…</div>';
+    var seed;
+    try {
+      seed = await App.data.loadSeed();
+    } catch (err) {
+      el.innerHTML = '<h2>YouTube</h2><div class="notice error">Não foi possível carregar os dados. Verifique a conexão e tente novamente.</div>';
+      return;
+    }
+    var media = (seed && seed.media) || {};
+    var channels = (Array.isArray(media.channels) ? media.channels : []).map(fixChannel);
+    var x = channels.filter(function (c) { return c.platform === 'x'; });
+    var ig = channels.filter(function (c) { return c.platform === 'instagram'; });
+    ig.sort(function (a, b) {
+      if (a.name === 'São Paulo Prime') return -1;
+      if (b.name === 'São Paulo Prime') return 1;
+      return String(a.name).localeCompare(String(b.name), 'pt-BR');
+    });
+
+    var html = '<h2>YouTube</h2>' +
+      '<p class="muted small spp-yt-subtitle">Vídeos dos canais que cobrem o Tricolor, alternando entre eles. Toque num canal para filtrar.</p>';
+
+    var ytHtml = youtubeSectionHtml(media, { showTitle: false });
+    html += ytHtml ||
+      '<div class="empty-state"><b>Nenhum canal de YouTube disponível</b>' +
+      'Nenhum canal disponível no momento.</div>';
+
+    /* ---- X: card limpo, sem prévia embutida ---- */
+    html += '<h3 class="spp-social-title">X (Twitter)</h3>' +
+      '<p class="muted small spp-social-subtitle">Acompanhe no X quem cobre o Tricolor.</p>';
+    if (!x.length) {
+      html += '<div class="empty-state"><b>Nenhum perfil de X disponível</b>' +
+        'Nenhum perfil disponível no momento.</div>';
+    } else {
+      html += '<div class="spp-channel-list">' +
+        x.map(function (ch) { return channelCard(ch, { openLabel: 'Ver no X' }); }).join('') +
+        '</div>';
+    }
+
+    /* ---- Instagram ---- */
+    html += '<h3 class="spp-social-title">Instagram</h3>';
+    if (!ig.length) {
+      html += '<div class="empty-state"><b>Nenhum perfil de Instagram disponível</b>' +
+        'Nenhum perfil disponível no momento.</div>';
+    } else {
+      html += '<div class="spp-channel-list">' +
+        ig.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir no Instagram' }); }).join('') +
+        '</div>';
+    }
+
+    html += '<p class="muted small spp-yt-footnote">Canais e vídeos podem estar desatualizados até a próxima atualização.</p>';
+
+    el.innerHTML = html;
+    bindYoutubeSection(el, media);
+  }
+
   App.renderSetoristas = renderSetoristas;
+  App.renderYoutube = renderSetoristas;
   window.renderSetoristas = renderSetoristas;
+  App.renderYoutubeSection = renderYoutubeSection;
+  App.youtubeSectionHtml = youtubeSectionHtml;
+  App.bindYoutubeSection = bindYoutubeSection;
   App.registerScreen('setoristas', renderSetoristas);
 })();
