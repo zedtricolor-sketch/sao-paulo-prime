@@ -160,8 +160,7 @@
     });
 
     var html = '<h2>Setoristas</h2>' +
-      '<p class="muted small">Canais e perfis que cobrem o Tricolor. ' +
-      'App de torcedores — não oficial.</p>';
+      '<p class="muted small">Canais e perfis que cobrem o Tricolor.</p>';
 
     /* ---- YouTube ---- */
     html += '<h3>YouTube</h3>';
