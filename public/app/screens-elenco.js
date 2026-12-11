@@ -39,11 +39,19 @@
     return (parts[0][0] + parts[1][0]).toUpperCase();
   }
 
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-player-initials')) return;
+    var span = document.createElement('span');
+    span.className = 'esc-avatar esc-avatar--40 esc-avatar-fallback';
+    span.textContent = img.getAttribute('data-player-initials');
+    img.replaceWith(span);
+  }, true);
+
   function avatarHtml(p) {
     if (p.photoUrl) {
       return '<img class="esc-avatar esc-avatar--40" src="' + esc(p.photoUrl) +
-        '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;esc-avatar esc-avatar--40 esc-avatar-fallback&quot;>' +
-        esc(initials(p.name)) + '</span>\'">';
+        '" alt="" loading="lazy" data-player-initials="' + esc(initials(p.name)) + '">';
     }
     return '<span class="esc-avatar esc-avatar--40 esc-avatar-fallback">' +
       esc(initials(p.name)) + '</span>';
