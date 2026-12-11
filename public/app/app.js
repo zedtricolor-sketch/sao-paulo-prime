@@ -1,9 +1,11 @@
 /* ============================================================
-   São Paulo Prime — app.js (frente b)
+   São Paulo Prime — app.js (rodada 2)
    Shell do app: config Supabase, auth guard, roteador por abas,
    camada de dados App.data e stubs de renderização.
-   As frentes (c) e (d) implementam os render* e registram telas
-   via App.registerScreen — ver README.md.
+   As telas registram seu renderizador via App.registerScreen —
+   ver README.md. O roteador tolera a falta de uma tela
+   (script que não carregou): mostra um estado neutro, sem
+   quebrar o app.
    ============================================================ */
 (function () {
   'use strict';
@@ -27,13 +29,12 @@
     session: null,
     user: null,
     isAdmin: false,
+    displayName: null,
     profileChecked: false,
     seed: null,
     seedLoaded: false,
     currentScreen: 'home',
-    // Assinatura em MODO PROTÓTIPO: sem cobrança real.
-    // Mercado Pago TEST ainda pendente — nunca inventar checkout aqui.
-    subscription: { status: 'prototype', plan: null, note: 'Assinatura real ainda não ligada (Mercado Pago TEST pendente).' }
+    subscription: { status: 'prototype', plan: null }
   };
   App.state = state;
 
@@ -65,6 +66,7 @@
     getSession: function () { return state.session; },
     getUser: function () { return state.user; },
     isAdmin: function () { return state.isAdmin; },
+    getDisplayName: function () { return state.displayName; },
     getSeed: function () { return state.seed; },
     getSubscription: function () { return state.subscription; },
 
@@ -77,7 +79,7 @@
       return authedClient(state.session.access_token);
     },
 
-    // Seed estático (conteúdo inicial / fallback offline).
+    // Conteúdo inicial / fallback offline.
     // Caminho relativo: public/app/data/seed.json no repo.
     loadSeed: function () {
       if (state.seedLoaded) return Promise.resolve(state.seed);
@@ -92,7 +94,7 @@
           return json;
         })
         .catch(function (err) {
-          console.warn('[SPP] loadSeed falhou (segue sem seed):', err.message);
+          console.warn('[SPP] loadSeed falhou (segue sem conteúdo inicial):', err.message);
           state.seed = { version: 1, news: [], fixtures: [], setoristas: { youtube: [], x: [] } };
           state.seedLoaded = true;
           return state.seed;
@@ -105,13 +107,33 @@
     window.location.href = window.SPP_CONFIG.loginUrl;
   }
 
-  // Verifica profiles.is_admin do usuário logado, com o padrão do login:
-  // cliente novo + Authorization explícito. Timeout de 15s como no login.
+  // Nome de exibição: perfil (display_name) → metadados da conta
+  // (Google) → prefixo do e-mail → "torcedor".
+  function resolveDisplayName(profileName) {
+    var meta = (state.user && state.user.user_metadata) || {};
+    var name = profileName || meta.full_name || meta.name || '';
+    if (!name && state.user && state.user.email) {
+      name = state.user.email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+    }
+    if (!name) return 'torcedor';
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+
+  function updateGreeting() {
+    var el = document.getElementById('greeting');
+    if (!el) return;
+    el.textContent = 'Salve, ' + resolveDisplayName(state.displayName) + '!';
+  }
+  App.updateGreeting = updateGreeting;
+
+  // Verifica profiles.is_admin e display_name do usuário logado, com o
+  // padrão do login: cliente novo + Authorization explícito.
+  // Timeout de 15s como no login.
   function checkProfile(session) {
     var timeoutMs = 15000;
     var query = authedClient(session.access_token)
       .from('profiles')
-      .select('is_admin')
+      .select('is_admin,display_name')
       .eq('id', session.user.id)
       .single();
     var timeout = new Promise(function (_, reject) {
@@ -121,17 +143,22 @@
       .then(function (result) {
         state.profileChecked = true;
         if (result.error) {
-          console.warn('[SPP] profiles.is_admin indisponível:', result.error.message);
+          console.warn('[SPP] profiles indisponível:', result.error.message);
           state.isAdmin = false;
-          return false;
+          state.displayName = null;
+        } else {
+          state.isAdmin = !!(result.data && result.data.is_admin);
+          state.displayName = (result.data && result.data.display_name) || null;
         }
-        state.isAdmin = !!(result.data && result.data.is_admin);
+        updateGreeting();
         return state.isAdmin;
       })
       .catch(function (err) {
         console.warn('[SPP] checkProfile falhou:', err.message);
         state.profileChecked = true;
         state.isAdmin = false;
+        state.displayName = null;
+        updateGreeting();
         return false;
       });
   }
@@ -153,6 +180,7 @@
       }
       state.session = session;
       state.user = session.user;
+      updateGreeting();
       return checkProfile(session).then(function () {
         // Sessão válida: app liberado. isAdmin fica disponível em
         // App.data.isAdmin() para as telas gatingarem funções de admin.
@@ -175,15 +203,28 @@
       state.session = null;
       state.user = null;
       state.isAdmin = false;
+      state.displayName = null;
       goLogin();
     });
   };
 
   /* ---------- 7. Roteador por abas (#/) ---------- */
-  var SCREENS = ['home', 'jogos', 'setoristas', 'mais'];
+  // 6 abas na navegação: home, noticias, jogos, elenco, escalacao, mais.
+  // "setoristas" não tem aba própria: vive dentro de Mais e no carrossel
+  // da Início, mas a rota continua existindo por compatibilidade.
+  var SCREENS = ['home', 'noticias', 'jogos', 'elenco', 'escalacao', 'mais', 'setoristas'];
   var renderers = {};
+  var failedScreens = {};
 
-  // Frentes (c)/(d): registrem a função de render de cada tela aqui.
+  // Chamado pelo onerror dos <script> de tela em index.html quando o
+  // arquivo não carrega: a tela mostra um estado neutro, sem quebrar o app.
+  window.__sppScreenError = function (name) {
+    failedScreens[name] = true;
+    console.warn('[SPP] script da tela não carregou:', name);
+  };
+  App.markScreenFailed = function (name) { failedScreens[name] = true; };
+
+  // Telas registram a função de render aqui.
   // Ex.: App.registerScreen('home', function (el) { ... });
   // A função recebe o elemento <section> da tela e pode ser async.
   App.registerScreen = function (name, fn) {
@@ -205,6 +246,14 @@
     el.querySelector('[data-loading]').textContent = text || 'Carregando…';
   }
 
+  function showUnavailable(name) {
+    var el = screenEl(name);
+    if (!el) return;
+    el.innerHTML =
+      '<div class="empty-state"><b>Seção em preparação</b>' +
+      'Estamos preparando esta seção. Volte em breve.</div>';
+  }
+
   App.showScreen = function (name) {
     if (SCREENS.indexOf(name) === -1) name = 'home';
     state.currentScreen = name;
@@ -218,24 +267,36 @@
       if (active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    if (failedScreens[name] || !renderers[name]) {
+      showUnavailable(name);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     var fn = renderers[name];
-    if (fn) {
-      try {
-        var out = fn(screenEl(name));
-        if (out && typeof out.catch === 'function') {
-          out.catch(function (err) {
-            console.error('[SPP] render ' + name + ':', err);
-            screenEl(name).innerHTML =
-              '<div class="notice error">Não foi possível carregar esta tela. Tente novamente.</div>';
-          });
-        }
-      } catch (err) {
-        console.error('[SPP] render ' + name + ':', err);
-        screenEl(name).innerHTML =
-          '<div class="notice error">Não foi possível carregar esta tela. Tente novamente.</div>';
+    try {
+      var out = fn(screenEl(name));
+      if (out && typeof out.catch === 'function') {
+        out.catch(function (err) {
+          console.error('[SPP] render ' + name + ':', err);
+          screenEl(name).innerHTML =
+            '<div class="notice error">Não foi possível carregar esta tela. Tente novamente.</div>';
+        });
       }
+    } catch (err) {
+      console.error('[SPP] render ' + name + ':', err);
+      screenEl(name).innerHTML =
+        '<div class="notice error">Não foi possível carregar esta tela. Tente novamente.</div>';
     }
     window.scrollTo({ top: 0 });
+  };
+
+  // Atalho usado pelas telas (ex.: "Ver todas" na Início → Notícias).
+  App.goTo = function (name) {
+    if (SCREENS.indexOf(name) === -1) name = 'home';
+    if (('#/' + name) !== window.location.hash) {
+      window.location.hash = '#/' + name;
+    }
+    App.showScreen(name);
   };
 
   function routeFromHash() {
@@ -245,18 +306,25 @@
   }
 
   /* ---------- 8. Stubs de renderização ----------
-     Estado "carregando" honesto. As frentes (c)/(d) substituem cada
-     stub por App.registerScreen(nome, fn) — NÃO editar aqui, registrar
-     por cima em app-home.js / app-jogos.js / etc. ou no próprio app.js
-     da frente correspondente. */
+     Estado "carregando" honesto. As telas substituem cada stub por
+     App.registerScreen(nome, fn) — registrar por cima em
+     screens-home.js / screens-noticias.js / etc. */
   App.renderHome = function (el) {
     setLoading('home', 'Carregando notícias…');
     return App.data.loadSeed().then(function () {
-      // Placeholder até a frente (c) implementar o feed de notícias.
       el.innerHTML =
         '<h2>Início</h2>' +
-        '<div class="empty-state"><b>Notícias chegando</b>' +
-        'O feed de notícias ainda está sendo ligado nesta tela.</div>';
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
+    });
+  };
+  App.renderNoticias = function (el) {
+    setLoading('noticias', 'Carregando notícias…');
+    return App.data.loadSeed().then(function () {
+      el.innerHTML =
+        '<h2>Notícias</h2>' +
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
     });
   };
   App.renderJogos = function (el) {
@@ -264,8 +332,26 @@
     return App.data.loadSeed().then(function () {
       el.innerHTML =
         '<h2>Jogos</h2>' +
-        '<div class="empty-state"><b>Jogos chegando</b>' +
-        'Próximos jogos, resultados e tabela ainda estão sendo ligados nesta tela.</div>';
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
+    });
+  };
+  App.renderElenco = function (el) {
+    setLoading('elenco', 'Carregando elenco…');
+    return App.data.loadSeed().then(function () {
+      el.innerHTML =
+        '<h2>Elenco</h2>' +
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
+    });
+  };
+  App.renderEscalacao = function (el) {
+    setLoading('escalacao', 'Carregando escalação…');
+    return App.data.loadSeed().then(function () {
+      el.innerHTML =
+        '<h2>Escalação</h2>' +
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
     });
   };
   App.renderSetoristas = function (el) {
@@ -273,30 +359,28 @@
     return App.data.loadSeed().then(function () {
       el.innerHTML =
         '<h2>Setoristas</h2>' +
-        '<div class="empty-state"><b>Setoristas chegando</b>' +
-        'As galerias de YouTube e X ainda estão sendo ligadas nesta tela.</div>';
+        '<div class="empty-state"><b>Novidades chegando</b>' +
+        'O conteúdo desta tela ainda está sendo preparado.</div>';
     });
   };
   App.renderMais = function (el) {
     setLoading('mais', 'Carregando…');
     return App.data.loadSeed().then(function () {
-      var sub = state.subscription;
       el.innerHTML =
         '<h2>Mais</h2>' +
         '<div class="card"><h3>Assinatura</h3>' +
-        '<p>Mensal: <strong>R$ 9,90</strong> · Anual: <strong>R$ 87</strong> à vista.</p>' +
-        '<p class="muted small">Status: ' + sub.status + ' — ' + sub.note + '</p></div>' +
+        '<p>Mensal: <strong>R$ 9,90</strong> · Anual: <strong>R$ 87</strong> à vista.</p></div>' +
         '<div class="card"><h3>Sua conta</h3>' +
-        '<p class="small">' + (state.user ? state.user.email : '') + '</p>' +
-        '<p class="small">Admin: ' + (state.isAdmin ? 'sim' : 'não') + '</p></div>' +
-        '<div class="empty-state"><b>Mais opções chegando</b>' +
-        'Escalação, mural e outras seções ainda estão sendo ligadas.</div>';
+        '<p class="small">' + (state.user ? state.user.email : '') + '</p></div>';
     });
   };
 
-  // Registra os stubs como padrão; frentes (c)/(d) sobrescrevem.
+  // Registra os stubs como padrão; as telas sobrescrevem.
   App.registerScreen('home', App.renderHome);
+  App.registerScreen('noticias', App.renderNoticias);
   App.registerScreen('jogos', App.renderJogos);
+  App.registerScreen('elenco', App.renderElenco);
+  App.registerScreen('escalacao', App.renderEscalacao);
   App.registerScreen('setoristas', App.renderSetoristas);
   App.registerScreen('mais', App.renderMais);
 
@@ -337,6 +421,14 @@
     var logoutBtn = document.getElementById('btn-logout');
     if (logoutBtn) logoutBtn.addEventListener('click', App.logout);
     window.addEventListener('hashchange', routeFromHash);
+    // Botões "Ver todas" e atalhos dentro das telas: data-goto="noticias".
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
+      if (!t) return;
+      e.preventDefault();
+      App.goTo(t.getAttribute('data-goto'));
+    });
+    updateGreeting();
     authGuard().then(function (ok) {
       if (!ok) return; // sem sessão: authGuard já redirecionou
       routeFromHash();
