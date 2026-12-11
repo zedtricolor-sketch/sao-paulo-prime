@@ -1,0 +1,106 @@
+/* ============================================================
+   São Paulo Prime — screens-noticias.css (frente b, rodada 2)
+   Aba Notícias: lista completa, fixadas primeiro, filtro por
+   categoria, renderização em lotes com IntersectionObserver.
+   Os estilos dos cards (hero/linhas, fallback em gradiente,
+   chips, skeletons) vivem em screens-home.css e são
+   compartilhados entre Início e Notícias.
+   ============================================================ */
+
+#screen-noticias {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px;
+  --spp-s1: var(--surface-1, var(--surface, #141416));
+  --spp-s2: var(--surface-2, #1c1c1f);
+  --spp-text2: var(--text-2, var(--muted, #b8b8bf));
+  --spp-line: var(--line, var(--border, rgba(255, 255, 255, .08)));
+  --spp-red: var(--red, #e63329);
+  --spp-red-text: var(--red-text, var(--red, #ff6b61));
+  --spp-red-soft: var(--red-soft, rgba(230, 51, 41, .16));
+}
+
+#screen-noticias .screen-title {
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  margin: .2em 0 4px;
+}
+
+/* ---------- filtros por categoria ---------- */
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+.f-chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--spp-line);
+  background: var(--spp-s1);
+  color: var(--spp-text2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.f-chip:hover { border-color: var(--spp-red); }
+.f-chip:focus-visible { outline: 2px solid var(--spp-red-text); outline-offset: 2px; }
+.f-chip.active {
+  background: var(--red-cta, var(--spp-red));
+  border-color: var(--red-cta, var(--spp-red));
+  color: #fff;
+}
+
+/* ---------- lista + lotes ---------- */
+.noticias-list { display: flex; flex-direction: column; gap: 12px; }
+.noticias-count {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--spp-text2);
+}
+.news-batch-sentinel { height: 1px; }
+.news-row-batch {
+  animation: spp-fade-in 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes spp-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-row-batch { animation: none; }
+}
+
+/* ---------- camada visual do Zed (Notícias) ----------
+   Mesmas variáveis de elevação da Início (o app.css do shell
+   ainda não publica --elev-*): o fundo #0a0a0c fica distante,
+   os cards flutuam com sombras em camadas. As regras globais
+   de .reveal / .pressable / .like-btn / .burst vivem em
+   screens-home.css (também carregado no index.html). */
+#screen-noticias {
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .45), 0 4px 12px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .22);
+  --elev-2: 0 2px 4px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4), 0 20px 56px rgba(0, 0, 0, .28);
+}
+
+/* Liquid Glass com parcimônia: só nos chips de filtro (não
+   ativos). Base sólida funciona sem backdrop-filter; com
+   suporte, entra blur(20px) saturate(180%) + brilho interno.
+   O backdrop-filter NUNCA é animado. */
+.f-chip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18); }
+@supports ((-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))) {
+  .f-chip:not(.active) {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    background: linear-gradient(115deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, .09));
+    border-color: rgba(255, 255, 255, .18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f-chip { box-shadow: none; }
+}
