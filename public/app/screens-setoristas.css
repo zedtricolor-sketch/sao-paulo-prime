@@ -1,0 +1,21 @@
+/* ============================================================
+   São Paulo Prime — screens-setoristas.css (frente d, rodada 2)
+   Estilos novos da tela Setoristas (rodada 2). Reusa as classes
+   de screens-setoristas-mais.css (spp-channel-*, spp-carousel,
+   spp-video); aqui só os acréscimos da rodada 2.
+   Segue app.css (escuro, vermelho #c8102e, mobile-first).
+   NÃO redefine variáveis globais — só usa as de app.css.
+   Carregado por screens-setoristas.js (o index.html não foi tocado).
+   ============================================================ */
+
+/* Títulos dos vídeos com reticências, sem cortar palavra no meio. */
+.spp-video-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Card de canal sem link: sem texto de depuração, só a informação. */
+.spp-channel-card--nolink .spp-channel-open { display: none; }
