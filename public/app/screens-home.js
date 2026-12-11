@@ -383,8 +383,8 @@
         '<div class="video-card-body"><h3 class="video-card-title">' + esc(v.title || 'Vídeo') + '</h3>' +
         '<p class="video-card-meta">' + esc(v.channelName || '') + '</p></div></article>';
     }).join('');
-    return '<div class="video-carousel-wrap" id="home-videos">' +
-      '<div class="section-head"><h2>Vídeos dos setoristas</h2></div>' +
+    return '<div class="video-carousel-wrap home-section" id="home-videos">' +
+      sectionHeadHtml('Vídeos dos setoristas', 'setoristas', 'Ver tudo') +
       '<div class="video-carousel" role="list">' + cards + '</div></div>';
   }
 
@@ -467,8 +467,8 @@
   function setupHeroParallax(el) {
     teardownHeroParallax();
     if (reduceMotion()) return;
-    var bg = el.querySelector('.match-hero-bg');
-    var hero = el.querySelector('.match-hero');
+    var bg = el.querySelector('.home-next-bg, .match-hero-bg');
+    var hero = el.querySelector('.home-next, .match-hero');
     if (!bg || !hero) return;
     parallaxTarget = { bg: bg, hero: hero };
     window.addEventListener('scroll', onScrollParallax, { passive: true });
@@ -479,6 +479,130 @@
     window.removeEventListener('scroll', onScrollParallax);
     if (parallaxRaf) { cancelAnimationFrame(parallaxRaf); parallaxRaf = null; }
     parallaxTarget = null;
+  }
+
+
+  /* ---------- vitrine da Home: seções de todas as áreas ---------- */
+
+  function sectionHeadHtml(title, gotoName, label) {
+    return '<div class="section-head home-section-head"><h2>' + esc(title) + '</h2>' +
+      (gotoName ? '<a class="see-all" href="#/' + esc(gotoName) + '" data-goto="' + esc(gotoName) + '">' +
+        esc(label || 'Ver tudo') + ' <span aria-hidden="true">›</span></a>' : '') + '</div>';
+  }
+
+  function money(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return '';
+    return 'R$ ' + n.toFixed(2).replace('.', ',');
+  }
+
+  function lineupDraftCount() {
+    try {
+      var raw = window.localStorage.getItem('spfc-xi');
+      if (!raw) return 0;
+      var draft = JSON.parse(raw);
+      var picks = draft && draft.picks;
+      return picks && typeof picks === 'object' ? Object.keys(picks).length : 0;
+    } catch (e) { return 0; }
+  }
+
+  function calloutHtml(opts) {
+    return '<a class="home-callout home-callout-' + esc(opts.variant || 'plain') + ' reveal pressable" href="#/' +
+      esc(opts.gotoName) + '" data-goto="' + esc(opts.gotoName) + '">' +
+      '<span class="home-callout-ic" aria-hidden="true">' + esc(opts.icon || '›') + '</span>' +
+      '<span class="home-callout-text"><strong>' + esc(opts.title) + '</strong>' +
+      '<span>' + esc(opts.text || '') + '</span>' +
+      (opts.meta ? '<small>' + esc(opts.meta) + '</small>' : '') + '</span>' +
+      '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
+  }
+
+  function standingsHtml(seed) {
+    var rows = (seed && Array.isArray(seed.standings)) ? seed.standings : [];
+    var row = null;
+    rows.forEach(function (r) { if (!row && r && r.team === 'São Paulo') row = r; });
+    if (!row) return '';
+    var competition = (seed.standings_meta && seed.standings_meta.competition) || 'Brasileirão Série A';
+    return '<a class="home-standing reveal pressable" href="#/jogos" data-goto="jogos" aria-label="Ver tabela do ' + esc(competition) + '">' +
+      '<span class="home-standing-pos"><b>' + esc(row.position) + 'º</b><small>posição</small></span>' +
+      '<span class="home-standing-main"><strong>São Paulo · ' + esc(row.points) + ' pontos</strong>' +
+      '<span>' + esc(competition) + '</span>' +
+      '<small>' + esc(row.played) + ' jogos · ' + esc(row.won) + 'V ' + esc(row.drawn) + 'E ' + esc(row.lost) + 'D · saldo ' +
+      (Number(row.goalDiff) > 0 ? '+' : '') + esc(row.goalDiff) + '</small></span>' +
+      '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
+  }
+
+  function universeSectionHtml(title, subtitle, section) {
+    var items = section && Array.isArray(section.items) ? section.items.slice() : [];
+    items.sort(function (a, b) {
+      return new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime();
+    });
+    var item = items[0];
+    var body;
+    if (!item) {
+      body = calloutHtml({ gotoName: 'mais', variant: 'plain', icon: 'SP', title: title, text: subtitle });
+    } else {
+      var img = pick(item, 'imageUrl', 'image_url');
+      var media = '<span class="home-universe-media' + (isUsableImg(img) ? '' : ' show-fallback') +
+        '" style="--fb:' + gradientFor(item.headline || title) + '">' +
+        (isUsableImg(img)
+          ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144" onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">'
+          : '') +
+        '<span class="news-fallback" aria-hidden="true">SPFC</span></span>';
+      var meta = [item.sourceName, item.publishedAt ? relTime(item.publishedAt) : '']
+        .filter(Boolean).join(' · ');
+      body = '<a class="home-universe-card reveal pressable" href="#/mais" data-goto="mais">' + media +
+        '<span class="home-universe-text"><small>' + esc(subtitle) + '</small>' +
+        '<strong class="clamp-2">' + esc(item.headline || 'Sem título') + '</strong>' +
+        (meta ? '<span>' + esc(meta) + '</span>' : '') + '</span>' +
+        '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
+    }
+    return '<section class="home-section" aria-label="' + esc(title) + '">' +
+      sectionHeadHtml(title, 'mais', 'Ver tudo') + body + '</section>';
+  }
+
+  var FORUM_CATEGORIES = {
+    'jogos': 'Jogos', 'escalações': 'Escalações', 'mercado': 'Mercado',
+    'política-tricolor': 'Política Tricolor', 'geral': 'Geral'
+  };
+  var forumRenderToken = 0;
+
+  async function loadForumPreview(el, token) {
+    var box = el.querySelector('[data-home-forum-preview]');
+    if (!box) return;
+    try {
+      var client = App.data.supa();
+      var res = await client.from('forum_topics')
+        .select('id,title,category,body,is_pinned,is_closed,created_at')
+        .eq('is_deleted', false)
+        .order('is_pinned', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(3);
+      if (token !== forumRenderToken || !box.isConnected) return;
+      if (res.error || !Array.isArray(res.data) || !res.data.length) return;
+      var counts = {};
+      try {
+        var posts = await client.from('forum_posts')
+          .select('topic_id').eq('is_deleted', false).limit(1000);
+        if (!posts.error && Array.isArray(posts.data)) {
+          posts.data.forEach(function (post) {
+            counts[post.topic_id] = (counts[post.topic_id] || 0) + 1;
+          });
+        }
+      } catch (e) { /* contagem é opcional */ }
+      if (token !== forumRenderToken || !box.isConnected) return;
+      box.innerHTML = res.data.map(function (topic) {
+        var replies = counts[topic.id] || 0;
+        var meta = [FORUM_CATEGORIES[topic.category] || 'Geral',
+          topic.created_at ? relTime(topic.created_at) : '',
+          replies + (replies === 1 ? ' resposta' : ' respostas')].filter(Boolean).join(' · ');
+        return '<a class="home-topic pressable" href="#/mais" data-goto="mais">' +
+          '<strong class="clamp-2">' + esc(topic.title || 'Tópico sem título') + '</strong>' +
+          '<span>' + esc(meta) + (topic.is_pinned ? ' · Fixado' : '') +
+          (topic.is_closed ? ' · Fechado' : '') + '</span></a>';
+      }).join('');
+    } catch (e) {
+      /* Sem sessão/tabela: a chamada estática do fórum permanece. */
+    }
   }
 
   /* ---------- render ---------- */
@@ -511,14 +635,20 @@
     var last = home.lastResult || null;
     var media = (seed && seed.media) || {};
     var results = (seed && seed.fixtures && Array.isArray(seed.fixtures.results)) ? seed.fixtures.results : [];
+    var topNews = (home && Array.isArray(home.topNews) && home.topNews.length)
+      ? home.topNews.slice(0, 5) : news.slice(0, 5);
+    var sections = (seed && seed.sections) || {};
+    var prices = (window.App && App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
+    var myForumToken = ++forumRenderToken;
     var updatedIso = seed.generated_at || (home.status && home.status.asOf) || null;
     var updatedLine = updatedIso
       ? '<p class="spp-updated">' + esc(fmtUpdated(updatedIso)) + '</p>'
       : '';
 
     var html = '';
+    var countdownTarget = null;
 
-    /* --- hero: centro de jogo (B-03) --- */
+    /* --- faixa compacta do próximo jogo --- */
     if (next) {
       var nextDate = pick(next, 'startsAt', 'starts_at');
       var nextDateMs = nextDate ? new Date(nextDate).getTime() : NaN;
@@ -527,37 +657,60 @@
       var awayTeam = pick(next, 'awayTeam', 'away_team') || '';
       var competition = pick(next, 'competition', 'competition') || '';
       var venue = pick(next, 'venue', 'venue') || '';
-      var hs = next.homeScore;
-      var as = next.awayScore;
-      var score = (hs != null && as != null) ? esc(hs) + ' : ' + esc(as) : '— : —';
-      html += '<section class="match-hero reveal" aria-label="Próximo jogo">' +
-        '<img class="match-hero-bg" src="/app/images/morumbi.jpg" alt="Estádio do Morumbi à noite" loading="eager" decoding="async" width="1600" height="900"' +
-        ' onerror="this.remove()">' +
-        '<div class="match-hero-content">' +
-        (competition ? '<p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>' + esc(competition.toUpperCase()) + '</p>' : '') +
-        '<div class="hero-teams">' +
-        '<div class="hero-team"><span class="hero-crest hero-crest-spfc" aria-hidden="true">' + esc(teamCode(homeTeam)) + '</span><b>' + esc(homeTeam.toUpperCase()) + '</b></div>' +
-        '<div class="hero-score"><strong>' + score + '</strong>' +
-        (nextDate ? '<time>' + esc(fmtScoreDate(nextDate)) + '</time>' : '') + '</div>' +
-        '<div class="hero-team"><span class="hero-crest hero-crest-opp" aria-hidden="true">' + esc(teamCode(awayTeam)) + '</span><b>' + esc(awayTeam.toUpperCase()) + '</b></div>' +
-        '</div>' +
-        '<div class="hero-countdown" data-countdown role="timer" aria-live="off">' +
-        '<span class="cd-cell"><b>--</b><i>dias</i></span>' +
-        '<span class="cd-cell"><b>--</b><i>horas</i></span>' +
-        '<span class="cd-cell"><b>--</b><i>min</i></span>' +
-        '<span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
-        (nextDate || venue
-          ? '<p class="hero-meta">' + (venue ? esc(venue) + ' · ' : '') + (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '') + '</p>'
-          : '') +
+      countdownTarget = passed ? null : nextDate;
+      html += '<section class="home-next reveal" aria-label="Próximo jogo">' +
+        '<img class="home-next-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
+        '<div class="home-next-content">' +
+        '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
+        (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span>' +
+        '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>' +
+        '<div class="home-next-teams"><strong>' + esc(homeTeam) + '</strong><span>×</span><strong>' + esc(awayTeam) + '</strong></div>' +
+        '<p class="home-next-meta">' + (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '') +
+        (venue ? ' · ' + esc(venue) : '') + '</p>' +
+        '<div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
+        '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
+        '<span class="cd-cell"><b>--</b><i>min</i></span><span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
         '<p class="hero-credit">Foto: Horcoff / Wikimedia Commons (CC BY 4.0)</p>' +
         '</div></section>';
-      var countdownTarget = passed ? null : nextDate;
     } else {
       html += '<div class="empty-state"><b>Próximo jogo a definir</b>' +
         'Ainda não há um próximo jogo agendado.</div>';
     }
 
-    /* --- último resultado + forma --- */
+    /* Ordem definida pelo Zed: notícias primeiro; maior repercussão
+       depois; fórum no meio; menor repercussão por último. Cada
+       bloco é uma string independente para reordenar sem cirurgia. */
+    var sectionBlocks = [];
+
+    /* 1 — Notícias */
+    var newsBlock = '<section class="home-section" aria-label="Últimas notícias">' +
+      sectionHeadHtml('Últimas notícias', 'noticias', 'Ver tudo') + updatedLine;
+    if (!topNews.length) {
+      newsBlock += '<div class="empty-state"><b>Nenhuma notícia por aqui ainda</b>' +
+        'Volte após o próximo jogo.</div>';
+    } else {
+      newsBlock += '<div class="news-feed">';
+      topNews.forEach(function (item, i) { newsBlock += newsCardHtml(item, i === 0); });
+      newsBlock += '</div>';
+    }
+    sectionBlocks.push(newsBlock + '</section>');
+
+    /* 2 — Vídeos dos setoristas */
+    var videosBlock = videosHtml(media);
+    if (videosBlock) sectionBlocks.push(videosBlock);
+
+    /* 3 — Jogos */
+    var gamesBlock = '<section class="home-section" aria-label="Jogos">' +
+      sectionHeadHtml('Jogos', 'jogos', 'Ver tudo');
+    if (next) {
+      gamesBlock += '<a class="home-match-row reveal pressable" href="#/jogos" data-goto="jogos">' +
+        '<span class="home-match-when">' + esc(fmtScoreDate(pick(next, 'startsAt', 'starts_at'))) + '</span>' +
+        '<span class="home-match-main"><strong>' + esc(pick(next, 'homeTeam', 'home_team') || '') +
+        ' × ' + esc(pick(next, 'awayTeam', 'away_team') || '') + '</strong>' +
+        '<span>' + esc(pick(next, 'competition', 'competition') || '') +
+        (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
+        '<span class="home-match-side">Próximo</span></a>';
+    }
     if (last) {
       var lHome = pick(last, 'homeTeam', 'home_team') || '';
       var lAway = pick(last, 'awayTeam', 'away_team') || '';
@@ -565,40 +718,64 @@
       var lDate = pick(last, 'startsAt', 'starts_at');
       var outcome = spfcOutcome(last);
       var badge = outcome === 'V' ? 'Vitória' : (outcome === 'D' ? 'Derrota' : 'Empate');
-      html += '<section class="last-result reveal" aria-label="Último resultado">' +
+      gamesBlock += '<section class="last-result reveal" aria-label="Último resultado">' +
         '<div class="last-result-head"><h3>Último resultado</h3>' +
         '<span class="result-badge">' + esc(badge.toUpperCase()) + '</span></div>' +
         '<p class="last-result-score"><span>' + esc(lHome) + '</span> <strong>' +
         esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + esc(lAway) + '</span></p>' +
-        '<p class="last-result-meta">' + (lDate ? esc(fmtResultDate(lDate)) : '') + (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' +
-        formDotsHtml(results) + '</section>';
+        '<p class="last-result-meta">' + (lDate ? esc(fmtResultDate(lDate)) : '') +
+        (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' + formDotsHtml(results) + '</section>';
     }
+    gamesBlock += standingsHtml(seed);
+    sectionBlocks.push(gamesBlock + '</section>');
 
-    /* --- faixa Santo Paulo --- */
-    html += '<section class="santo-strip reveal" aria-label="Santo Paulo">' +
-      '<img class="santo-strip-img" src="/images/santo-paulo.jpg" alt="Santo Paulo, mascote do São Paulo Prime" width="86" height="86" loading="lazy" decoding="async"' +
-      ' onerror="this.outerHTML=\'<span class=&quot;santo-strip-fallback&quot; aria-hidden=&quot;true&quot;><svg viewBox=&quot;0 0 100 100&quot; width=&quot;44&quot; height=&quot;44&quot;><polygon points=&quot;50,4 61,36 96,36 68,57 78,92 50,71 22,92 32,57 4,36 39,36&quot; fill=&quot;#ffd21f&quot; stroke=&quot;#d5001c&quot; stroke-width=&quot;3&quot; stroke-linejoin=&quot;round&quot;/></svg></span>\'">' +
-      '<div class="santo-strip-text"><strong>SANTO PAULO NA ÁREA!</strong>' +
-      '<span>O mascote tricolor chegou com vídeos, notícias e resenha.</span></div>' +
-      '<button type="button" class="btn btn-small" data-scroll-videos>Ver vídeos</button></section>';
+    /* 4 — Escalação */
+    var draftCount = lineupDraftCount();
+    sectionBlocks.push('<section class="home-section" aria-label="Escalação">' +
+      sectionHeadHtml('Escalação', 'escalacao', 'Montar') +
+      calloutHtml({
+        gotoName: 'escalacao', variant: 'lineup', icon: 'XI',
+        title: 'Monte sua escalação',
+        text: 'Escolha a formação e coloque os 11 em campo.',
+        meta: draftCount ? draftCount + '/11 escalados no seu rascunho' : 'Toque em um círculo para começar'
+      }) +
+      '<p class="home-inline-link"><a href="#/elenco" data-goto="elenco">Ver elenco completo ›</a></p></section>');
 
-    /* --- carrossel de vídeos --- */
-    html += videosHtml(media);
+    /* 5 — Fórum */
+    sectionBlocks.push('<section class="home-section" aria-label="Fórum da Torcida">' +
+      sectionHeadHtml('Fórum da Torcida', 'mais', 'Ver tudo') +
+      calloutHtml({
+        gotoName: 'mais', variant: 'forum', icon: '💬',
+        title: 'Resenha organizada por assunto',
+        text: 'Jogos, escalações, mercado e política tricolor.'
+      }) + '<div class="home-forum-preview" data-home-forum-preview></div></section>');
 
-    /* --- últimas do Tricolor --- */
-    html += '<div class="section-head"><h2>Últimas do Tricolor</h2>' +
-      '<a class="see-all" href="#/noticias" data-goto="noticias">Ver todas →</a></div>';
-    html += updatedLine;
-    if (news.length === 0) {
-      html += '<div class="empty-state"><b>Nenhuma notícia por aqui ainda</b>' +
-        'Volte após o próximo jogo.<br><a class="btn btn-small" href="#/jogos" data-goto="jogos">Ver jogos</a></div>';
-    } else {
-      html += '<div class="news-feed">';
-      news.slice(0, 8).forEach(function (item, i) {
-        html += newsCardHtml(item, i === 0);
-      });
-      html += '</div>';
-    }
+    /* 6 — Comunidade */
+    sectionBlocks.push('<section class="home-section" aria-label="Comunidade">' +
+      sectionHeadHtml('Comunidade', 'mais', 'Ver tudo') +
+      calloutHtml({
+        gotoName: 'mais', variant: 'community', icon: '☎',
+        title: 'Comunidade fechada no WhatsApp',
+        text: 'A conversa em tempo real da torcida, só para assinantes.',
+        meta: 'Convite liberado dentro do app para assinantes ativos'
+      }) + '</section>');
+
+    /* 7–9 — Menor repercussão, nesta ordem */
+    sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia));
+    sectionBlocks.push(universeSectionHtml('São Paulo Feminino', 'Futebol feminino', sections.feminino));
+    sectionBlocks.push(universeSectionHtml('Política Tricolor', 'Bastidores do clube', sections.politica));
+
+    /* 10 — Assinatura, fechamento compacto */
+    sectionBlocks.push('<section class="home-section" aria-label="Assinatura">' +
+      sectionHeadHtml('Assinatura', 'mais', 'Ver planos') +
+      '<a class="home-callout home-callout-subscription reveal pressable" href="#/mais" data-goto="mais">' +
+      '<span class="home-callout-ic" aria-hidden="true">★</span>' +
+      '<span class="home-callout-text"><strong>Tricolor Premium</strong>' +
+      '<span>' + esc(money(prices.monthly)) + '/mês ou ' + esc(money(prices.yearly)) + ' por 1 ano</span>' +
+      '<small>Em breve · Economize 27% no anual</small></span>' +
+      '<span class="home-callout-chev" aria-hidden="true">›</span></a></section>');
+
+    html += sectionBlocks.join('');
 
     html += '<p class="muted small home-disclaimer">App de torcedores — não oficial. Notícias com manchete, resumo e link para a fonte original.</p>';
 
@@ -607,6 +784,7 @@
     // Efeitos de entrada, curtidas e parallax do hero.
     setupReveal(el);
     setupLikes(el);
+    loadForumPreview(el, myForumToken);
     setupHeroParallax(el);
 
     // Liga a contagem regressiva (só se houver jogo futuro).
