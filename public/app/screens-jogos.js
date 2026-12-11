@@ -832,8 +832,6 @@
     html += statsPanelHtml(panelResults);
     html += '</div>'; /* /painel Estatísticas */
 
-    html += '<p class="muted small">App de torcedores — não oficial.</p>';
-
     el.innerHTML = html;
 
     /* --- interações --- */
