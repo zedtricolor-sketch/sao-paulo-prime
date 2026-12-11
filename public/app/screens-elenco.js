@@ -1,5 +1,5 @@
 /* ============================================================
-   São Paulo Prime — screens-elenco.js (frente c, rodada 2)
+   São Paulo Prime — screens-elenco.js (rodada visual 2)
    Tela Elenco: lista do elenco do seed agrupada por posição
    (Goleiros, Defensores, Meio-campistas, Atacantes), cada linha
    com foto (headshot do seed ou iniciais), nome, posição e camisa.
@@ -49,13 +49,13 @@
       esc(initials(p.name)) + '</span>';
   }
 
-  App.registerScreen('elenco', async function (el) {
+  async function renderElenco(el) {
     el.innerHTML = '<h2>Elenco</h2><div class="loading">Carregando elenco…</div>';
     var seed = await App.data.loadSeed();
     var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
 
-    var html = '<h2>Elenco</h2>' +
-      '<p class="muted small">' + players.length + ' jogadores</p>';
+    var html = '<h2 class="elenco-title">Elenco</h2>' +
+      '<p class="muted small elenco-subtitle">' + players.length + ' jogadores</p>';
 
     GROUPS.forEach(function (g) {
       var list = players
@@ -67,7 +67,7 @@
           return ja - jb;
         });
       if (!list.length) return;
-      html += '<h3>' + esc(g.label) + ' (' + list.length + ')</h3>' +
+      html += '<h3 class="elenco-group-title">' + esc(g.label) + ' (' + list.length + ')</h3>' +
         '<div class="elenco-list">' + list.map(function (p) {
           return '<div class="elenco-row">' + avatarHtml(p) +
             '<span class="elenco-info"><strong>' + esc(p.name) + '</strong>' +
@@ -86,5 +86,8 @@
     }
 
     el.innerHTML = html;
-  });
+  }
+
+  App.renderElenco = renderElenco;
+  App.registerScreen('elenco', renderElenco);
 })();
