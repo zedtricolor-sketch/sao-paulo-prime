@@ -529,7 +529,6 @@ main { scroll-padding-bottom: calc(var(--nav-h) + var(--sab) + 16px); }
   text-align: center;
 }
 .app-footer p { margin: .4em 0; }
-.footer-prices { color: var(--text-2); }
 
 /* ---------------- Navegação inferior (§B-01 + §B-02) ----------------
    5 abas, fixa e centralizada dentro da coluna de 480px, com blur.
