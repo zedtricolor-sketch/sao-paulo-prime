@@ -916,3 +916,10 @@ html.spp-theme-anim .app-drawer * {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .app-drawer, .drawer-backdrop { transition: none; }
 }
+
+/* ---------- refinamentos pós-screenshot ---------- */
+.stripe { height: 5px; }
+.app-logo { object-fit: cover; transform: scale(1.42); clip-path: inset(14.8% round 11px); }
+.nav-item.active .nav-ic { fill: none; stroke: currentColor; }
+:root[data-theme="dark"] { --nav-glass: linear-gradient(135deg, rgba(30, 30, 34, .84), rgba(16, 16, 20, .76) 50%, rgba(30, 30, 34, .82)); }
+:root[data-theme="light"] { --nav-glass: linear-gradient(135deg, rgba(255, 253, 248, .92), rgba(244, 241, 234, .84) 50%, rgba(255, 253, 248, .90)); }
