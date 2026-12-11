@@ -50,7 +50,7 @@
 #screen-mais h3,
 .mais-menu-btn,
 .mais-tricolor-card,
-.mais-sub-name {
+.mais-page-title {
   font-family: var(--mais-font);
 }
 
@@ -342,64 +342,6 @@
   margin-right: 4px;
 }
 
-/* ---------- Assinatura (cartão escuro) ---------- */
-.mais-sub-card {
-  position: relative;
-  background: #17171c;
-  color: #fff;
-  border: 1px solid #2c2c34;
-  border-radius: var(--mais-radius);
-  padding: 20px;
-  overflow: hidden;
-}
-.mais-sub-card::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 6px;
-  background: linear-gradient(90deg, #d5001c 0 33%, #fff 33% 66%, #111 66%);
-}
-.mais-sub-soon {
-  display: inline-block;
-  background: #2c2c34;
-  color: #cfcfd6;
-  font-size: .78rem;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  border-radius: 999px;
-  padding: 4px 12px;
-}
-.mais-sub-name {
-  font-size: 1.25rem;
-  font-weight: 900;
-  letter-spacing: .04em;
-  margin: 12px 0 2px;
-}
-.mais-sub-price {
-  font-size: 1.9rem;
-  font-weight: 900;
-  margin: 0;
-}
-.mais-sub-price > span { font-size: 1rem; font-weight: 500; color: #bbb; }
-.mais-sub-year { margin: 6px 0 0; color: #ddd; }
-.mais-sub-year > strong { color: #fff; }
-.mais-sub-save {
-  display: inline-block;
-  background: #e8112d;
-  color: #fff;
-  font-size: .8rem;
-  font-weight: 800;
-  border-radius: 999px;
-  padding: 3px 10px;
-  margin-left: 6px;
-  white-space: nowrap;
-}
-.mais-sub-note { color: #bbb; font-size: .88rem; margin: 12px 0 6px; }
-
-
 @media (min-width: 560px) {
   .mais-titles { grid-template-columns: repeat(3, 1fr); }
 }
@@ -412,9 +354,73 @@
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
 }
 .mais-menu-btn { border-radius: var(--r-lg); padding: 18px; min-height: 72px; }
-.mais-sub-card { border-radius: var(--r-xl); }
 #screen-mais .news-card { padding: 10px 10px 14px; }
 #screen-mais .news-card .mais-news-media { border-radius: 14px; margin-bottom: 12px; }
 #screen-mais .news-card h3, #screen-mais .news-card p { margin-left: 6px; margin-right: 6px; }
 #screen-mais .btn-ghost { background: transparent; }
 #screen-mais .mais-back { color: var(--mais-text); border-color: var(--mais-border); }
+
+/* ============================================================
+   Rodada visual 2 — ritmo curto + profundidade 3D forte
+   Tokens globais de elevação (--elev-2/3); sem ar morto.
+   ============================================================ */
+#screen-mais h2 { margin-bottom: 8px; }
+.mais-hub-group { margin-bottom: 2px; }
+.mais-hub-group > h3 { margin: 20px 0 8px; }
+.mais-hub-group:first-of-type > h3 { margin-top: 6px; }
+.mais-menu { gap: 8px; }
+.mais-menu-btn {
+  padding: 14px 16px;
+  min-height: 62px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+  transition: transform var(--d-fast) var(--ease-std),
+    box-shadow var(--d-fast) var(--ease-std);
+}
+.mais-tricolor-card {
+  padding: 14px 16px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+  transition: transform var(--d-fast) var(--ease-std),
+    box-shadow var(--d-fast) var(--ease-std),
+    border-color var(--d-fast) var(--ease-std);
+}
+.mais-menu-btn:hover,
+.mais-tricolor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-3);
+}
+.mais-menu-btn:active,
+.mais-tricolor-card:active {
+  transform: translateY(0) scale(.99);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+}
+#screen-mais .card,
+#screen-mais .news-card,
+.mais-titles > span {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+}
+#screen-mais .news-card { padding: 8px 8px 10px; }
+#screen-mais .news-card .mais-news-media { margin-bottom: 8px; }
+#screen-mais .news-card h3 { margin-top: 0; margin-bottom: 4px; }
+#screen-mais .news-card p { margin-top: 0; margin-bottom: 4px; }
+#screen-mais .news-card .news-meta { margin-bottom: 0; }
+.mais-news { display: grid; gap: 10px; }
+.mais-back { margin-bottom: 8px; }
+.forum-filters { margin-bottom: 10px; gap: 6px; }
+
+/* Páginas História / Ingressos */
+.mais-page-title { margin: 18px 0 8px; }
+.mais-page-note { margin-top: 14px; }
+.mais-titles { margin-top: 0; gap: 8px; }
+.mais-club-crest { box-shadow: var(--elev-1); }
+.mais-tickets p { margin: 0 0 8px; }
+.mais-tickets .btn { margin-top: 12px; }
+.mais-goal-card p { margin: 0 0 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mais-menu-btn,
+  .mais-tricolor-card { transition: none; }
+  .mais-menu-btn:hover,
+  .mais-tricolor-card:hover,
+  .mais-menu-btn:active,
+  .mais-tricolor-card:active { transform: none; }
+}
