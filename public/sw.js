@@ -1,16 +1,29 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v4';
+const CACHE = 'sp-prime-v5';
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
+// v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
+// Removidos os fantasmas screens-home-jogos.css e
+// screens-setoristas-mais.css (nunca existiram no repo — o
+// cache.addAll falhava por causa deles e o install do SW não
+// completava). Imagens locais NÃO entram no precache: ainda
+// não estão no repo (upload via navegador pendente); o fetch
+// em runtime já as cacheia quando existirem.
 const SHELL = [
   '/', '/index.html', '/manifest.webmanifest',
   '/app/', '/app/index.html',
   '/app/app.css', '/app/app.js',
-  '/app/screens-home.js', '/app/screens-jogos.js', '/app/screens-home-jogos.css',
-  '/app/screens-setoristas.js', '/app/screens-mais.js', '/app/screens-setoristas-mais.css',
+  '/app/screens-home.js', '/app/screens-home.css',
+  '/app/screens-noticias.js', '/app/screens-noticias.css',
+  '/app/screens-elenco.js', '/app/screens-elenco.css',
+  '/app/screens-escalacao.js', '/app/screens-escalacao.css',
+  '/app/screens-jogos.js', '/app/screens-jogos.css',
+  '/app/screens-setoristas.js', '/app/screens-setoristas.css',
+  '/app/screens-mais.js', '/app/screens-mais.css',
   '/app/data/seed.json',
   '/js/supabase.min.js',
+  '/icons/icon-512.jpg',
 ];
 
 self.addEventListener('install', (event) => {
