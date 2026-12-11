@@ -454,9 +454,67 @@
     setTimeout(hideSplash, quick ? 600 : SPLASH_MS);
   }
 
-  /* ---------- 10. Boot ---------- */
+  /* ---------- 10. Micro-efeitos de rolagem (camada de profundidade, rodada 2) ----------
+     IntersectionObserver global: adiciona .in a elementos .reveal ao
+     entrarem na tela (fade + translateY 8–12px, stagger curto via
+     transition-delay por índice, só transform/opacity). As telas
+     marcam seus cards com .reveal; aqui também marcamos
+     automaticamente os cards das telas desta camada (jogos,
+     escalação, setoristas) via MutationObserver, sem editar os JS
+     das telas. Não toca no roteador. Depois da transição, as classes
+     .reveal/.in são removidas para o lift (:hover/:active) voltar a
+     funcionar — o estado final é idêntico ao natural. */
+  var REVEAL_SELECTORS = '.reveal, .jogos-row, .jogos-standings-wrap, .esc-pitch, .esc-bench, .esc-lineup, .spp-video, .spp-channel-card';
+  var revealObserver = null;
+  var revealScanTimer = null;
+
+  function observeReveals(root) {
+    if (!revealObserver || !root || !root.querySelectorAll) return;
+    var batch = [];
+    root.querySelectorAll(REVEAL_SELECTORS).forEach(function (el) {
+      if (el.dataset.sppReveal === '1') return;
+      el.dataset.sppReveal = '1';
+      el.classList.add('reveal');
+      batch.push(el);
+    });
+    batch.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i * 40, 160) + 'ms';
+      revealObserver.observe(el);
+    });
+  }
+  App.observeReveals = observeReveals;
+
+  function initReveals() {
+    if (!('IntersectionObserver' in window) || !('MutationObserver' in window)) return;
+    document.documentElement.classList.add('spp-reveal-on');
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        revealObserver.unobserve(entry.target);
+        entry.target.classList.add('in');
+        setTimeout(function () {
+          entry.target.style.transitionDelay = '';
+          entry.target.classList.remove('reveal', 'in');
+        }, 600);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    observeReveals(document);
+    var screens = document.getElementById('screens');
+    if (screens) {
+      new MutationObserver(function () {
+        if (revealScanTimer) return;
+        revealScanTimer = setTimeout(function () {
+          revealScanTimer = null;
+          observeReveals(screens);
+        }, 60);
+      }).observe(screens, { childList: true, subtree: true });
+    }
+  }
+
+  /* ---------- 11. Boot ---------- */
   function boot() {
     initSplash();
+    initReveals();
     var logoutBtn = document.getElementById('btn-logout');
     if (logoutBtn) logoutBtn.addEventListener('click', App.logout);
     window.addEventListener('hashchange', routeFromHash);
