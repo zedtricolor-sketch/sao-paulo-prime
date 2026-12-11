@@ -1,25 +1,29 @@
 /* ============================================================
-   São Paulo Prime — screens-jogos.js (frente d, rodada 2)
-   Tela Jogos: filtro por campeonato, Agenda do Tricolor
-   (Em casa/Fora + contagem regressiva), Resultados recentes
-   (placar grande, Vitória/Empate/Derrota, sheet de
-   estatísticas) e tabela do Brasileirão com escudos.
-   Dados: SÓ data/seed.json — NENHUM dado inventado.
-   Estatísticas da partida: tentativa em runtime na API
-   pública da ESPN (scoreboard por data + summary do jogo);
-   se não houver, o sheet mostra placar, data e estádio e
-   avisa com elegância — nunca erro cru, nunca dado inventado.
+   São Paulo Prime — screens-jogos.js (rodada 2, retrabalho §B-09)
+   Tela Jogos como centro de jogo: controle segmentado
+   Jogos / Tabela / Estatísticas (role="tablist", sem recarregar).
+   - Jogos: partidas agrupadas por data, selo Em casa/Fora,
+     contagem regressiva, linhas ao vivo (.is-live), escudos ESPN.
+   - Tabela: cabeçalho fixo, linha do SPFC em destaque com
+     rolagem automática na primeira abertura, bolinhas de forma
+     (só do SPFC — derivadas dos resultados do seed, único time
+     com histórico disponível), linhas de zona e "Fonte: ESPN".
+   - Estatísticas: barras pareadas reaproveitando o comparativo
+     ESPN do sheet (posse, chutes, etc.) da partida selecionada;
+     sem dados, estado vazio limpo — nunca números inventados.
+   Dados: SÓ data/seed.json + API pública da ESPN em runtime.
    Registra por cima do stub App.renderJogos (app.js) via
    App.registerScreen — carregar DEPOIS de app.js.
-   Estilos próprios em screens-jogos.css, carregado por aqui
-   (o index.html do app não foi tocado).
+   Estilos próprios em screens-jogos.css (já ligado no index.html;
+   a injeção aqui é só fallback).
    ============================================================ */
 (function () {
   'use strict';
 
-  /* ---------- folha de estilos própria ---------- */
+  /* ---------- folha de estilos própria (fallback) ---------- */
   function ensureStylesheet() {
     if (document.getElementById('spp-css-jogos')) return;
+    if (document.querySelector('link[href*="screens-jogos.css"]')) return;
     var link = document.createElement('link');
     link.id = 'spp-css-jogos';
     link.rel = 'stylesheet';
@@ -72,6 +76,40 @@
     var date = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', year: 'numeric' });
     var time = d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
     return 'Atualizado em ' + date + ' às ' + time;
+  }
+
+  /* Cabeçalho de grupo de data: "SÁB 13 DEZ" (horário de Brasília). */
+  function fmtDateHead(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var s = d.toLocaleDateString('pt-BR', {
+      timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: 'short'
+    });
+    return s.replace(/\./g, '').toUpperCase();
+  }
+
+  function fmtHour(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+  }
+
+  /* Chave de data em Brasília (AAAA-MM-DD) para agrupar as linhas. */
+  function brtDayKey(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(d);
+    var y = '', mo = '', da = '';
+    parts.forEach(function (p) {
+      if (p.type === 'year') y = p.value;
+      if (p.type === 'month') mo = p.value;
+      if (p.type === 'day') da = p.value;
+    });
+    return y + '-' + mo + '-' + da;
   }
 
   function isHttpUrl(value) {
@@ -155,8 +193,13 @@
     });
   }
 
-  /* ---------- estado do filtro ---------- */
+  /* ---------- estado da tela ---------- */
   var currentFilter = 'all';
+  var currentTab = 'jogos';          /* jogos | tabela | estatisticas */
+  var selectedMatchId = null;        /* partida do segmento Estatísticas */
+  var statsCache = {};               /* id da partida -> dados ESPN (ou null) */
+  var tableAutoScrolled = false;     /* rolagem ao SPFC só na 1ª abertura */
+  var panelResults = [];             /* resultados ordenados (mais recente 1º) */
 
   function competitionsOf(upcoming, results) {
     var seen = {};
@@ -175,6 +218,54 @@
     });
   }
 
+  function sortByDate(list, asc) {
+    return list.slice().sort(function (a, b) {
+      var da = new Date(pick(a, 'startsAt', 'starts_at')).getTime() || 0;
+      var db = new Date(pick(b, 'startsAt', 'starts_at')).getTime() || 0;
+      return asc ? da - db : db - da;
+    });
+  }
+
+  /* Agrupa as partidas por data (Brasília), preservando a ordem dada. */
+  function groupByDate(list) {
+    var groups = [];
+    var byKey = {};
+    list.forEach(function (m) {
+      var key = brtDayKey(pick(m, 'startsAt', 'starts_at')) || 'sem-data';
+      if (!byKey[key]) { byKey[key] = { key: key, label: fmtDateHead(pick(m, 'startsAt', 'starts_at')), items: [] }; groups.push(byKey[key]); }
+      byKey[key].items.push(m);
+    });
+    return groups;
+  }
+
+  /* Jogo ao vivo: status explícito, ou minuto informado, ou placar
+     presente sem estar finalizado/agendado. (No seed atual não há
+     nenhum ao vivo — o ramo existe para quando houver.) */
+  function isLive(m) {
+    var st = String(m.status || '').toLowerCase();
+    if (st === 'live' || st === 'in_progress' || st === 'playing' || st === 'ao vivo') return true;
+    if (m.minute != null || m.clock != null) return true;
+    return false;
+  }
+
+  function liveMinute(m) {
+    if (m.minute != null) return String(m.minute) + "'";
+    if (m.clock != null) return String(m.clock);
+    return 'AO VIVO';
+  }
+
+  /* Forma do São Paulo nos últimos 5 resultados do seed
+     (ordem cronológica, o mais recente por último). */
+  function spfcForm(results) {
+    var form = [];
+    sortByDate(results, false).slice(0, 5).reverse().forEach(function (m) {
+      var o = spfcOutcome(m);
+      if (!o) return;
+      form.push(o.label === 'Vitória' ? 'V' : o.label === 'Empate' ? 'E' : 'D');
+    });
+    return form;
+  }
+
   /* ---------- cartões de jogo ---------- */
 
   // Selo Em casa / Fora a partir do ponto de vista do São Paulo.
@@ -186,23 +277,7 @@
       : '<span class="badge grey jogos-home-badge">Fora</span>';
   }
 
-  function upcomingCardHtml(m) {
-    var comp = pick(m, 'competition', 'competition') || '';
-    var venue = pick(m, 'venue', 'venue') || '';
-    var date = pick(m, 'startsAt', 'starts_at');
-    var home = pick(m, 'homeTeam', 'home_team') || '';
-    var away = pick(m, 'awayTeam', 'away_team') || '';
-    return '<div class="card match-card jogos-upcoming">' +
-      '<div class="jogos-card-top">' +
-        (comp ? '<span class="badge">' + esc(comp) + '</span>' : '') + homeAwayBadge(m) +
-      '</div>' +
-      '<p class="match-teams jogos-teams">' + teamWithCrest(home) +
-      ' <span class="vs">x</span> ' + teamWithCrest(away) + '</p>' +
-      (date ? '<p class="match-date">' + esc(fmtDateTimeBRT(date)) + ' (horário de Brasília)</p>' : '') +
-      (date ? '<p class="countdown" data-countdown="' + esc(date) + '">' + esc(countdownText(date)) + '</p>' : '') +
-      (venue ? '<p class="muted small jogos-venue">' + esc(venue) + '</p>' : '') +
-      '</div>';
-  }
+  /* ---------- linhas de jogo (segmento Jogos) ---------- */
 
   // Vitória / Empate / Derrota do São Paulo no jogo.
   function spfcOutcome(m) {
@@ -218,7 +293,7 @@
     return { label: 'Empate', cls: 'jogos-draw' };
   }
 
-  function resultCardHtml(m, idx) {
+  function matchRowHtml(m, kind, resultIdx) {
     var comp = pick(m, 'competition', 'competition') || '';
     var venue = pick(m, 'venue', 'venue') || '';
     var date = pick(m, 'startsAt', 'starts_at');
@@ -226,31 +301,83 @@
     var away = pick(m, 'awayTeam', 'away_team') || '';
     var hs = m.homeScore;
     var as = m.awayScore;
-    var score = (hs != null && as != null) ? esc(hs) + ' × ' + esc(as) : '—';
-    var outcome = spfcOutcome(m);
-    return '<div class="card match-card match-result">' +
-      '<div class="jogos-card-top">' +
-        (comp ? '<span class="badge grey">' + esc(comp) + '</span>' : '') + homeAwayBadge(m) +
-        (outcome ? '<span class="badge ' + outcome.cls + '">' + outcome.label + '</span>' : '') +
-      '</div>' +
-      '<p class="score-line jogos-score">' + teamWithCrest(home) +
-        ' <strong>' + score + '</strong> ' + teamWithCrest(away) + '</p>' +
-      '<p class="muted small">' + (date ? esc(fmtDay(date)) : '') + (venue ? ' · ' + esc(venue) : '') + '</p>' +
-      '<button type="button" class="btn btn-ghost btn-small jogos-stats-btn" data-match-idx="' + idx + '">' +
-      'Estatísticas e gols da partida</button>' +
-      '</div>';
+    var live = isLive(m);
+    var outcome = kind === 'result' ? spfcOutcome(m) : null;
+    var score = (hs != null && as != null) ? esc(hs) + ' × ' + esc(as) : null;
+
+    var statusHtml;
+    if (live) {
+      statusHtml = '<span class="jogos-row-minute" aria-label="Jogo ao vivo"><span class="live-dot" aria-hidden="true"></span>' + esc(liveMinute(m)) + '</span>';
+    } else if (kind === 'result' && score) {
+      statusHtml = '<strong class="jogos-row-score">' + score + '</strong>';
+    } else {
+      statusHtml = '<span class="jogos-row-hour">' + esc(fmtHour(date)) + '</span>';
+    }
+
+    var html = '<article class="jogos-row' + (live ? ' is-live' : '') + '">' +
+      '<div class="jogos-row-status">' + statusHtml + '</div>' +
+      '<div class="jogos-row-main">' +
+        '<p class="jogos-row-teams">' + teamWithCrest(home) +
+        ' <span class="vs" aria-hidden="true">x</span> ' + teamWithCrest(away) + '</p>' +
+        '<p class="jogos-row-meta">' +
+          (comp ? '<span>' + esc(comp) + '</span>' : '') +
+          (venue ? '<span class="jogos-row-venue">' + esc(venue) + '</span>' : '') +
+        '</p>' +
+        '<p class="jogos-row-badges">' + homeAwayBadge(m) +
+          (outcome ? '<span class="badge ' + outcome.cls + '">' + outcome.label + '</span>' : '') +
+        '</p>' +
+        (kind === 'upcoming' && date
+          ? '<p class="countdown jogos-row-countdown" data-countdown="' + esc(date) + '">' + esc(countdownText(date)) + '</p>'
+          : '') +
+        (kind === 'result'
+          ? '<button type="button" class="btn btn-ghost btn-small jogos-stats-btn" data-match-idx="' + resultIdx + '">' +
+            'Estatísticas e gols da partida</button>'
+          : '') +
+      '</div></article>';
+    return html;
+  }
+
+  /* Lista agrupada por data, com cabeçalho "SÁB 13 DEZ". */
+  function groupedMatchesHtml(list, kind) {
+    if (!list.length) return '';
+    var out = '';
+    groupByDate(list).forEach(function (g) {
+      out += '<h4 class="jogos-date-head">' + esc(g.label || 'Data a confirmar') + '</h4>';
+      g.items.forEach(function (m) {
+        var idx = kind === 'result' ? panelResults.indexOf(m) : -1;
+        out += matchRowHtml(m, kind, idx);
+      });
+    });
+    return out;
   }
 
   /* ---------- tabela ---------- */
 
-  function standingsHtml(standings, meta) {
+  /* Bolinhas de forma: só o São Paulo tem histórico no seed
+     (resultados do Tricolor); os demais times ficam com "—". */
+  function formDotsHtml(form) {
+    if (!form || !form.length) return '<span class="muted" aria-label="Forma não disponível">—</span>';
+    var label = form.join(' ');
+    return '<span class="jogos-form" role="img" aria-label="Últimos resultados: ' + esc(label) + '">' +
+      form.map(function (f) {
+        var cls = f === 'V' ? 'jogos-form--w' : f === 'E' ? 'jogos-form--d' : 'jogos-form--l';
+        return '<span class="form-dot ' + cls + '" title="' + (f === 'V' ? 'Vitória' : f === 'E' ? 'Empate' : 'Derrota') + '">' + f + '</span>';
+      }).join('') + '</span>';
+  }
+
+  function standingsHtml(standings, meta, results) {
     if (!standings || standings.length === 0) {
       return '<div class="empty-state"><b>Tabela indisponível no momento</b>' +
         'A tabela do campeonato ainda não foi carregada.</div>';
     }
+    var form = spfcForm(results || []);
     var rows = standings.map(function (r) {
       var spfc = isSpfc(r.team);
-      return '<tr' + (spfc ? ' class="spfc-row"' : '') + '>' +
+      var zone = r.position <= 4 ? 'jogos-zone-lib' : r.position >= 17 ? 'jogos-zone-rel' : '';
+      var gd = r.goalDiff;
+      var gdText = (gd != null && gd > 0) ? '+' + gd : String(gd == null ? '' : gd);
+      var cls = [spfc ? 'spfc-row is-spfc' : '', zone].filter(Boolean).join(' ');
+      return '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' +
         '<td>' + esc(r.position) + '</td>' +
         '<td class="standings-team">' + crestHtml(r.team, 'jogos-crest jogos-crest--table') +
           '<span>' + esc(r.team) + '</span></td>' +
@@ -259,12 +386,14 @@
         '<td>' + esc(r.won) + '</td>' +
         '<td>' + esc(r.drawn) + '</td>' +
         '<td>' + esc(r.lost) + '</td>' +
-        '<td>' + esc(r.goalDiff) + '</td>' +
+        '<td>' + esc(gdText) + '</td>' +
+        '<td>' + (spfc ? formDotsHtml(form) : '<span class="muted" aria-label="Forma não disponível">—</span>') + '</td>' +
         '</tr>';
     }).join('');
-    return '<div class="standings-wrap"><table class="standings-table jogos-standings">' +
-      '<thead><tr><th>#</th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead>' +
+    return '<div class="standings-wrap jogos-standings-wrap" tabindex="0" aria-label="Tabela do Brasileirão Série A"><table class="standings-table jogos-standings">' +
+      '<thead><tr><th>#</th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Forma</th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>' +
+      '<p class="muted small jogos-zone-legend"><span class="jogos-zone-swatch jogos-zone-swatch--lib"></span> Libertadores &nbsp; <span class="jogos-zone-swatch jogos-zone-swatch--rel"></span> Rebaixamento</p>' +
       '<p class="muted small">Fonte: ESPN</p>';
   }
 
@@ -492,7 +621,127 @@
     document.removeEventListener('keydown', sheetEscListener);
   }
 
+  /* ---------- segmento Estatísticas ---------- */
+
+  function statsPanelHtml(results) {
+    if (!results.length) {
+      return '<div class="empty-state"><b>Sem partidas para comparar</b>' +
+        'Ainda não há resultados registrados para mostrar estatísticas.</div>';
+    }
+    var options = results.map(function (m) {
+      var home = pick(m, 'homeTeam', 'home_team') || '';
+      var away = pick(m, 'awayTeam', 'away_team') || '';
+      var label = home + ' ' + (m.homeScore != null ? m.homeScore : '–') + ' × ' +
+        (m.awayScore != null ? m.awayScore : '–') + ' ' + away + ' — ' + fmtDay(pick(m, 'startsAt', 'starts_at'));
+      return '<option value="' + esc(m.id) + '">' + esc(label) + '</option>';
+    }).join('');
+    return '<label class="jogos-stats-label" for="jogos-stats-select">Partida</label>' +
+      '<select id="jogos-stats-select" class="jogos-stats-select">' + options + '</select>' +
+      '<div id="jogos-stats-body" class="jogos-stats-body">' +
+        '<div class="loading">Carregando estatísticas…</div></div>';
+  }
+
+  function statsPanelContentHtml(m, data) {
+    var html = sheetBaseHtml(m);
+    if (!data) {
+      html += '<div class="empty-state"><b>Estatísticas detalhadas não disponíveis para esta partida no momento.</b>' +
+        'Posse de bola, chutes e escanteios não foram encontrados para este jogo.</div>' +
+        '<a class="btn btn-block" href="' + OFFICIAL_CHANNEL_URL + '" target="_blank" rel="noopener">Ver os vídeos dos gols (canal oficial) ↗</a>';
+      return html;
+    }
+    if (data.scorers && data.scorers.length) {
+      html += '<h4>Quem marcou</h4><ul class="jogos-scorers">' +
+        data.scorers.map(function (s) {
+          return '<li><span class="jogos-scorer-clock">' + esc(s.clock ? s.clock + "'" : '') + '</span> ' +
+            '<strong>' + esc(s.who || 'Gol') + '</strong>' +
+            (s.team ? ' <span class="muted small">(' + esc(s.team) + ')</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+    } else {
+      html += '<p class="muted small">Nenhum gol nesta partida.</p>';
+    }
+    if (data.stats) {
+      var h = data.stats.home;
+      var a = data.stats.away;
+      html += '<h4>Comparativo</h4><div class="jogos-compare">' +
+        '<p class="muted small jogos-compare-teams"><span>' + esc(data.home) + '</span><span>' + esc(data.away) + '</span></p>';
+      html += statBarHtml('Posse de bola', h.possessionPct != null ? h.possessionPct + '%' : '—', a.possessionPct != null ? a.possessionPct + '%' : '—', data.home, data.away, true);
+      html += statBarHtml('Chutes', h.totalShots, a.totalShots, data.home, data.away);
+      html += statBarHtml('Chutes no alvo', h.shotsOnTarget, a.shotsOnTarget, data.home, data.away);
+      html += statBarHtml('Escanteios', h.wonCorners, a.wonCorners, data.home, data.away);
+      html += statBarHtml('Faltas', h.foulsCommitted, a.foulsCommitted, data.home, data.away);
+      html += '</div>';
+    }
+    html += '<a class="btn btn-block" href="' + OFFICIAL_CHANNEL_URL + '" target="_blank" rel="noopener">Ver os vídeos dos gols (canal oficial) ↗</a>' +
+      '<p class="muted small">Estatísticas: ESPN.</p>';
+    return html;
+  }
+
+  /* Carrega (com cache por partida) as estatísticas ESPN da partida
+     selecionada dentro do segmento Estatísticas. */
+  function loadPanelStats(m) {
+    var body = document.getElementById('jogos-stats-body');
+    if (!body || !m) return;
+    selectedMatchId = m.id;
+    if (Object.prototype.hasOwnProperty.call(statsCache, m.id)) {
+      body.innerHTML = statsPanelContentHtml(m, statsCache[m.id]);
+      return;
+    }
+    body.innerHTML = '<div class="loading">Carregando estatísticas…</div>';
+    fetchEspnMatchStats(m).then(function (data) {
+      statsCache[m.id] = data;
+      var now = document.getElementById('jogos-stats-body');
+      if (now) now.innerHTML = statsPanelContentHtml(m, data);
+    }).catch(function () {
+      statsCache[m.id] = null;
+      var now = document.getElementById('jogos-stats-body');
+      if (now) now.innerHTML = statsPanelContentHtml(m, null);
+    });
+  }
+
+  function findMatchById(id) {
+    for (var i = 0; i < panelResults.length; i++) {
+      if (String(panelResults[i].id) === String(id)) return panelResults[i];
+    }
+    return null;
+  }
+
   /* ---------- render ---------- */
+
+  function segTabHtml(id, label, active) {
+    return '<button type="button" role="tab" id="jogos-tab-' + id + '" aria-selected="' +
+      (active ? 'true' : 'false') + '" aria-controls="jogos-panel-' + id + '" data-tab="' + id + '"' +
+      (active ? '' : ' tabindex="-1"') + '>' + label + '</button>';
+  }
+
+  /* Troca de segmento sem recarregar a página. */
+  function switchTab(el, tab) {
+    currentTab = tab;
+    el.querySelectorAll('[role="tab"]').forEach(function (btn) {
+      var active = btn.getAttribute('data-tab') === tab;
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) btn.removeAttribute('tabindex'); else btn.setAttribute('tabindex', '-1');
+    });
+    el.querySelectorAll('[role="tabpanel"]').forEach(function (panel) {
+      var active = panel.id === 'jogos-panel-' + tab;
+      panel.hidden = !active;
+      if (active) panel.classList.add('jogos-panel-in');
+    });
+    if (tab === 'tabela' && !tableAutoScrolled) {
+      tableAutoScrolled = true;
+      var row = el.querySelector('tr.is-spfc');
+      if (row) row.scrollIntoView({ block: 'center' });
+    }
+    if (tab === 'estatisticas') {
+      var sel = document.getElementById('jogos-stats-select');
+      var body = document.getElementById('jogos-stats-body');
+      if (sel && body && !body.getAttribute('data-loaded')) {
+        body.setAttribute('data-loaded', '1');
+        var m = selectedMatchId ? findMatchById(selectedMatchId) : null;
+        if (m) sel.value = String(m.id);
+        loadPanelStats(m || findMatchById(sel.value) || panelResults[0]);
+      }
+    }
+  }
 
   async function renderJogos(el) {
     ensureStylesheet();
@@ -517,46 +766,71 @@
     var fixturesUpdated = (fixtures.status && fixtures.status.asOf) || seed.generated_at || null;
     var standingsUpdated = (standingsMeta && standingsMeta.status && standingsMeta.status.asOf) || fixturesUpdated;
 
+    /* Resultados ordenados (mais recente primeiro) — base do segmento
+       Estatísticas e dos índices dos botões de cada linha. */
+    panelResults = sortByDate(results, false);
+
     var html = '<h2>Jogos</h2>';
 
-    /* --- filtro por campeonato --- */
-    html += '<div class="chips" role="group" aria-label="Filtrar por campeonato">';
+    /* --- controle segmentado (§B-09) --- */
+    html += '<div class="seg-control jogos-seg" role="tablist" aria-label="Jogos">' +
+      segTabHtml('jogos', 'Jogos', currentTab === 'jogos') +
+      segTabHtml('tabela', 'Tabela', currentTab === 'tabela') +
+      segTabHtml('estatisticas', 'Estatísticas', currentTab === 'estatisticas') +
+      '</div>';
+
+    /* ============ painel Jogos ============ */
+    html += '<div role="tabpanel" id="jogos-panel-jogos" aria-labelledby="jogos-tab-jogos"' +
+      (currentTab === 'jogos' ? '' : ' hidden') + '>';
+
+    /* Filtro por campeonato — secundário, dentro do segmento Jogos. */
+    html += '<div class="chips jogos-comp-filter" role="group" aria-label="Filtrar por campeonato">';
     html += '<button type="button" class="chip' + (currentFilter === 'all' ? ' active' : '') + '" data-comp="all">Todas</button>';
     comps.forEach(function (c) {
       html += '<button type="button" class="chip' + (currentFilter === c ? ' active' : '') + '" data-comp="' + esc(c) + '">' + esc(c) + '</button>';
     });
     html += '</div>';
     if (currentFilter !== 'all') {
-      html += '<p class="muted small">Mostrando só ' + esc(currentFilter) + '. A tabela abaixo continua sendo a do Brasileirão.</p>';
+      html += '<p class="muted small">Mostrando só ' + esc(currentFilter) + '.</p>';
     }
 
-    /* --- próximos jogos --- */
-    var up = filtered(upcoming);
-    html += '<h3>Agenda do Tricolor</h3>';
+    var up = sortByDate(filtered(upcoming), true);
+    var res = sortByDate(filtered(results), false);
+    html += '<h3>Próximos jogos</h3>';
     html += fixturesUpdated ? '<p class="updated-line">' + esc(fmtUpdated(fixturesUpdated)) + '</p>' : '';
     if (up.length === 0) {
       html += upcoming.length === 0
         ? '<div class="empty-state"><b>Nenhum jogo agendado</b>Não há próximos jogos no momento.</div>'
         : '<div class="empty-state"><b>Nenhum jogo neste campeonato</b>Não há próximos jogos de ' + esc(currentFilter) + ' no momento.</div>';
     } else {
-      up.forEach(function (m) { html += upcomingCardHtml(m); });
+      html += groupedMatchesHtml(up, 'upcoming');
     }
 
-    /* --- resultados --- */
-    var res = filtered(results);
     html += '<h3>Resultados recentes</h3>';
     if (res.length === 0) {
       html += results.length === 0
         ? '<div class="empty-state"><b>Sem resultados</b>Ainda não há resultados registrados.</div>'
         : '<div class="empty-state"><b>Sem resultados neste campeonato</b>Não há resultados de ' + esc(currentFilter) + ' no momento.</div>';
     } else {
-      res.forEach(function (m, i) { html += resultCardHtml(m, i); });
+      html += groupedMatchesHtml(res, 'result');
     }
+    html += '</div>'; /* /painel Jogos */
 
-    /* --- tabela: SEMPRE visível nesta tela --- */
+    /* ============ painel Tabela ============ */
+    html += '<div role="tabpanel" id="jogos-panel-tabela" aria-labelledby="jogos-tab-tabela"' +
+      (currentTab === 'tabela' ? '' : ' hidden') + '>';
     html += '<h3>Tabela — Brasileirão Série A</h3>';
     html += standingsUpdated ? '<p class="updated-line">' + esc(fmtUpdated(standingsUpdated)) + '</p>' : '';
-    html += standingsHtml(standings, standingsMeta);
+    html += standingsHtml(standings, standingsMeta, results);
+    html += '</div>'; /* /painel Tabela */
+
+    /* ============ painel Estatísticas ============ */
+    html += '<div role="tabpanel" id="jogos-panel-estatisticas" aria-labelledby="jogos-tab-estatisticas"' +
+      (currentTab === 'estatisticas' ? '' : ' hidden') + '>';
+    html += '<h3>Estatísticas da partida</h3>';
+    html += '<p class="muted small">Comparativo da última partida, com os números da ESPN.</p>';
+    html += statsPanelHtml(panelResults);
+    html += '</div>'; /* /painel Estatísticas */
 
     html += '<p class="muted small">App de torcedores — não oficial.</p>';
 
@@ -567,7 +841,16 @@
     if (el.querySelector('[data-countdown]')) {
       countdownTimer = setInterval(function () { refreshCountdowns(el); }, 60000);
     }
-    el.querySelectorAll('.chip').forEach(function (btn) {
+    el.querySelectorAll('[role="tab"]').forEach(function (btn) {
+      btn.addEventListener('click', function () { switchTab(el, btn.getAttribute('data-tab')); });
+      btn.addEventListener('keydown', function (ev) {
+        var tabs = ['jogos', 'tabela', 'estatisticas'];
+        var i = tabs.indexOf(currentTab);
+        if (ev.key === 'ArrowRight') { ev.preventDefault(); switchTab(el, tabs[(i + 1) % tabs.length]); el.querySelector('[data-tab="' + currentTab + '"]').focus(); }
+        if (ev.key === 'ArrowLeft') { ev.preventDefault(); switchTab(el, tabs[(i + tabs.length - 1) % tabs.length]); el.querySelector('[data-tab="' + currentTab + '"]').focus(); }
+      });
+    });
+    el.querySelectorAll('.chip[data-comp]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         currentFilter = btn.getAttribute('data-comp') || 'all';
         renderJogos(el);
@@ -576,10 +859,35 @@
     el.querySelectorAll('.jogos-stats-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var idx = parseInt(btn.getAttribute('data-match-idx'), 10);
-        var list = filtered(results);
-        if (list[idx]) openMatchSheet(list[idx]);
+        var m = panelResults[idx];
+        if (!m) return;
+        selectedMatchId = m.id;
+        openMatchSheet(m);
       });
     });
+    var sel = el.querySelector('#jogos-stats-select');
+    if (sel) {
+      if (selectedMatchId) sel.value = String(selectedMatchId);
+      sel.addEventListener('change', function () {
+        var m = findMatchById(sel.value);
+        if (m) loadPanelStats(m);
+      });
+    }
+    /* Se o render reabriu direto num segmento, aplica o comportamento
+       de primeira abertura dele (rolagem da tabela / carga das stats). */
+    if (currentTab === 'tabela' && !tableAutoScrolled) {
+      tableAutoScrolled = true;
+      var row = el.querySelector('tr.is-spfc');
+      if (row) row.scrollIntoView({ block: 'center' });
+    }
+    if (currentTab === 'estatisticas') {
+      var body = document.getElementById('jogos-stats-body');
+      if (body && !body.getAttribute('data-loaded')) {
+        body.setAttribute('data-loaded', '1');
+        var m0 = selectedMatchId ? findMatchById(selectedMatchId) : panelResults[0];
+        if (m0) loadPanelStats(m0);
+      }
+    }
   }
 
   App.renderJogos = renderJogos;
