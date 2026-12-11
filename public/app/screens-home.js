@@ -712,12 +712,15 @@
     ctx.fillStyle = '#16161a'; ctx.fillRect(2 * W / 3, 0, W / 3, 16);
     ctx.textAlign = 'center';
     // Marca
-    ctx.fillStyle = '#ffffff';
     ctx.font = '800 54px Archivo, Arial, sans-serif';
-    ctx.fillText('SÃO PAULO ', W / 2 - 78, 128);
-    var wBrand = ctx.measureText('SÃO PAULO ').width;
-    ctx.fillStyle = '#ff3b30'; ctx.textAlign = 'left';
-    ctx.fillText('PRIME', W / 2 - 78 + wBrand, 128);
+    var wA = ctx.measureText('SÃO PAULO ').width;
+    var wB = ctx.measureText('PRIME').width;
+    var xBrand = W / 2 - (wA + wB) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('SÃO PAULO ', xBrand, 128);
+    ctx.fillStyle = '#ff3b30';
+    ctx.fillText('PRIME', xBrand + wA, 128);
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255,255,255,.72)';
     ctx.font = '600 30px Archivo, Arial, sans-serif';
