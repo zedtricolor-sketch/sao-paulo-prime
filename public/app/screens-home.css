@@ -665,16 +665,11 @@
    ============================================================ */
 
 /* ---------- elevação em camadas (3D profundo) ----------
-   O trabalhador do vidro ainda não publicou variáveis de
-   elevação no app.css — as sombras são definidas aqui com os
-   tokens do relatório. Fundo empurrado para trás: o bg do app
-   (#0a0a0c) é o plano mais distante; os cards flutuam acima
-   dele com sombras múltiplas (nunca uma só). */
-#screen-home {
-  --elev-1: 0 1px 2px rgba(0, 0, 0, .45), 0 4px 12px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .22);
-  --elev-2: 0 2px 4px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4), 0 20px 56px rgba(0, 0, 0, .28);
-  --elev-3: 0 4px 8px rgba(0, 0, 0, .55), 0 16px 40px rgba(0, 0, 0, .45), 0 32px 80px rgba(0, 0, 0, .3);
-}
+   Sombras globais --elev-1/2/3 de app.css (trabalhador do
+   vidro, rodada 2; unificado pelo integrador — as definições
+   locais mais fortes foram removidas). Fundo empurrado para
+   trás: o bg do app (#0a0a0c) é o plano mais distante; os
+   cards flutuam acima dele com sombras múltiplas (nunca uma só). */
 
 .news-hero, .news-row, .last-result, .video-card {
   box-shadow: var(--elev-1);
