@@ -218,7 +218,7 @@
       '<p class="news-meta">' + esc(item.sourceName || 'Fonte não informada') +
       (item.publishedAt ? ' · ' + fmtDate(item.publishedAt) : '') +
       (item.sourceUrl ? ' · <a href="' + esc(item.sourceUrl) + '" target="_blank" ' +
-        'rel="noopener noreferrer">Ler na fonte ↗</a>' : '') + '</p></article>';
+        'rel="noopener noreferrer">Ler na fonte&nbsp;↗</a>' : '') + '</p></article>';
   }
 
   function sectionHtml(key, title, desc, sec) {
@@ -464,9 +464,6 @@
       (ctx.isAdmin ? '<p><span class="badge">Administrador</span></p>' : '') +
       '<button type="button" class="btn btn-ghost btn-block" data-action="logout">Sair da conta</button>' +
       '</div></section>';
-
-    h += '<p class="muted small mais-footer">São Paulo Prime — app feito por torcedores, ' +
-      'para torcedores. Não é oficial.</p>';
 
     return h;
   }
