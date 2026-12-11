@@ -545,9 +545,7 @@
       '<button type="submit" class="btn btn-block">Salvar</button>' +
       '</form>' +
       '<div data-my-lineups><div class="loading">Carregando suas escalações…</div></div>' +
-      '<div data-sheet></div>' +
-      '<p class="muted small">São Paulo Prime — app de torcedores, não oficial. ' +
-      'Não afiliado ao São Paulo Futebol Clube.</p>';
+      '<div data-sheet></div>';
 
     shareState();
     loadMyLineups();
