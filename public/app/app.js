@@ -755,7 +755,7 @@
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
-      drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e fanfarra') +
+      drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e som de estádio') +
       (state.isAdmin
         ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno')
         : '') +
@@ -1082,46 +1082,94 @@
 
   /* ---------- 10d. Comemoração de gol (rodada visual 2) ----------
      Santo Paulo animado (mesmo asset do splash) pulando, confetes
-     tricolores e fanfarra SINTETIZADA original via WebAudio —
-     nenhum hino/trecho protegido. Disparo real (gol ao vivo) é
+     tricolores e som de estádio SINTETIZADO via WebAudio (solo de
+     guitarra original + grito de torcida) — nenhum hino/trecho
+     protegido. Disparo real (gol ao vivo) é
      outra frente; aqui fica App.celebrateGoal() + teste no menu
      hambúrguer ("Comemoração de gol"). */
   var goalPlaying = false;
-  function playGoalFanfare() {
+  /* Som do gol (ajuste do Zed): SOLO DE GUITARRA elétrica — riff
+     original sintetizado com distorção (WaveShaper) — junto com
+     GRITO DE TORCIDA (rugido de multidão: ruído filtrado com
+     envelope de explosão e cauda). ~3,8s, energia de estádio.
+     Nada de gravação protegida nem trecho de hino. */
+  function playGoalSound() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       var ctx = new AC();
-      // Fanfarra original curta (sol maior, metais sintetizados).
-      var seq = [
-        { f: 587.33, t: 0.00, d: 0.15 }, { f: 739.99, t: 0.13, d: 0.15 },
-        { f: 880.00, t: 0.26, d: 0.15 }, { f: 1174.66, t: 0.39, d: 0.32 },
-        { f: 880.00, t: 0.76, d: 0.13 }, { f: 1174.66, t: 0.89, d: 0.55 },
-        { f: 1479.98, t: 0.89, d: 0.55 }
-      ];
-      seq.forEach(function (n) {
-        var o = ctx.createOscillator();
+      var t0 = ctx.currentTime;
+      var master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+
+      /* --- grito da torcida: ruído filtrado, explosão + cauda --- */
+      var dur = 4.0;
+      var buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      function crowdLayer(type, freq, q, peak) {
+        var src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        var f = ctx.createBiquadFilter();
+        f.type = type; f.frequency.value = freq; f.Q.value = q;
         var g = ctx.createGain();
-        o.type = n.f >= 1479.98 ? 'triangle' : 'square';
-        o.frequency.value = n.f;
-        g.gain.setValueAtTime(0.0001, ctx.currentTime + n.t);
-        g.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + n.t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + n.t + n.d);
-        o.connect(g).connect(ctx.destination);
-        o.start(ctx.currentTime + n.t);
-        o.stop(ctx.currentTime + n.t + n.d + 0.05);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.09);   // explosão
+        g.gain.exponentialRampToValueAtTime(peak * 0.72, t0 + 0.7);
+        g.gain.exponentialRampToValueAtTime(peak * 0.5, t0 + 1.8);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.8);  // cauda
+        // Ondulação de multidão (sobe e desce como arquibancada).
+        var lfo = ctx.createOscillator();
+        var lfoG = ctx.createGain();
+        lfo.frequency.value = 0.9; lfoG.gain.value = peak * 0.16;
+        lfo.connect(lfoG).connect(g.gain);
+        src.connect(f).connect(g).connect(master);
+        src.start(t0); src.stop(t0 + dur);
+        lfo.start(t0); lfo.stop(t0 + dur);
+      }
+      crowdLayer('bandpass', 750, 0.55, 0.42);   // corpo do rugido
+      crowdLayer('bandpass', 1500, 0.8, 0.20);   // vozes agudas
+      crowdLayer('highpass', 3200, 0.7, 0.07);   // assobios/hiss
+
+      /* --- guitarra elétrica: riff original com distorção --- */
+      var shaper = ctx.createWaveShaper();
+      var curve = new Float32Array(512);
+      for (var k = 0; k < 512; k++) {
+        var x = k / 256 - 1;
+        curve[k] = Math.tanh(3.2 * x);
+      }
+      shaper.curve = curve;
+      var cab = ctx.createBiquadFilter();
+      cab.type = 'lowpass'; cab.frequency.value = 4200;
+      var gGain = ctx.createGain(); gGain.gain.value = 0.34;
+      shaper.connect(cab).connect(gGain).connect(master);
+      // Riff original em mi menor: ataque rápido e final sustentado.
+      var riff = [
+        { f: 329.63, t: 0.05, d: 0.16 }, { f: 392.00, t: 0.21, d: 0.16 },
+        { f: 440.00, t: 0.37, d: 0.16 }, { f: 493.88, t: 0.53, d: 0.24 },
+        { f: 587.33, t: 0.79, d: 0.16 }, { f: 493.88, t: 0.95, d: 0.16 },
+        { f: 440.00, t: 1.11, d: 0.16 }, { f: 392.00, t: 1.27, d: 0.16 },
+        { f: 329.63, t: 1.43, d: 0.30 }, { f: 659.25, t: 1.78, d: 1.15, bend: 739.99 }
+      ];
+      riff.forEach(function (n) {
+        [0, 4].forEach(function (detune) {
+          var o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(n.f, t0 + n.t);
+          if (n.bend) {
+            o.frequency.exponentialRampToValueAtTime(n.bend, t0 + n.t + 0.32);
+          }
+          o.detune.value = detune;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0 + n.t);
+          g.gain.exponentialRampToValueAtTime(0.5, t0 + n.t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + n.d);
+          o.connect(g).connect(shaper);
+          o.start(t0 + n.t); o.stop(t0 + n.t + n.d + 0.05);
+        });
       });
-      var boom = ctx.createOscillator();
-      var bg = ctx.createGain();
-      boom.type = 'sine';
-      boom.frequency.setValueAtTime(160, ctx.currentTime);
-      boom.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.35);
-      bg.gain.setValueAtTime(0.2, ctx.currentTime);
-      bg.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
-      boom.connect(bg).connect(ctx.destination);
-      boom.start(ctx.currentTime);
-      boom.stop(ctx.currentTime + 0.45);
-      setTimeout(function () { ctx.close(); }, 2200);
+      setTimeout(function () { ctx.close(); }, 4400);
     } catch (e) { /* sem som: só o visual */ }
   }
   App.celebrateGoal = function () {
@@ -1167,7 +1215,7 @@
     }
     overlay.addEventListener('click', done);
     document.body.appendChild(overlay);
-    playGoalFanfare();
+    playGoalSound();
     App.announce('Gol do São Paulo!');
     setTimeout(done, reduced ? 2400 : 4200);
   };
