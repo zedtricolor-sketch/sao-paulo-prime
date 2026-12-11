@@ -416,3 +416,5 @@
 #screen-mais .news-card { padding: 10px 10px 14px; }
 #screen-mais .news-card .mais-news-media { border-radius: 14px; margin-bottom: 12px; }
 #screen-mais .news-card h3, #screen-mais .news-card p { margin-left: 6px; margin-right: 6px; }
+#screen-mais .btn-ghost { background: transparent; }
+#screen-mais .mais-back { color: var(--mais-text); border-color: var(--mais-border); }
