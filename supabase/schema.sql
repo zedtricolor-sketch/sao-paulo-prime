@@ -157,5 +157,26 @@ create policy "push_read_own" on public.push_subscriptions for select to authent
 create policy "push_insert_own" on public.push_subscriptions for insert to authenticated with check (auth.uid() = user_id);
 create policy "push_delete_own" on public.push_subscriptions for delete to authenticated using (auth.uid() = user_id);
 
+-- ============ GRANTs (permissões) ============
+-- Sem GRANT, a policy RLS nunca chega a ser avaliada: o Postgres recusa
+-- a consulta com 42501 "permission denied for table" antes do RLS.
+-- Projetos Supabase criados a partir do novo padrão (2026) NÃO recebem
+-- mais privilégios automáticos em tabelas novas do schema public, por
+-- isso este bloco é obrigatório — sem ele, nem usuário logado lê nada.
+-- Os GRANTs são por coluna onde importa: is_admin, is_flagged, is_deleted
+-- e status NUNCA podem ser escritos pelo app (só via service_role/SQL).
+grant select on public.profiles to authenticated;
+grant insert (id, display_name, avatar_url, favorite_player) on public.profiles to authenticated;
+grant update (display_name, avatar_url, favorite_player, updated_at) on public.profiles to authenticated;
+grant select, insert, update, delete on public.lineups to authenticated;
+grant select, delete on public.mural_messages to authenticated;
+grant insert (user_id, body) on public.mural_messages to authenticated;
+grant select on public.reports to authenticated;
+grant insert (message_id, reporter_id, reason) on public.reports to authenticated;
+grant select on public.subscriptions to authenticated;
+grant select on public.news_items to authenticated;
+grant select, insert, delete on public.push_subscriptions to authenticated;
+grant all on all tables in schema public to service_role;
+
 -- NOTA: service_role ignora RLS (é o que o webhook do Mercado Pago e a
 -- Edge Function de notícias usam, sempre no servidor, nunca no app).
