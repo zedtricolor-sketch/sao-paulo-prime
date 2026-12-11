@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v9'; // v9 (rostos dos jogadores): fotos oficiais no campinho, elenco e imagem compartilhável.
+const CACHE = 'sp-prime-v10'; // v10 (topo novo): logo redonda, nome empilhado, foto maior à direita.
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
