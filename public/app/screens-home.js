@@ -482,6 +482,88 @@
   }
 
 
+
+  /* ---------- próximos jogos (accordion da faixa) ---------- */
+
+  var CRESTS = {
+    'Athletico Paranaense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3458.png',
+    'Atlético-MG': 'https://a.espncdn.com/i/teamlogos/soccer/500/7632.png',
+    'Bahia': 'https://a.espncdn.com/i/teamlogos/soccer/500/9967.png',
+    'Botafogo': 'https://a.espncdn.com/i/teamlogos/soccer/500/6086.png',
+    'Chapecoense': 'https://a.espncdn.com/i/teamlogos/soccer/500/9318.png',
+    'Corinthians': 'https://a.espncdn.com/i/teamlogos/soccer/500/874.png',
+    'Coritiba': 'https://a.espncdn.com/i/teamlogos/soccer/500/3456.png',
+    'Cruzeiro': 'https://a.espncdn.com/i/teamlogos/soccer/500/2022.png',
+    'Flamengo': 'https://a.espncdn.com/i/teamlogos/soccer/500/819.png',
+    'Fluminense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3445.png',
+    'Grêmio': 'https://a.espncdn.com/i/teamlogos/soccer/500/6273.png',
+    'Internacional': 'https://a.espncdn.com/i/teamlogos/soccer/500/1936.png',
+    'Mirassol': 'https://a.espncdn.com/i/teamlogos/soccer/500/9169.png',
+    'Palmeiras': 'https://a.espncdn.com/i/teamlogos/soccer/500/2029.png',
+    'Red Bull Bragantino': 'https://a.espncdn.com/i/teamlogos/soccer/500/6079.png',
+    'Remo': 'https://a.espncdn.com/i/teamlogos/soccer/500/4936.png',
+    'Santos': 'https://a.espncdn.com/i/teamlogos/soccer/500/2674.png',
+    'São Paulo': 'https://a.espncdn.com/i/teamlogos/soccer/500/2026.png',
+    'Vasco da Gama': 'https://a.espncdn.com/i/teamlogos/soccer/500/3454.png',
+    'Vitória': 'https://a.espncdn.com/i/teamlogos/soccer/500/3457.png'
+  };
+
+  function crestHtml(name) {
+    var url = CRESTS[name];
+    if (!url) {
+      return '<span class="home-upcoming-crest home-upcoming-crest-fallback" aria-hidden="true">' +
+        esc(teamCode(name)) + '</span>';
+    }
+    return '<img class="home-upcoming-crest" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" width="34" height="34" ' +
+      'onerror="this.outerHTML=\'<span class=&quot;home-upcoming-crest home-upcoming-crest-fallback&quot; aria-hidden=&quot;true&quot;>' +
+      esc(teamCode(name)) + '</span>\'">';
+  }
+
+  function upcomingHtml(fixtures, next) {
+    var list = (fixtures && Array.isArray(fixtures.upcoming)) ? fixtures.upcoming.slice() : [];
+    if (!list.length && next) list = [next];
+    list.sort(function (a, b) {
+      return new Date(a.startsAt || 0).getTime() - new Date(b.startsAt || 0).getTime();
+    });
+    list = list.slice(0, 10);
+    if (!list.length) return '';
+    var rows = list.map(function (match) {
+      var home = pick(match, 'homeTeam', 'home_team') || '';
+      var away = pick(match, 'awayTeam', 'away_team') || '';
+      var spfcHome = typeof match.spfcHome === 'boolean' ? match.spfcHome : home === 'São Paulo';
+      var opponent = spfcHome ? away : home;
+      var when = pick(match, 'startsAt', 'starts_at');
+      var meta = [pick(match, 'competition', 'competition'), pick(match, 'venue', 'venue')]
+        .filter(Boolean).join(' · ');
+      return '<a class="home-upcoming-row pressable" href="#/jogos" data-goto="jogos">' +
+        '<span class="home-upcoming-when">' + esc(fmtScoreDate(when)) + '</span>' +
+        '<span class="home-upcoming-crests">' + crestHtml('São Paulo') + crestHtml(opponent) + '</span>' +
+        '<span class="home-upcoming-main"><strong class="clamp-1">' + esc(home) + ' × ' + esc(away) + '</strong>' +
+        (meta ? '<span class="clamp-1">' + esc(meta) + '</span>' : '') + '</span>' +
+        '<span class="home-upcoming-badge">' + (spfcHome ? 'Casa' : 'Fora') + '</span></a>';
+    }).join('');
+    return '<button type="button" class="home-next-toggle pressable" data-upcoming-toggle ' +
+      'aria-expanded="false" aria-controls="home-upcoming-panel">' +
+      '<span>Próximos jogos</span><span class="home-next-chevron" aria-hidden="true">⌄</span></button>' +
+      '<div class="home-upcoming-panel" id="home-upcoming-panel" data-upcoming-panel aria-hidden="true">' +
+      '<div class="home-upcoming-list">' + rows + '</div></div>';
+  }
+
+  function setupUpcomingAccordion(el) {
+    var toggle = el.querySelector('[data-upcoming-toggle]');
+    var panel = el.querySelector('[data-upcoming-panel]');
+    if (!toggle || !panel) return;
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') === 'true';
+      var nextOpen = !open;
+      toggle.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      toggle.classList.toggle('is-open', nextOpen);
+      panel.classList.toggle('is-open', nextOpen);
+      panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+      panel.style.maxHeight = nextOpen ? panel.scrollHeight + 'px' : '0px';
+    });
+  }
+
   /* ---------- vitrine da Home: seções de todas as áreas ---------- */
 
   function sectionHeadHtml(title, gotoName, label) {
@@ -671,6 +753,7 @@
         '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
         '<span class="cd-cell"><b>--</b><i>min</i></span><span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
         '<p class="hero-credit">Foto: Horcoff / Wikimedia Commons (CC BY 4.0)</p>' +
+        upcomingHtml(seed && seed.fixtures, next) +
         '</div></section>';
     } else {
       html += '<div class="empty-state"><b>Próximo jogo a definir</b>' +
@@ -784,6 +867,7 @@
     // Efeitos de entrada, curtidas e parallax do hero.
     setupReveal(el);
     setupLikes(el);
+    setupUpcomingAccordion(el);
     loadForumPreview(el, myForumToken);
     setupHeroParallax(el);
 
