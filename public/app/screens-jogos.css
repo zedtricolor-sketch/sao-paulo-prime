@@ -52,6 +52,8 @@
   padding: 4px;
   border-radius: 999px;
   background: var(--surface-2, #ece8db);
+
+  box-shadow: var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
 }
 .jogos-seg button {
   flex: 1;
@@ -82,6 +84,41 @@
 }
 
 .jogos-comp-filter { margin: 4px 0 8px; }
+/* Selos com vidro leve (rodada 2, g): filtros por campeonato e selos
+   "Em casa"/"Fora" — ponto de assinatura, blur 12px (não 20px:
+   são muitos elementos pequenos). Fallback sólido sem backdrop-filter. */
+.jogos-comp-filter .chip {
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text-2, var(--grey));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05));
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
+}
+.jogos-comp-filter .chip.active {
+  background: var(--red-soft, rgba(230, 51, 41, .16));
+  border-color: rgba(230, 51, 41, .5);
+  color: var(--text);
+}
+.jogos-row-badges .badge.jogos-home-badge {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05));
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
+  color: var(--text);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jogos-comp-filter .chip,
+  .jogos-row-badges .badge.jogos-home-badge { background: var(--surface-3, #2c2c2c); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 
 /* ---------- linhas de jogo agrupadas por data ---------- */
 .jogos-date-head {
@@ -104,6 +141,13 @@
   border: 1px solid var(--line, var(--border));
   border-radius: 16px;
 }
+/* Profundidade em camadas (rodada 2, g): sombra, não blur — o vidro
+   fica só na nav, nos sheets e nos chips. Lift ao toque. */
+.jogos-row {
+  box-shadow: var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
+  transition: transform var(--d-fast, 150ms) var(--ease-std, cubic-bezier(0.2, 0, 0, 1)), box-shadow var(--d-fast, 150ms) var(--ease-std, cubic-bezier(0.2, 0, 0, 1));
+}
+.jogos-row:active { transform: translateY(-1px); box-shadow: var(--elev-2, 0 2px 4px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .35), 0 16px 40px rgba(0, 0, 0, .25)); }
 .jogos-row-status {
   display: flex;
   align-items: flex-start;
@@ -200,6 +244,8 @@
   border: 1px solid var(--line, var(--border));
   border-radius: 16px;
   background: var(--surface-1, var(--surface));
+
+  box-shadow: var(--elev-1, 0 1px 2px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .30));
 }
 .jogos-standings {
   width: 100%;
@@ -307,12 +353,20 @@
   max-width: 720px;
   max-height: 82vh;
   overflow-y: auto;
-  background: var(--surface-1, var(--surface));
-  border: 1px solid var(--line, var(--border));
+  /* Liquid Glass (rodada 2, g): blur 20px + saturação, gradiente de
+     refração, brilho interno. Fallback sólido no @supports abaixo. */
+  background: linear-gradient(135deg, rgba(38, 38, 42, .82), rgba(20, 20, 22, .88));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .14);
   border-bottom: 0;
   border-radius: 16px 16px 0 0;
   padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), var(--elev-3, 0 4px 8px rgba(0, 0, 0, .40), 0 16px 32px rgba(0, 0, 0, .40), 0 32px 64px rgba(0, 0, 0, .35));
   animation: jogos-sheet-in .25s ease-out;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jogos-sheet { background: var(--surface-1, var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @keyframes jogos-sheet-in {
@@ -404,3 +458,8 @@
 .jogos-stat-fill { height: 100%; }
 .jogos-stat-fill--home { background: var(--red); }
 .jogos-stat-fill--away { background: var(--text-3, #666); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jogos-row { transition: none; }
+  .jogos-row:active { transform: none; }
+}
