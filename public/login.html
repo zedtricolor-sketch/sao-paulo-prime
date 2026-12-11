@@ -232,13 +232,24 @@ document.getElementById('setPasswordForm').addEventListener('submit', async (e) 
           sbClient.auth.signInWithPassword({ email, password }), 15000, 'falar com o servidor de login');
         if (error) { show(adminStatus, 'error', 'Login inválido: ' + error.message); return; }
         // A senha só existe nesta chamada; não é guardada em lugar nenhum.
-        // A consulta do perfil pode falhar (ex.: token ainda não propagado):
-        // mostra o erro real em vez de fingir que a conta não é admin, e tenta 1 vez de novo.
+        // O token do login é passado explicitamente na consulta do perfil:
+        // assim a leitura não depende do momento em que o cliente atualiza
+        // o cabeçalho de autorização depois do login (sem ele, o banco via
+        // o pedido como anônimo e negava com "permission denied").
+        const session = data.session;
+        let queryClient = sbClient;
+        if (session && session.access_token && window.supabase && window.supabase.createClient) {
+          try {
+            queryClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+              global: { headers: { Authorization: 'Bearer ' + session.access_token } }
+            });
+          } catch (e) { queryClient = sbClient; }
+        }
         let profile = null;
         let profileError = null;
         for (let attempt = 0; attempt < 2; attempt++) {
           const res = await withTimeout(
-            sbClient.from('profiles').select('is_admin').eq('id', data.user.id).single(), 15000, 'verificar o perfil');
+            queryClient.from('profiles').select('is_admin').eq('id', data.user.id).single(), 15000, 'verificar o perfil');
           profile = res.data;
           profileError = res.error;
           if (profile || !profileError) break;
