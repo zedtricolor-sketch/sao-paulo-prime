@@ -366,7 +366,7 @@
     var labels = {
       home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
       elenco: 'Elenco', escalacao: 'Escalação',
-      setoristas: 'Setoristas', mais: 'Mais', forum: 'Fórum da Torcida',
+      setoristas: 'YouTube', mais: 'Mais', forum: 'Fórum da Torcida',
       ingressos: 'Ingressos', historia: 'São Paulo — História'
     };
     return labels[name] || 'Início';
@@ -438,10 +438,10 @@
     });
   };
   App.renderSetoristas = function (el) {
-    setLoading('setoristas', 'Carregando setoristas…');
+    setLoading('setoristas', 'Carregando vídeos…');
     return App.data.loadSeed().then(function () {
       el.innerHTML =
-        '<h2>Setoristas</h2>' +
+        '<h2>YouTube</h2>' +
         '<div class="empty-state"><b>Novidades chegando</b>' +
         'O conteúdo desta tela ainda está sendo preparado.</div>';
     });
@@ -451,8 +451,6 @@
     return App.data.loadSeed().then(function () {
       el.innerHTML =
         '<h2>Mais</h2>' +
-        '<div class="card"><h3>Assinatura</h3>' +
-        '<p>Mensal: <strong>R$ 9,90</strong> · Anual: <strong>R$ 87</strong> à vista.</p></div>' +
         '<div class="card"><h3>Sua conta</h3>' +
         '<p class="small">' + (state.user ? state.user.email : '') + '</p></div>';
     });
@@ -686,8 +684,10 @@
      Ordem aprovada pelo Zed: Meu perfil, Minha assinatura,
      Minhas escalações, Comunidade WhatsApp, Notificações,
      Ajuda, Termos e privacidade, (Tema), Sair no fim.
-     Destinos reais: assinatura/comunidade (cards do Mais),
-     escalações salvas (Escalação). Sem destino ainda:
+     Destinos reais: assinatura = painel de gestão dentro do
+     próprio drawer (a âncora antiga do Mais não existe mais);
+     comunidade (card do Mais); escalações salvas (Escalação);
+     admin (só is_admin) abre #/mais/admin. Sem destino ainda:
      notificações em estado "em breve" honesto. */
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -799,6 +799,11 @@
   }
   function drawerViewHtml(view) {
     if (view === 'perfil') return drawerProfileHtml();
+    if (view === 'assinatura') {
+      return drawerSubHtml('Minha assinatura',
+        '<div data-subscription-box><div class="loading">' +
+        'Verificando sua assinatura…</div></div>');
+    }
     if (view === 'notificacoes') {
       return drawerSubHtml('Notificações',
         '<div class="drawer-soon"><b>Em breve</b>' +
@@ -838,6 +843,40 @@
     }
     return drawerMenuHtml();
   }
+  // Gestão de assinatura dentro do drawer: estado real da tabela
+  // subscriptions (mesma leitura da Comunidade no Mais). Sem
+  // propaganda e sem preços dentro do app.
+  function loadSubscriptionPanel() {
+    var box = document.querySelector('[data-subscription-box]');
+    if (!box) return;
+    function show(html) {
+      var el = document.querySelector('[data-subscription-box]');
+      if (el) el.innerHTML = html;
+    }
+    var notOpen = '<div class="drawer-soon"><b>Assinaturas ainda ' +
+      'não estão abertas</b>Você ainda não tem uma assinatura ' +
+      'ativa. Quando as assinaturas abrirem, a gestão do seu ' +
+      'plano fica aqui mesmo, neste painel.</div>';
+    var client;
+    try { client = App.data.supa(); } catch (e) { show(notOpen); return; }
+    if (!state.user) { show(notOpen); return; }
+    client.from('subscriptions')
+      .select('status')
+      .eq('user_id', state.user.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .then(function (res) {
+        var row = (!res.error && res.data && res.data[0]) || null;
+        if (row && row.status === 'active') {
+          show('<div class="drawer-soon"><b>Assinatura ativa</b>' +
+            'Sua assinatura está ativa. Alterações e cancelamento ' +
+            'ficarão disponíveis neste painel.</div>');
+        } else {
+          show(notOpen);
+        }
+      })
+      .catch(function () { show(notOpen); });
+  }
   var drawerOpen = false;
   var lastFocus = null;
   function renderDrawer(view) {
@@ -847,6 +886,7 @@
     photoRemoved = false;
     box.innerHTML = drawerViewHtml(view || 'menu');
     syncThemeUi();
+    if (view === 'assinatura') loadSubscriptionPanel();
   }
   function openDrawer() {
     var drawer = document.getElementById('app-drawer');
@@ -885,8 +925,8 @@
   App.openDrawer = openDrawer;
   App.closeDrawer = closeDrawer;
 
-  // Vai para uma tela e rola até um card dela (assinatura,
-  // comunidade, escalações salvas), esperando a renderização.
+  // Vai para uma tela e rola até um card dela (comunidade,
+  // escalações salvas), esperando a renderização.
   App.goToAnchor = function (screen, selector) {
     closeDrawer();
     App.goTo(screen);
@@ -1050,12 +1090,20 @@
       else if (action === 'termos') renderDrawer('termos');
       else if (action === 'tema') App.toggleTheme();
       else if (action === 'admin') {
+        // Área admin (só is_admin; o item nem aparece para os
+        // demais): rota #/mais/admin, que o renderMais lê e abre
+        // a subvisão admin com gating próprio. (O hub não tem
+        // botão admin, então openMaisSubview não serve aqui.)
+        if (!state.isAdmin) return;
         closeDrawer();
-        App.goTo('mais', { maisView: 'admin' });
-        openMaisSubview(screenEl('mais'), 'admin');
+        if (window.location.hash === '#/mais/admin') {
+          App.showScreen('mais');
+        } else {
+          window.location.hash = '#/mais/admin';
+        }
       }
       else if (action === 'gol') { closeDrawer(); App.celebrateGoal(); }
-      else if (action === 'assinatura') App.goToAnchor('mais', '[data-anchor="assinatura"]');
+      else if (action === 'assinatura') renderDrawer('assinatura');
       else if (action === 'comunidade') App.goToAnchor('mais', '[data-anchor="comunidade"]');
       else if (action === 'escalacoes') App.goToAnchor('escalacao', '[data-my-lineups]');
       else if (action === 'sair') { closeDrawer(); App.logout(); }
