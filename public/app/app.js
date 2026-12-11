@@ -123,10 +123,11 @@
   }
 
   function updateGreeting() {
+    var name = resolveDisplayName(state.displayName);
     var el = document.getElementById('greeting');
-    if (el) {
-      el.textContent = 'Salve, ' + resolveDisplayName(state.displayName) + '!';
-    }
+    if (el) el.textContent = 'Salve, ' + name + '!';
+    var nameEl = document.getElementById('header-user-name');
+    if (nameEl) nameEl.textContent = name.split(/\s+/)[0];
     syncHeaderAvatar();
   }
   // Foto circular do usuário no topo (rodada visual 2): mesma fonte
