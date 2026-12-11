@@ -333,32 +333,40 @@
       '<span class="form-dots" role="img" aria-label="Forma nos últimos 5 jogos">' + dots.join('') + '</span></div>';
   }
 
-  /* ---------- vídeos dos setoristas ---------- */
-
+  /* ---------- YouTube (integrador rodada visual 2) ----------
+     A seção é a do worker B (screens-setoristas.js): carrossel
+     round-robin alternando canais + rail de círculos com filtro
+     Todos/canal, via App.renderYoutubeSection. Aqui fica só o
+     cabeçalho de seção do worker A (ícone em chip, filete
+     tricolor, "Ver tudo" -> tela YouTube) e o placeholder onde
+     a seção entra depois do innerHTML (mountYoutubeSection). */
   function videosHtml(media) {
     var videos = (media && Array.isArray(media.videos)) ? media.videos : [];
-    var seen = {};
-    var list = [];
-    videos.slice().sort(function (a, b) {
-      return new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime();
-    }).forEach(function (v) {
-      if (!v || !v.videoId || seen[v.videoId]) return;
-      seen[v.videoId] = true;
-      list.push(v);
+    var channels = (media && Array.isArray(media.channels)) ? media.channels : [];
+    var hasYoutube = videos.length || channels.some(function (c) {
+      return c && c.platform === 'youtube';
     });
-    list = list.slice(0, 8);
-    if (!list.length) return '';
-    var cards = list.map(function (v) {
-      var thumb = v.thumbUrl || ('https://i.ytimg.com/vi/' + v.videoId + '/hqdefault.jpg');
-      return '<article class="video-card reveal pressable" data-video-id="' + esc(v.videoId) + '" data-video-title="' + esc(v.title || 'Vídeo') + '">' +
-        '<div class="video-thumb"><img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async" width="480" height="270">' +
-        '<span class="video-play" aria-hidden="true">▶</span></div>' +
-        '<div class="video-card-body"><h3 class="video-card-title">' + esc(v.title || 'Vídeo') + '</h3>' +
-        '<p class="video-card-meta">' + esc(v.channelName || '') + '</p></div></article>';
-    }).join('');
+    if (!hasYoutube) return '';
     return '<div class="video-carousel-wrap home-section" id="home-videos">' +
       sectionHeadHtml('YOUTUBE', 'setoristas', 'Ver tudo', 'youtube') +
-      '<div class="video-carousel" role="list">' + cards + '</div></div>';
+      '<div data-home-youtube><div class="loading">Carregando vídeos…</div></div></div>';
+  }
+
+  function mountYoutubeSection(el, media) {
+    var box = el.querySelector('[data-home-youtube]');
+    if (!box) return;
+    if (typeof App.renderYoutubeSection === 'function') {
+      App.renderYoutubeSection(box, media, { showTitle: false, limit: 12 })
+        .catch(function () {
+          box.innerHTML = '<div class="empty-state"><b>Vídeos indisponíveis</b>' +
+            'Não foi possível carregar os vídeos agora.</div>';
+        });
+    } else {
+      // screens-setoristas.js não carregou: estado honesto, sem
+      // carrossel duplicado aqui.
+      box.innerHTML = '<div class="empty-state"><b>Vídeos indisponíveis</b>' +
+        'Não foi possível carregar os vídeos agora.</div>';
+    }
   }
 
   /* ---------- reveal ao rolar + parallax do hero ---------- */
@@ -679,146 +687,100 @@
       'Onde assistir</span><span class="home-broadcast-list">' + body + '</span></div>';
   }
 
-  /* Desenho do card compartilhável do jogo — função ISOLADA e
-     reutilizável (motor canvas): recebe os dados do jogo e devolve
-     um <canvas> 1080x1350. Se o worker da escalação entregar um
-     helper comum de canvas, o integrador troca só esta função.
-     Mora em screens-home.js como drawMatchCardCanvas (exposta em
-     App.drawMatchCardCanvas). */
-  function loadCrestImage(name) {
-    return new Promise(function (resolve) {
-      var url = CRESTS[name];
-      if (!url) { resolve(null); return; }
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { resolve(null); };
-      img.src = url;
-    });
+  /* Compartilhar o card do próximo jogo (integrador rodada
+     visual 2): o desenho é o motor do worker C
+     (window.SPPShareImage, em screens-escalacao.js — todos os
+     scripts de tela carregam no index.html, então está
+     disponível na Home), com QR embutido e rodapé com link.
+     Escudos: só cores/iniciais — imagem de escudo de outra
+     origem sem CORS sujaria o canvas e bloquearia o toBlob. */
+  var TEAM_COLORS = {
+    'São Paulo': ['#d5001c', '#ffffff', '#111111'],
+    'Palmeiras': ['#006437', '#ffffff'],
+    'Corinthians': ['#111111', '#ffffff'],
+    'Santos': ['#ffffff', '#111111'],
+    'Flamengo': ['#d5001c', '#111111'],
+    'Fluminense': ['#7a1220', '#006437', '#ffffff'],
+    'Botafogo': ['#111111', '#ffffff'],
+    'Vasco': ['#111111', '#ffffff', '#d5001c'],
+    'Grêmio': ['#0d80bf', '#111111', '#ffffff'],
+    'Internacional': ['#d5001c', '#ffffff'],
+    'Atlético-MG': ['#111111', '#ffffff'],
+    'Cruzeiro': ['#003da5', '#ffffff'],
+    'Bahia': ['#003da5', '#d5001c', '#ffffff'],
+    'Fortaleza': ['#003da5', '#d5001c', '#ffffff'],
+    'Athletico Paranaense': ['#d5001c', '#111111'],
+    'Coritiba': ['#006437', '#ffffff'],
+    'Mirassol': ['#ffd21f', '#006437'],
+    'Red Bull Bragantino': ['#ffffff', '#d5001c'],
+    'Bragantino': ['#ffffff', '#d5001c'],
+    'Ceará': ['#111111', '#ffffff'],
+    'Sport': ['#d5001c', '#111111'],
+    'Vitória': ['#d5001c', '#111111'],
+    'Juventude': ['#006437', '#ffffff'],
+    'Goiás': ['#006437', '#ffffff'],
+    'América-MG': ['#006437', '#111111']
+  };
+  function teamColors(name) {
+    return TEAM_COLORS[name] || ['#26262a', '#3a3a40', '#16161a'];
   }
-  function drawMatchCardCanvas(data) {
-    var W = 1080, H = 1350;
-    var canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    var ctx = canvas.getContext('2d');
-    // Fundo escuro com brilho vermelho + faixa tricolor no topo.
-    ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(W / 2, 430, 60, W / 2, 430, 640);
-    glow.addColorStop(0, 'rgba(213,0,28,.42)');
-    glow.addColorStop(1, 'rgba(213,0,28,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#d5001c'; ctx.fillRect(0, 0, W / 3, 16);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(W / 3, 0, W / 3, 16);
-    ctx.fillStyle = '#16161a'; ctx.fillRect(2 * W / 3, 0, W / 3, 16);
-    ctx.textAlign = 'center';
-    // Marca
-    ctx.font = '800 54px Archivo, Arial, sans-serif';
-    var wA = ctx.measureText('SÃO PAULO ').width;
-    var wB = ctx.measureText('PRIME').width;
-    var xBrand = W / 2 - (wA + wB) / 2;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('SÃO PAULO ', xBrand, 128);
-    ctx.fillStyle = '#ff3b30';
-    ctx.fillText('PRIME', xBrand + wA, 128);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,.72)';
-    ctx.font = '600 30px Archivo, Arial, sans-serif';
-    ctx.fillText('A casa da torcida tricolor', W / 2, 176);
-    // Competição
-    ctx.fillStyle = '#ff6b61';
-    ctx.font = '800 34px Archivo, Arial, sans-serif';
-    ctx.fillText(String(data.competition || 'PRÓXIMO JOGO').toUpperCase(), W / 2, 300);
-    // Escudos / códigos
-    function crest(x, img, code, isSpfc) {
-      ctx.beginPath(); ctx.arc(x, 500, 128, 0, Math.PI * 2);
-      ctx.fillStyle = isSpfc ? '#8f0d18' : '#26262a'; ctx.fill();
-      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
-      if (img) {
-        ctx.save(); ctx.beginPath(); ctx.arc(x, 500, 118, 0, Math.PI * 2); ctx.clip();
-        ctx.drawImage(img, x - 118, 382, 236, 236); ctx.restore();
-      } else {
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 58px Archivo, Arial, sans-serif';
-        ctx.fillText(code, x, 522);
-      }
-    }
-    crest(300, data.homeCrest, data.homeCode, data.homeTeam === 'São Paulo');
-    crest(780, data.awayCrest, data.awayCode, data.awayTeam === 'São Paulo');
-    ctx.fillStyle = '#ff3b30';
-    ctx.font = '800 72px Archivo, Arial, sans-serif';
-    ctx.fillText('×', W / 2, 528);
-    // Confronto
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 62px Archivo, Arial, sans-serif';
-    ctx.fillText(data.homeTeam + ' × ' + data.awayTeam, W / 2, 740);
-    ctx.font = '600 40px Archivo, Arial, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
-    if (data.when) ctx.fillText(data.when, W / 2, 820);
-    if (data.venue) ctx.fillText(data.venue, W / 2, 884);
-    // Onde assistir
-    ctx.fillStyle = '#ff6b61';
-    ctx.font = '800 30px Archivo, Arial, sans-serif';
-    ctx.fillText('ONDE ASSISTIR', W / 2, 1006);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 42px Archivo, Arial, sans-serif';
-    ctx.fillText(data.broadcast || 'Transmissão a confirmar', W / 2, 1070);
-    // Rodapé com link
-    ctx.fillStyle = 'rgba(255,255,255,.10)';
-    ctx.fillRect(90, 1160, W - 180, 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 40px Archivo, Arial, sans-serif';
-    ctx.fillText('saopauloprime.pages.dev', W / 2, 1246);
-    ctx.fillStyle = 'rgba(255,255,255,.6)';
-    ctx.font = '500 27px Archivo, Arial, sans-serif';
-    ctx.fillText('App de torcedores, não oficial', W / 2, 1296);
-    return canvas;
-  }
-  App.drawMatchCardCanvas = drawMatchCardCanvas;
   function shareMatchCard(seed, next, btn) {
     var homeTeam = pick(next, 'homeTeam', 'home_team') || '';
     var awayTeam = pick(next, 'awayTeam', 'away_team') || '';
     var list = broadcastersOf(seed, next);
     var broadcast = list.length
-      ? list.map(function (b) { return b.name; }).join(' · ') : '';
-    var when = fmtDateTimeBRT(pick(next, 'startsAt', 'starts_at'));
+      ? list.map(function (b) { return b.name; }).join(' · ') : 'A confirmar';
+    var startsAt = pick(next, 'startsAt', 'starts_at');
+    var when = fmtDateTimeBRT(startsAt);
+    var dateLabel = '';
+    var timeLabel = '';
+    if (startsAt) {
+      var d = new Date(startsAt);
+      if (!isNaN(d.getTime())) {
+        dateLabel = d.toLocaleDateString('pt-BR', {
+          timeZone: 'America/Sao_Paulo', weekday: 'long',
+          day: 'numeric', month: 'long'
+        });
+        timeLabel = d.toLocaleTimeString('pt-BR', {
+          timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit'
+        }) + ' BRT';
+      }
+    }
     var venue = pick(next, 'venue', 'venue') || '';
     var text = homeTeam + ' × ' + awayTeam +
       (when ? ' — ' + when : '') + (venue ? ', ' + venue : '') +
-      (broadcast ? '. Onde assistir: ' + broadcast : '') +
+      '. Onde assistir: ' + broadcast +
       '. Acompanhe no São Paulo Prime: https://saopauloprime.pages.dev';
+    var engine = window.SPPShareImage;
+    if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
+        typeof engine.shareCanvas !== 'function') {
+      // Motor de imagem indisponível: compartilha só o texto/link.
+      if (navigator.share) {
+        navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+      return;
+    }
     if (btn) { btn.disabled = true; }
-    Promise.all([loadCrestImage(homeTeam), loadCrestImage(awayTeam)])
-      .then(function (crests) {
-        var canvas = drawMatchCardCanvas({
-          homeTeam: homeTeam, awayTeam: awayTeam,
-          homeCode: teamCode(homeTeam), awayCode: teamCode(awayTeam),
-          homeCrest: crests[0], awayCrest: crests[1],
-          competition: pick(next, 'competition', 'competition') || '',
-          when: when, venue: venue, broadcast: broadcast
-        });
-        return new Promise(function (resolve) {
-          canvas.toBlob(resolve, 'image/png');
-        });
-      })
-      .then(function (blob) {
-        if (!blob) throw new Error('sem imagem');
-        var file = new File([blob], 'sao-paulo-prime-jogo.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          return navigator.share({ files: [file], title: 'São Paulo Prime', text: text });
-        }
-        // Fallback: baixa a imagem (e tenta compartilhar só o texto).
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'sao-paulo-prime-jogo.png';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        if (navigator.share) {
-          return navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
-        }
-      })
-      .catch(function () { /* usuário cancelou ou sem suporte: silêncio */ })
-      .then(function () { if (btn) btn.disabled = false; });
+    try {
+      var canvas = engine.buildMatchCanvas({
+        homeName: homeTeam, awayName: awayTeam,
+        homeShort: teamCode(homeTeam), awayShort: teamCode(awayTeam),
+        homeColors: teamColors(homeTeam), awayColors: teamColors(awayTeam),
+        competition: pick(next, 'competition', 'competition') || '',
+        dateLabel: dateLabel, timeLabel: timeLabel,
+        stadium: venue, broadcast: broadcast
+      });
+      // Web Share imagem+texto com link; sem suporte, o motor
+      // baixa a imagem e copia o texto (fallback download).
+      engine.shareCanvas(canvas, 'sao-paulo-prime-jogo.png',
+        'São Paulo Prime', text)
+        .catch(function () { /* usuário cancelou: silêncio */ })
+        .then(function () { if (btn) btn.disabled = false; });
+    } catch (e) {
+      if (btn) btn.disabled = false;
+    }
   }
   App.shareMatchCard = shareMatchCard;
 
@@ -917,7 +879,7 @@
     }
     sectionBlocks.push(newsBlock + '</section>');
 
-    /* 2 — Vídeos dos setoristas */
+    /* 2 — YouTube (carrossel round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
     if (videosBlock) sectionBlocks.push(videosBlock);
 
@@ -1020,6 +982,9 @@
 
     el.innerHTML = html;
 
+    // YouTube: carrossel round-robin + rail de canais (worker B).
+    mountYoutubeSection(el, media);
+
     // Efeitos de entrada e parallax do hero.
     setupReveal(el);
     setupUpcomingAccordion(el);
@@ -1047,17 +1012,6 @@
       });
     }
 
-    // Vídeo: toque no card troca a thumb pelo player do YouTube.
-    el.querySelectorAll('.video-card').forEach(function (card) {
-      card.addEventListener('click', function () {
-        var id = card.getAttribute('data-video-id');
-        var title = card.getAttribute('data-video-title') || 'Vídeo';
-        var thumb = card.querySelector('.video-thumb');
-        if (!id || !thumb || thumb.querySelector('iframe')) return;
-        thumb.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) +
-          '?autoplay=1&rel=0" title="' + esc(title) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-      });
-    });
   }
 
   App.renderHome = renderHome;
