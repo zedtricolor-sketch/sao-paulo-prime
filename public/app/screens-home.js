@@ -468,7 +468,7 @@
   function setupHeroParallax(el) {
     teardownHeroParallax();
     if (reduceMotion()) return;
-    var bg = el.querySelector('.home-next-bg, .match-hero-bg');
+    var bg = el.querySelector('.match-hero-bg');
     var hero = el.querySelector('.home-next, .match-hero');
     if (!bg || !hero) return;
     parallaxTarget = { bg: bg, hero: hero };
