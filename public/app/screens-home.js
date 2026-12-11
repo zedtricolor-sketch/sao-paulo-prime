@@ -168,17 +168,19 @@
     midia: { label: 'Mídia', cls: 'chip-grey' }
   };
 
-  function chipHtml(item, inline) {
+  // Categoria (e selo Fixada) UMA vez, discreta, na área de texto
+  // do card — nunca sobre a foto.
+  function chipHtml(item) {
     var cat = (pick(item, 'category', 'category') || '').toLowerCase();
     var chip = CATEGORY_CHIPS[cat];
     var out = '';
     if (chip) {
-      out += '<span class="chip ' + chip.cls + (inline ? ' chip-inline' : '') + '">' + esc(chip.label) + '</span>';
+      out += '<span class="chip ' + chip.cls + '">' + esc(chip.label) + '</span>';
     }
     if (item.pinned) {
       out += '<span class="pinned-badge">Fixada</span>';
     }
-    return out;
+    return out ? '<div class="news-cat-row">' + out + '</div>' : '';
   }
 
   function likeBtnHtml(item) {
@@ -195,9 +197,6 @@
     var title = pick(item, 'headline', 'title') || 'Sem título';
     var img = pick(item, 'imageUrl', 'image_url');
     var fb = gradientFor(title);
-    var chips = chipHtml(item, false);
-    var chipRow = chips ? '<span class="news-chip-row">' + chips + '</span>' : '';
-    var like = likeBtnHtml(item);
     if (kind === 'hero') {
       var imgTag = '';
       if (isUsableImg(img)) {
@@ -205,7 +204,7 @@
           ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
       }
       return '<div class="news-media' + (imgTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-        imgTag + '<span class="news-fallback" aria-hidden="true">SPFC</span>' + chipRow + like + '</div>';
+        imgTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
     }
     var thumbTag = '';
     if (isUsableImg(img)) {
@@ -213,7 +212,7 @@
         ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
     }
     return '<div class="news-thumb' + (thumbTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-      thumbTag + '<span class="news-fallback" aria-hidden="true">SPFC</span>' + chipRow + like + '</div>';
+      thumbTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
   }
 
   function newsMetaHtml(item) {
@@ -223,9 +222,10 @@
     var meta = 'Fonte: ' + esc(source);
     if (published) meta += ' · ' + esc(relTime(published));
     if (isUsableImg(url) || (typeof url === 'string' && /^https?:\/\//i.test(url))) {
-      meta += ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">Ler a matéria ↗</a>';
+      meta += ' · <a class="news-read-link" href="' + esc(url) + '" target="_blank" rel="noopener">Ler a matéria&nbsp;↗</a>';
     }
-    return '<p class="news-meta">' + meta + '</p>';
+    return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span>' +
+      likeBtnHtml(item) + '</p>';
   }
 
   function newsCardHtml(item, featured) {
@@ -237,12 +237,13 @@
       : esc(headline);
     if (featured) {
       return '<article class="news-hero reveal pressable">' + newsMediaHtml(item, 'hero') +
+        chipHtml(item) +
         '<h3 class="clamp-3">' + titleHtml + '</h3>' +
         (summary ? '<p class="news-summary">' + esc(summary) + '</p>' : '') +
         newsMetaHtml(item) + '</article>';
     }
     return '<article class="news-row reveal pressable">' +
-      '<div class="news-row-text">' + chipHtml(item, true) +
+      '<div class="news-row-text">' + chipHtml(item) +
       '<h3 class="clamp-2">' + titleHtml + '</h3>' +
       (summary ? '<p class="news-summary">' + esc(summary) + '</p>' : '') +
       newsMetaHtml(item) + '</div>' +
@@ -859,8 +860,6 @@
       '<span class="home-callout-chev" aria-hidden="true">›</span></a></section>');
 
     html += sectionBlocks.join('');
-
-    html += '<p class="muted small home-disclaimer">App de torcedores — não oficial. Notícias com manchete, resumo e link para a fonte original.</p>';
 
     el.innerHTML = html;
 
