@@ -19,13 +19,15 @@
    - Exposto como App.renderSetoristas / window.renderSetoristas
      (renderSetoristas(container, ctx)) para a tela Mais poder
      embutir a galeria.
-   Estilos próprios em screens-setoristas.css, carregado por aqui.
+   Estilos próprios em screens-setoristas.css, já ligado pelo
+   index.html (a injeção aqui é só fallback, como em Jogos).
    ============================================================ */
 (function () {
   'use strict';
 
   function ensureStylesheet() {
     if (document.getElementById('spp-css-setoristas')) return;
+    if (document.querySelector('link[href*="screens-setoristas.css"]')) return;
     var link = document.createElement('link');
     link.id = 'spp-css-setoristas';
     link.rel = 'stylesheet';
