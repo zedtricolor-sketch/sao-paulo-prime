@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v7'; // v7: invalida clientes presos no drawer antigo; menu aprovado pelo Zed.
+const CACHE = 'sp-prime-v8'; // v8 (rodada visual 2): topo com foto, logo vermelha, splash Santo Paulo, aba Fórum.
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
@@ -30,6 +30,7 @@ const SHELL = [
   '/app/data/seed.json',
   '/js/supabase.min.js',
   '/icons/icon-512.jpg',
+  '/images/santo-paulo.jpg',
 ];
 
 function contentType(res) {
@@ -46,6 +47,7 @@ function isCacheableResponse(path, res) {
       path.endsWith('.webp') || path.endsWith('.gif') || path.endsWith('.svg')) {
     return type.indexOf('image/') === 0;
   }
+  if (path.endsWith('.webm')) return type.indexOf('video/') === 0;
   if (path.endsWith('.js')) return type.indexOf('javascript') !== -1 || type.indexOf('ecmascript') !== -1;
   if (path.endsWith('.css')) return type.indexOf('text/css') === 0;
   if (path.endsWith('.json') || path.endsWith('.webmanifest')) return type.indexOf('json') !== -1;
@@ -114,7 +116,9 @@ self.addEventListener('fetch', (event) => {
           path === '/' || path === '/index.html' || path === '/manifest.webmanifest' ||
           path === '/app/' || path === '/app/index.html' ||
           (path.startsWith('/app/') && (path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.json'))) ||
-          path === '/js/supabase.min.js' || path === '/icons/icon-512.jpg';
+          path === '/js/supabase.min.js' || path.startsWith('/icons/') ||
+          path === '/app/images/logo-vermelha.jpg' ||
+          path === '/app/images/santo-splash-poster.webp';
         if (cacheable && isCacheableResponse(path, res)) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
