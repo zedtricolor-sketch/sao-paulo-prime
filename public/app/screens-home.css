@@ -1131,7 +1131,7 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 }
 #screen-home .home-section-head h2 {
   flex: 1; min-width: 0; margin: 0;
-  font-size: 20px; font-weight: 800; letter-spacing: -.01em;
+  font-size: clamp(17px, 5vw, 20px); font-weight: 800; letter-spacing: -.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #screen-home .home-section-head .see-all {
