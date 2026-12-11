@@ -50,3 +50,25 @@
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
 }
 .elenco-jersey { color: var(--red-text); }
+
+/* ---------- rodada visual 2: ritmo + 3D forte ---------- */
+.elenco-title { margin-bottom: 2px; }
+.elenco-subtitle { margin: 0 0 4px; }
+.elenco-group-title { margin: 18px 0 8px; }
+.elenco-group-title:first-of-type { margin-top: 10px; }
+.elenco-list { gap: 8px; margin-bottom: 4px; }
+.elenco-row {
+  padding: 10px 12px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+  transition: transform var(--d-fast) var(--ease-std),
+    box-shadow var(--d-fast) var(--ease-std);
+}
+.elenco-row:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-3);
+}
+.elenco-row .esc-avatar { box-shadow: var(--elev-1); }
+@media (prefers-reduced-motion: reduce) {
+  .elenco-row { transition: none; }
+  .elenco-row:hover { transform: none; }
+}
