@@ -77,15 +77,12 @@
 }
 
 /* ---------- camada visual do Zed (Notícias) ----------
-   Mesmas variáveis de elevação da Início (o app.css do shell
-   ainda não publica --elev-*): o fundo #0a0a0c fica distante,
-   os cards flutuam com sombras em camadas. As regras globais
-   de .reveal / .pressable / .like-btn / .burst vivem em
-   screens-home.css (também carregado no index.html). */
-#screen-noticias {
-  --elev-1: 0 1px 2px rgba(0, 0, 0, .45), 0 4px 12px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .22);
-  --elev-2: 0 2px 4px rgba(0, 0, 0, .5), 0 8px 24px rgba(0, 0, 0, .4), 0 20px 56px rgba(0, 0, 0, .28);
-}
+   Elevação global --elev-1/2/3 de app.css (unificado pelo
+   integrador — as definições locais foram removidas): o fundo
+   #0a0a0c fica distante, os cards flutuam com sombras em
+   camadas. As regras globais de .reveal / .pressable /
+   .like-btn / .burst vivem em screens-home.css (também
+   carregado no index.html). */
 
 /* Liquid Glass com parcimônia: só nos chips de filtro (não
    ativos). Base sólida funciona sem backdrop-filter; com
