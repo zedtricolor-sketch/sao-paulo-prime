@@ -32,7 +32,7 @@
 
    Fontes de dados — NADA inventado:
    - Elenco: seed.json (players: id, name, position, positionGroup,
-     jersey, photoUrl). Só 1 jogador tem foto no seed; os demais
+     jersey, photoUrl). 40 jogadores têm foto oficial no seed; os demais
      usam iniciais como fallback (nunca foto inventada).
    - Escalações: Supabase public.lineups via App.data.supa()
      (mesmas chamadas de screens-mais.js: insert com user_id,
@@ -395,12 +395,23 @@
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      var label = e.jersey != null ? String(e.jersey) : initials(e.name);
-      ctx.font = '800 ' + (label.length > 2 ? 34 : 44) + 'px ' + SHARE_FONT;
-      ctx.fillText(label, cx, cy + 2);
+      if (e.photoImg) {
+        /* Rosto real do jogador (foto same-origin pré-carregada),
+           recortado no círculo; sem foto, número/iniciais. */
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(e.photoImg, cx - r, cy - r, r * 2, r * 2);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var label = e.jersey != null ? String(e.jersey) : initials(e.name);
+        ctx.font = '800 ' + (label.length > 2 ? 34 : 44) + 'px ' + SHARE_FONT;
+        ctx.fillText(label, cx, cy + 2);
+      }
       /* Nome curto em pílula escura, sempre dentro do campo */
       var name = shortName(e.name);
       fitFont(ctx, name, 196, '700', 29);
@@ -975,8 +986,23 @@
       return buildSlots(formation).map(function (s) {
         var p = playerInSlot(s.key);
         return { x: s.x, y: s.y, group: s.group,
-          name: p ? p.name : '', jersey: p ? p.jersey : null };
+          name: p ? p.name : '', jersey: p ? p.jersey : null,
+          photoUrl: p ? (p.photoUrl || null) : null };
       });
+    }
+
+    /* Pré-carrega os rostos (same-origin) antes de desenhar o canvas;
+       foto que falhar vira número/iniciais, nunca imagem quebrada. */
+    function preloadFaces(entries) {
+      return Promise.all(entries.map(function (e) {
+        if (!e.photoUrl) return Promise.resolve(e);
+        return new Promise(function (resolve) {
+          var img = new Image();
+          img.onload = function () { e.photoImg = img; resolve(e); };
+          img.onerror = function () { resolve(e); };
+          img.src = e.photoUrl;
+        });
+      }));
     }
 
     var sharing = false;
@@ -986,9 +1012,10 @@
       var btn = el.querySelector(downloadOnly ? '[data-download]' : '[data-share]');
       var label = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = 'Gerando imagem…'; }
+      preloadFaces(lineupEntries()).then(function (entries) {
       var canvas;
       try {
-        canvas = buildLineupCanvas(formation, lineupEntries());
+        canvas = buildLineupCanvas(formation, entries);
       } catch (e) {
         sharing = false;
         if (btn) { btn.disabled = false; btn.textContent = label; }
@@ -1020,6 +1047,7 @@
         shareCanvas(canvas, filename, 'Minha escalação — São Paulo Prime', shareText())
           .then(done, fail);
       }
+      });
     }
 
     /* ---- Minhas escalações (mesma tabela/chamadas de screens-mais.js) ---- */
