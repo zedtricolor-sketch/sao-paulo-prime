@@ -1,0 +1,361 @@
+/* ============================================================
+   São Paulo Prime — screens-mais.css (rodada 2: hierarquia)
+   Estilos da tela Mais (hub + subvisões). Injetado por
+   screens-mais.js — não está ligado no index.html do app.
+   Identidade: fundo claro #f4f1ea / escuro #101014, vermelho
+   #d5001c (claro) / #e8112d (escuro), raio 14px, fonte Archivo.
+   Não redefine variáveis globais — tudo é escopado em #screen-mais.
+   ============================================================ */
+
+#screen-mais {
+  --mais-bg: #f4f1ea;
+  --mais-surface: #ffffff;
+  --mais-surface-2: #ece7db;
+  --mais-text: #161616;
+  --mais-muted: #6b675e;
+  --mais-border: #ddd6c6;
+  --mais-red: #d5001c;
+  --mais-red-dark: #a80016;
+  --mais-gold: #ffd21f;
+  --mais-radius: 14px;
+  --mais-font: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--mais-bg);
+  color: var(--mais-text);
+  border-radius: var(--mais-radius);
+  padding: 4px 2px 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  #screen-mais {
+    --mais-bg: #101014;
+    --mais-surface: #1c1c22;
+    --mais-surface-2: #26262e;
+    --mais-text: #f5f5f5;
+    --mais-muted: #a9a9b2;
+    --mais-border: #33333d;
+    --mais-red: #e8112d;
+    --mais-red-dark: #b30d22;
+  }
+}
+
+#screen-mais h2,
+#screen-mais h3,
+.mais-menu-btn,
+.mais-tricolor-card,
+.mais-sub-name {
+  font-family: var(--mais-font);
+}
+
+#screen-mais h2 { color: var(--mais-text); }
+#screen-mais h3 { color: var(--mais-text); }
+#screen-mais .muted { color: var(--mais-muted); }
+
+/* Cards da tela Mais seguem o tema claro/escuro daqui, não o
+   escuro fixo de app.css. */
+#screen-mais .card {
+  background: var(--mais-surface);
+  border: 1px solid var(--mais-border);
+  border-radius: var(--mais-radius);
+  color: var(--mais-text);
+}
+#screen-mais .news-card {
+  background: var(--mais-surface);
+  border: 1px solid var(--mais-border);
+  border-radius: var(--mais-radius);
+  color: var(--mais-text);
+}
+#screen-mais .news-card p { color: var(--mais-muted); }
+#screen-mais .news-card h3 { color: var(--mais-text); }
+#screen-mais .news-card .news-meta { color: var(--mais-muted); }
+#screen-mais .news-card .news-meta a { color: var(--mais-red); }
+#screen-mais .empty-state {
+  background: var(--mais-surface);
+  border: 1px solid var(--mais-border);
+  color: var(--mais-muted);
+  border-radius: var(--mais-radius);
+}
+#screen-mais .empty-state b { color: var(--mais-text); }
+#screen-mais .badge.grey {
+  background: var(--mais-surface-2);
+  color: var(--mais-muted);
+}
+#screen-mais .btn-ghost {
+  border-color: var(--mais-text);
+  color: var(--mais-text);
+}
+#screen-mais .btn-ghost:hover { background: var(--mais-surface-2); }
+#screen-mais .btn { background: var(--mais-red); }
+#screen-mais .btn:hover { background: var(--mais-red-dark); }
+#screen-mais .mais-field input[type="text"],
+#screen-mais .mais-field select,
+#screen-mais .mais-field textarea,
+#screen-mais .mais-slot select,
+#screen-mais .mais-report-form select {
+  background: var(--mais-surface);
+  color: var(--mais-text);
+  border-color: var(--mais-border);
+}
+#screen-mais .forum-topic-title { color: var(--mais-text); }
+#screen-mais .forum-topic-title:hover { color: var(--mais-red); }
+#screen-mais .forum-chip--active {
+  background: var(--mais-red);
+  border-color: var(--mais-red);
+}
+
+/* ---------- Grupos do hub ---------- */
+.mais-hub-group { margin-bottom: 6px; }
+.mais-hub-group > h3 {
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--mais-muted);
+  margin: 1.8em 0 .7em;
+}
+.mais-menu {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- Botões do menu (Central do torcedor) ---------- */
+.mais-menu-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--mais-radius);
+  font-family: var(--mais-font);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: .02em;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.mais-menu-btn > small {
+  font-size: .85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: .85;
+}
+.mais-menu-btn--red { background: var(--mais-red); color: #fff; }
+.mais-menu-btn--red:hover { background: var(--mais-red-dark); }
+.mais-menu-btn--black { background: #111111; color: #fff; }
+.mais-menu-btn--black:hover { background: #2a2a2a; }
+.mais-menu-btn--light {
+  background: #ffffff;
+  color: #161616;
+  border: 1px solid var(--mais-border);
+}
+.mais-menu-btn--light:hover { background: var(--mais-surface-2); }
+
+/* ---------- Cartões do Universo Tricolor ---------- */
+.mais-tricolor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 16px;
+  background: var(--mais-surface);
+  border: 1px solid var(--mais-border);
+  border-radius: var(--mais-radius);
+  font-family: var(--mais-font);
+  text-align: left;
+  color: var(--mais-text);
+  cursor: pointer;
+  line-height: 1.35;
+}
+.mais-tricolor-card:hover { border-color: var(--mais-red); }
+.mais-tricolor-card > strong { font-size: 1.05rem; font-weight: 800; }
+.mais-tricolor-card > span { font-size: .92rem; color: var(--mais-muted); }
+.mais-tricolor-card > small { font-size: .82rem; color: var(--mais-muted); margin-top: 4px; }
+
+/* ---------- Botão Voltar ---------- */
+.mais-back { margin-bottom: 4px; }
+
+/* ---------- Manchetes com reticências (nunca cortar palavra) ---------- */
+.mais-news .news-card h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mais-news .news-card p:not(.news-meta) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Comemoração de gol ---------- */
+.mais-goal-card p { margin: .4em 0; }
+.mais-goal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 16, 20, .82);
+  cursor: pointer;
+  overflow: hidden;
+}
+.mais-goal-inner {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 24px;
+  animation: mais-goal-pop .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes mais-goal-pop {
+  from { transform: scale(.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.mais-goal-word {
+  font-family: var(--mais-font, 'Archivo', sans-serif);
+  font-size: clamp(4rem, 22vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  color: #e8112d;
+  text-shadow: 0 4px 0 #fff, 0 10px 28px rgba(0, 0, 0, .6);
+  letter-spacing: .01em;
+}
+.mais-goal-sub {
+  font-family: var(--mais-font, 'Archivo', sans-serif);
+  font-size: clamp(1.2rem, 6vw, 1.8rem);
+  font-weight: 800;
+  color: #fff;
+  margin-top: 8px;
+  letter-spacing: .08em;
+}
+.mais-goal-hint {
+  color: rgba(255, 255, 255, .75);
+  font-size: .85rem;
+  margin-top: 18px;
+}
+.mais-confetti-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mais-confetti {
+  position: absolute;
+  top: -16px;
+  display: block;
+  animation-name: mais-confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes mais-confetti-fall {
+  from { transform: translateY(-4vh) rotate(0deg); opacity: 1; }
+  to { transform: translateY(108vh) rotate(720deg); opacity: .85; }
+}
+
+/* ---------- O Clube ---------- */
+.mais-club {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.mais-club-crest {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #fff;
+}
+.mais-club-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.45;
+  min-width: 0;
+}
+.mais-club-info > strong { font-size: 1.05rem; }
+.mais-club-info > span { font-size: .92rem; color: var(--mais-muted); }
+.mais-titles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.mais-titles > span {
+  background: var(--mais-surface);
+  border: 1px solid var(--mais-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: .92rem;
+  color: var(--mais-text);
+}
+.mais-titles > span > strong {
+  color: var(--mais-red);
+  margin-right: 4px;
+}
+
+/* ---------- Assinatura (cartão escuro) ---------- */
+.mais-sub-card {
+  position: relative;
+  background: #17171c;
+  color: #fff;
+  border: 1px solid #2c2c34;
+  border-radius: var(--mais-radius);
+  padding: 20px;
+  overflow: hidden;
+}
+.mais-sub-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #d5001c 0 33%, #fff 33% 66%, #111 66%);
+}
+.mais-sub-soon {
+  display: inline-block;
+  background: #2c2c34;
+  color: #cfcfd6;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.mais-sub-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: .04em;
+  margin: 12px 0 2px;
+}
+.mais-sub-price {
+  font-size: 1.9rem;
+  font-weight: 900;
+  margin: 0;
+}
+.mais-sub-price > span { font-size: 1rem; font-weight: 500; color: #bbb; }
+.mais-sub-year { margin: 6px 0 0; color: #ddd; }
+.mais-sub-year > strong { color: #fff; }
+.mais-sub-save {
+  display: inline-block;
+  background: #e8112d;
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.mais-sub-note { color: #bbb; font-size: .88rem; margin: 12px 0 6px; }
+
+.mais-footer { margin-top: 2em; text-align: center; }
+
+@media (min-width: 560px) {
+  .mais-titles { grid-template-columns: repeat(3, 1fr); }
+}
