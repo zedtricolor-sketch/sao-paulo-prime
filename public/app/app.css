@@ -1062,3 +1062,38 @@ html.spp-theme-anim .app-drawer * {
 @media (prefers-reduced-motion: reduce) {
   .goal-santo, .goal-word { animation: none !important; }
 }
+
+/* ---------- topo (ajuste Zed 2026-12-11): logo redonda sem cantos,
+   nome empilhado, tema/hambúrguer discretos, foto maior à direita
+   com o nome do usuário embaixo ---------- */
+.app-header { gap: 8px; padding: calc(8px + var(--sat)) 12px 8px; align-items: center; }
+.app-logo {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: transparent; object-fit: cover;
+  transform: none; clip-path: none;
+  border: none; box-shadow: var(--elev-2);
+}
+.app-title { flex: 1; min-width: 0; line-height: 1.08; }
+.app-title-line {
+  display: block; font-size: 1.02rem; font-weight: 800;
+  letter-spacing: .06em; white-space: nowrap;
+}
+.app-title-prime { color: var(--red-text); letter-spacing: .34em; }
+.app-header .icon-btn { width: 38px; height: 38px; }
+.header-profile-btn {
+  flex: none; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--text); font: inherit;
+}
+.header-profile-btn .header-avatar {
+  width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  font-size: 17px; font-weight: 800; color: #fff;
+  background: linear-gradient(150deg, #d5001c, #7a0d08);
+  border: 2px solid rgba(255, 255, 255, .25);
+  box-shadow: var(--elev-2);
+}
+.header-user-name {
+  max-width: 64px; font-size: .66rem; font-weight: 700; line-height: 1.1;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
