@@ -68,7 +68,7 @@
 #screen-mais .news-card p { color: var(--mais-muted); }
 #screen-mais .news-card h3 { color: var(--mais-text); }
 #screen-mais .news-card .news-meta { color: var(--mais-muted); }
-#screen-mais .news-card .news-meta a { color: var(--mais-red); }
+#screen-mais .news-card .news-meta a { color: var(--mais-red); white-space: nowrap; }
 
 /* ---------- Mídia da notícia com fallback B-04 ----------
    Caixa 16:9 que nunca colapsa; gradiente determinístico
@@ -392,7 +392,6 @@
 }
 .mais-sub-note { color: #bbb; font-size: .88rem; margin: 12px 0 6px; }
 
-.mais-footer { margin-top: 2em; text-align: center; }
 
 @media (min-width: 560px) {
   .mais-titles { grid-template-columns: repeat(3, 1fr); }
