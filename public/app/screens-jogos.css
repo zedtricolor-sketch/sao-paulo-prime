@@ -1,11 +1,12 @@
 /* ============================================================
-   São Paulo Prime — screens-jogos.css (frente d, rodada 2)
-   Estilos novos da tela Jogos: escudos, selos Em casa/Fora,
-   resultado (Vitória/Empate/Derrota), tabela 13px com
-   escudos e sheet inferior de estatísticas.
-   Segue app.css (escuro, vermelho #c8102e, mobile-first).
-   NÃO redefine variáveis globais — só usa as de app.css.
-   Carregado por screens-jogos.js (o index.html não foi tocado).
+   São Paulo Prime — screens-jogos.css (rodada 2, retrabalho §B-09)
+   Jogos como centro de jogo: controle segmentado Jogos / Tabela /
+   Estatísticas, linhas agrupadas por data, tabela com cabeçalho
+   fixo + zona + forma, barras pareadas de estatísticas.
+   Tokens do novo sistema (§B-07/§B-08): --bg, --surface-1/2/3,
+   --text, --text-2, --text-3, --line, --red, --red-soft, --green.
+   Cada token tem fallback para as variáveis do app.css atual,
+   para a tela funcionar antes e depois do shell aplicar os tokens.
    ============================================================ */
 
 /* ---------- escudos ---------- */
@@ -25,8 +26,8 @@
   height: 26px;
   flex: none;
   border-radius: 50%;
-  background: #2c2c2c;
-  color: var(--white);
+  background: var(--surface-3, var(--surface-2, #2c2c2c));
+  color: var(--text);
   font-weight: 800;
   font-size: .68rem;
 }
@@ -43,57 +44,187 @@
   white-space: nowrap;
 }
 
-/* ---------- cartões de jogo ---------- */
-.jogos-card-top {
+/* ---------- controle segmentado (§B-09) ---------- */
+.jogos-seg {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  align-items: center;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-2, #ece8db);
+}
+.jogos-seg button {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2, var(--grey));
+  font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jogos-seg button[aria-selected="true"] {
+  background: var(--surface-3, var(--surface-2, #26262a));
+  color: var(--text);
+}
+.jogos-seg button:focus-visible {
+  outline: 2px solid var(--red-text, var(--red));
+  outline-offset: 2px;
+}
+.jogos-panel-in { animation: jogos-panel-in 300ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+@keyframes jogos-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jogos-panel-in { animation: none; }
+}
+
+.jogos-comp-filter { margin: 4px 0 8px; }
+
+/* ---------- linhas de jogo agrupadas por data ---------- */
+.jogos-date-head {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-2, var(--grey));
+}
+.jogos-date-head:first-of-type { margin-top: 8px; }
+
+.jogos-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  padding: 12px;
   margin-bottom: 8px;
+  background: var(--surface-1, var(--surface));
+  border: 1px solid var(--line, var(--border));
+  border-radius: 16px;
 }
-.jogos-home-badge { white-space: nowrap; }
-
-.jogos-teams {
+.jogos-row-status {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+  text-align: center;
+}
+.jogos-row-hour {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2, var(--grey));
+}
+.jogos-row-score {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.jogos-row-main { min-width: 0; }
+.jogos-row-teams {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  /* Nomes com reticências, sem cortar palavra no meio. */
-  overflow-wrap: break-word;
+  margin: 0 0 4px;
+  font-weight: 600;
 }
-.jogos-teams .vs { flex: none; }
-
-.jogos-upcoming .countdown { margin: 8px 0 0; }
-.jogos-venue { margin-top: 6px; }
-
-.jogos-score {
+.jogos-row-teams .vs { flex: none; color: var(--text-3, var(--muted)); }
+.jogos-row-meta {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 8px;
-  text-align: left;
-  margin: 4px 0;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-2, var(--grey));
 }
-.jogos-score strong {
-  font-size: 1.9rem;
-  flex: none;
+.jogos-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
 }
-
+.jogos-row-countdown {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2, var(--grey));
+  font-variant-numeric: tabular-nums;
+}
 .jogos-stats-btn { margin-top: 10px; }
+
+/* Linha ao vivo: borda esquerda vermelha + minuto pulsante. */
+.jogos-row.is-live {
+  border-left: 3px solid var(--red);
+  background: var(--red-soft, rgba(200, 16, 46, .08));
+}
+.jogos-row-minute {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--red-text, var(--red));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--green, #22c55e);
+  animation: jogos-live-pulse 1.6s infinite;
+}
+@keyframes jogos-live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .5); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
 
 /* Selos de resultado (ponto de vista do São Paulo) */
 .badge.jogos-win { background: #0d3a1a; color: #9fe8b4; }
-.badge.jogos-draw { background: #2c2c2c; color: var(--grey); }
+.badge.jogos-draw { background: var(--surface-3, #2c2c2c); color: var(--text-2, var(--grey)); }
 .badge.jogos-loss { background: #3a0d0d; color: #ffb3b3; }
 
-/* ---------- tabela (13px, com escudos) ---------- */
+/* ---------- tabela ---------- */
+.jogos-standings-wrap {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 16px;
+  background: var(--surface-1, var(--surface));
+}
 .jogos-standings {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 13px;
-  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.jogos-standings th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-1, var(--surface));
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3, var(--muted));
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 .jogos-standings th,
-.jogos-standings td { padding: 7px 6px; }
+.jogos-standings td {
+  padding: 10px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--line, var(--border));
+}
+.jogos-standings td.standings-team { text-align: left; font-weight: 600; }
 .jogos-standings .standings-team {
   display: flex;
   align-items: center;
@@ -105,10 +236,59 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Linha do São Paulo: fundo vermelho 10% + negrito. */
-.standings-table tr.spfc-row { background: rgba(200, 16, 46, .10); }
-.standings-table tr.spfc-row td { font-weight: 700; }
-.standings-table tr.spfc-row td:first-child { border-left: 3px solid var(--red); }
+/* Linha do São Paulo: tint vermelho + borda esquerda vermelha. */
+.standings-table tr.is-spfc {
+  background: var(--red-soft, rgba(200, 16, 46, .10));
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.standings-table tr.is-spfc td { font-weight: 700; }
+/* Linhas de zona: Libertadores (verde) / rebaixamento (vermelho). */
+.standings-table tr.jogos-zone-lib td:first-child { box-shadow: inset 3px 0 0 var(--green); }
+.standings-table tr.jogos-zone-rel td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+.standings-table tr.is-spfc.jogos-zone-lib td:first-child,
+.standings-table tr.is-spfc.jogos-zone-rel td:first-child { box-shadow: inset 3px 0 0 var(--red); }
+
+.jogos-form { display: inline-flex; gap: 4px; align-items: center; }
+.form-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.form-dot.jogos-form--w { background: var(--green, #22c55e); }
+.form-dot.jogos-form--d { background: var(--text-3, #8e8e96); }
+.form-dot.jogos-form--l { background: var(--red); }
+.jogos-zone-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 2px 0; }
+.jogos-zone-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.jogos-zone-swatch--lib { background: var(--green); }
+.jogos-zone-swatch--rel { background: var(--red); }
+
+/* ---------- segmento Estatísticas ---------- */
+.jogos-stats-label {
+  display: block;
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2, var(--grey));
+}
+.jogos-stats-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line, var(--border));
+  border-radius: 12px;
+  background: var(--surface-1, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.jogos-stats-body .jogos-sheet-teams { padding-right: 0; }
 
 /* ---------- sheet inferior de estatísticas ---------- */
 .jogos-sheet-overlay {
@@ -120,26 +300,30 @@
   align-items: flex-end;
   justify-content: center;
 }
+
 .jogos-sheet {
   position: relative;
   width: 100%;
   max-width: 720px;
   max-height: 82vh;
   overflow-y: auto;
-  background: var(--card);
-  border: 1px solid var(--card-border);
+  background: var(--surface-1, var(--surface));
+  border: 1px solid var(--line, var(--border));
   border-bottom: 0;
   border-radius: 16px 16px 0 0;
   padding: 20px 16px calc(24px + env(safe-area-inset-bottom));
   animation: jogos-sheet-in .25s ease-out;
 }
+
 @keyframes jogos-sheet-in {
   from { transform: translateY(24px); opacity: .6; }
   to { transform: translateY(0); opacity: 1; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .jogos-sheet { animation: none; }
 }
+
 .jogos-sheet-close {
   position: absolute;
   top: 10px;
@@ -147,12 +331,13 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--card-border);
-  background: var(--dark);
-  color: var(--white);
+  border: 1px solid var(--line, var(--border));
+  background: var(--surface-2, #232329);
+  color: var(--text);
   font-size: 1rem;
   cursor: pointer;
 }
+
 .jogos-sheet-body h4 { margin: 1.2em 0 .5em; font-size: 1.05rem; }
 .jogos-sheet-teams {
   display: flex;
@@ -164,7 +349,9 @@
   margin: 4px 0 8px;
   padding-right: 40px;
 }
+
 .jogos-sheet-teams strong { font-size: 1.6rem; white-space: nowrap; }
+
 .jogos-sheet-body .btn { margin-top: 14px; }
 
 .jogos-scorers {
@@ -172,11 +359,13 @@
   margin: 0;
   padding: 0;
 }
+
 .jogos-scorers li {
   padding: 6px 0;
-  border-bottom: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--line, var(--border));
   font-size: .95rem;
 }
+
 .jogos-scorers li:last-child { border-bottom: 0; }
 .jogos-scorer-clock {
   display: inline-block;
@@ -190,9 +379,10 @@
   justify-content: space-between;
   gap: 12px;
   font-weight: 700;
-  color: var(--grey);
+  color: var(--text-2, var(--grey));
   margin-bottom: 4px;
 }
+
 .jogos-stat { margin: 10px 0; }
 .jogos-stat-values {
   display: flex;
@@ -201,14 +391,16 @@
   font-weight: 700;
   margin-bottom: 4px;
 }
-.jogos-stat-label { color: var(--muted); font-weight: 600; }
+
+.jogos-stat-label { color: var(--text-2, var(--grey)); font-weight: 600; }
 .jogos-stat-bar {
   display: flex;
   height: 8px;
   border-radius: 999px;
   overflow: hidden;
-  background: #2c2c2c;
+  background: var(--surface-3, #2c2c2c);
 }
+
 .jogos-stat-fill { height: 100%; }
 .jogos-stat-fill--home { background: var(--red); }
-.jogos-stat-fill--away { background: #666; }
+.jogos-stat-fill--away { background: var(--text-3, #666); }
