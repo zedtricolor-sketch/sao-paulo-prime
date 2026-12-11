@@ -8,7 +8,7 @@
    fallback em gradiente determinístico (djb2 do título) + "SPFC";
    imagem quebrada some via onerror e o fallback aparece.
    Camada visual do Zed: reveal ao rolar, lift 3D, vidro líquido
-   nos chips, curtida local (localStorage, sem backend).
+   nos chips. Sem curtir/corações (rodada visual 2).
    Registra por cima do stub App.renderNoticias (app.js) via
    App.registerScreen — este arquivo deve ser carregado DEPOIS
    de app.js.
@@ -95,25 +95,6 @@
     return FB_GRADIENTS[djb2(String(title || 'SPFC')) % FB_GRADIENTS.length];
   }
 
-  /* ---------- curtidas locais (sem backend) ---------- */
-
-  var LIKE_KEY = 'spp-likes-v1';
-
-  function loadLikes() {
-    try {
-      var raw = window.localStorage.getItem(LIKE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) { return {}; }
-  }
-
-  function saveLikes(map) {
-    try { window.localStorage.setItem(LIKE_KEY, JSON.stringify(map)); } catch (e) { /* sem armazenamento: segue sem persistir */ }
-  }
-
-  function likeKey(item) {
-    return 'news-' + (item.id != null ? item.id : djb2(pick(item, 'headline', 'title') || ''));
-  }
-
   /* ---------- cards de notícia (B-04) ---------- */
 
   var CATEGORY_CHIPS = {
@@ -144,14 +125,6 @@
       out += '<span class="pinned-badge">Fixada</span>';
     }
     return out ? '<div class="news-cat-row">' + out + '</div>' : '';
-  }
-
-  function likeBtnHtml(item) {
-    var key = likeKey(item);
-    var liked = !!loadLikes()[key];
-    return '<button type="button" class="like-btn pressable' + (liked ? ' liked' : '') + '" data-like="' + esc(key) + '"' +
-      ' aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Curtir esta notícia">' +
-      '<span class="like-heart" aria-hidden="true">♥</span></button>';
   }
 
   function newsMediaHtml(item, kind) {
@@ -185,8 +158,7 @@
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
       meta += ' · <a class="news-read-link" href="' + esc(url) + '" target="_blank" rel="noopener">Ler a matéria&nbsp;↗</a>';
     }
-    return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span>' +
-      likeBtnHtml(item) + '</p>';
+    return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span></p>';
   }
 
   function newsCardHtml(item, featured) {
@@ -233,7 +205,7 @@
       rows + '</div>';
   }
 
-  /* ---------- reveal ao rolar + curtidas ---------- */
+  /* ---------- reveal ao rolar ---------- */
 
   var revealObserver = null;
 
@@ -257,40 +229,6 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     root.querySelectorAll('.reveal').forEach(function (n) { revealObserver.observe(n); });
-  }
-
-  // Explosão de coração: anel + partículas (só transform/opacity).
-  function burst(btn) {
-    if (reduceMotion()) return;
-    var old = btn.querySelector('.burst');
-    if (old) old.remove();
-    var burstEl = document.createElement('span');
-    burstEl.className = 'burst';
-    burstEl.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 6; i++) {
-      var p = document.createElement('i');
-      p.style.setProperty('--a', (i * 60) + 'deg');
-      burstEl.appendChild(p);
-    }
-    btn.appendChild(burstEl);
-    burstEl.addEventListener('animationend', function () { burstEl.remove(); });
-  }
-
-  function setupLikes(root) {
-    root.querySelectorAll('[data-like]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var key = btn.getAttribute('data-like');
-        var likes = loadLikes();
-        var liked = !likes[key];
-        if (liked) { likes[key] = true; } else { delete likes[key]; }
-        saveLikes(likes);
-        btn.classList.toggle('liked', liked);
-        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-        if (liked) burst(btn);
-      });
-    });
   }
 
   /* ---------- render ---------- */
@@ -324,7 +262,6 @@
       listEl.appendChild(temp.firstChild);
     }
     setupReveal(listEl);
-    setupLikes(listEl);
     var sentinel = listEl.parentNode ? listEl.parentNode.querySelector('.news-batch-sentinel') : null;
     var countEl = document.getElementById('noticias-count');
     if (countEl) {
