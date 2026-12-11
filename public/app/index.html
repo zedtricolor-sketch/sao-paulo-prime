@@ -26,8 +26,11 @@
 <body>
   <!-- ============ SPLASH ============
        Arte: logo branca oficial + estrela em SVG/CSS + faixa tricolor.
-       A foto do mascote Santo Paulo está publicada em
-       /images/santo-paulo.jpg e aparece animada no cabeçalho. -->
+       A foto do mascote Santo Paulo NÃO está publicada no repo
+       (o connector do GitHub não preserva bytes binários — a tentativa
+       gerou um arquivo corrompido e foi revertida). O cabeçalho usa a
+       foto quando existir em /images/santo-paulo.jpg e, sem ela, troca
+       automaticamente pelo motivo SVG estrela (onerror). -->
   <div id="splash" role="dialog" aria-label="Abertura do São Paulo Prime">
     <div class="splash-inner">
       <div class="splash-star" aria-hidden="true">
