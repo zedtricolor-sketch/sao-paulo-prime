@@ -1,0 +1,286 @@
+/* ============================================================
+   São Paulo Prime — screens-setoristas-mais.css (frente d)
+   Estilos das telas Setoristas e Mais.
+   Segue app.css (escuro, vermelho #c8102e, mobile-first).
+   NÃO redefine variáveis globais — só usa as de app.css.
+   ============================================================ */
+
+/* ---------- Setoristas: canais ---------- */
+.spp-channel-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.spp-channel-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 12px;
+  text-decoration: none;
+  color: var(--white);
+}
+a.spp-channel-card:hover { border-color: var(--red); }
+.spp-channel-card--nolink { cursor: default; }
+
+.spp-channel-avatar {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2a2a2a;
+  border: 2px solid var(--red);
+}
+.spp-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.spp-channel-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.spp-channel-info strong { font-size: 1rem; }
+.spp-channel-handle { color: var(--grey); font-size: .88rem; }
+.spp-channel-blurb { color: var(--muted); font-size: .85rem; }
+
+.spp-channel-open {
+  flex: none;
+  color: var(--grey);
+  font-size: .85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Setoristas: carrossel Netflix ---------- */
+.spp-carousel-title { font-size: 1rem; margin: 1.4em 0 .5em; }
+
+.spp-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.spp-carousel::-webkit-scrollbar { height: 6px; }
+.spp-carousel::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 999px; }
+
+.spp-video {
+  flex: 0 0 240px;
+  scroll-snap-align: start;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 0 0 10px;
+  text-align: left;
+  color: var(--white);
+  cursor: pointer;
+  font: inherit;
+  overflow: hidden;
+}
+.spp-video:hover { border-color: var(--red); }
+
+.spp-video-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #2a2a2a;
+}
+.spp-video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.spp-video-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+  background: rgba(0, 0, 0, .15);
+}
+
+.spp-video-title {
+  display: block;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 8px 10px 0;
+}
+.spp-video-meta {
+  display: block;
+  font-size: .8rem;
+  color: var(--muted);
+  padding: 4px 10px 0;
+}
+
+.spp-video-player {
+  flex: 0 0 320px;
+  scroll-snap-align: start;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+.spp-video-player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ---------- Mais: seções ---------- */
+.mais-section { margin-bottom: 8px; }
+.mais-section > h3 { margin-top: 1.6em; }
+.mais-section .news-card { margin-bottom: 10px; }
+
+.mais-fixtures { display: grid; gap: 10px; margin-bottom: 12px; }
+.mais-fixture { margin-bottom: 0; }
+.mais-fixture strong { display: block; font-size: 1.05rem; }
+.mais-fixture span { display: block; margin-top: 2px; }
+
+/* ---------- Mais: formulários ---------- */
+.mais-field {
+  display: block;
+  margin-bottom: 12px;
+}
+.mais-field > span {
+  display: block;
+  font-size: .9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.mais-field input[type="text"],
+.mais-field select,
+.mais-field textarea {
+  width: 100%;
+  background: var(--dark);
+  color: var(--white);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1rem;
+}
+.mais-field input:focus,
+.mais-field select:focus,
+.mais-field textarea:focus {
+  outline: 2px solid var(--red);
+  outline-offset: 1px;
+  border-color: var(--red);
+}
+.mais-field textarea { resize: vertical; min-height: 72px; }
+
+.mais-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.mais-slot { display: block; }
+.mais-slot > span {
+  display: block;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--grey);
+  margin-bottom: 4px;
+}
+.mais-slot select {
+  width: 100%;
+  background: var(--dark);
+  color: var(--white);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 9px 8px;
+  font: inherit;
+  font-size: .92rem;
+}
+.mais-slot select:focus { outline: 2px solid var(--red); border-color: var(--red); }
+
+/* ---------- Mais: escalações salvas ---------- */
+.mais-lineup p { margin: .6em 0; color: var(--grey); }
+
+/* ---------- Mais: fórum ---------- */
+.forum-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.forum-chip--active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.forum-topic h4 { margin: .6em 0 .3em; }
+.forum-topic-title {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: var(--white);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 3px;
+}
+.forum-topic-title:hover { color: #ffd9de; }
+.forum-topic p { margin: .4em 0; color: var(--grey); }
+.forum-topic-detail h4 { margin: .8em 0 .4em; font-size: 1.15rem; }
+.forum-topic-detail > p { color: var(--grey); }
+.forum-topic-edit,
+.forum-post-edit { margin-top: 12px; }
+.forum-post p:first-child { margin-top: 0; }
+
+/* ---------- Mais: comunidade (WhatsApp fechado) ---------- */
+[data-community] .card p:first-child { margin-top: 0; }
+.mais-report-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.mais-report-form label { flex: 1; min-width: 160px; }
+.mais-report-form select {
+  width: 100%;
+  background: var(--dark);
+  color: var(--white);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 8px;
+  font: inherit;
+  margin-top: 4px;
+}
+
+@media (min-width: 560px) {
+  .spp-video { flex-basis: 280px; }
+  .spp-video-player { flex-basis: 420px; }
+}
