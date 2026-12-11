@@ -36,7 +36,7 @@
     .back { display:inline-block; margin-top:24px; color:#ddd; }
     footer { color:#999; font-size:.85rem; margin-top:28px; text-align:center; }
   </style>
-  <script src="/js/sbClient.min.js"></script>
+  <script src="/js/supabase.min.js"></script>
   <script src="/js/diag.js" defer></script>
   <!-- Biblioteca Supabase hospedada no próprio site: carrega de forma síncrona
        ANTES do script de login, então window.supabase já existe quando o código roda. -->
@@ -103,11 +103,11 @@
     // no estado honesto "em configuração" e NADA finge que logou.
     // A chave service_role NUNCA vai para o site.
     window.SPP_CONFIG = {
-      supabaseUrl: "https://sldwwwbghyalxukpsqms.sbClient.co",
+      supabaseUrl: "https://sldwwwbghyalxukpsqms.supabase.co",
       supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsZHd3d2JnaHlhbHh1a3BzcW1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTQzNTEsImV4cCI6MjExMjQ5MDM1MX0.mRRQchYOeWsGR361KBRmOm46ocT6DkNtLqRAuWKPOMw"
     };
     // E-mails com direito a admin (a checagem que vale é profiles.is_admin
-    // no banco — ver sbClient/schema.sql; esta lista só rotula a tela).
+    // no banco — ver supabase/schema.sql; esta lista só rotula a tela).
     const ADMIN_EMAILS = ["zedtricolor@gmail.com"];
 
     const cfg = window.SPP_CONFIG;
