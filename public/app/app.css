@@ -1019,7 +1019,7 @@ html.spp-theme-anim .app-drawer * {
 .goal-overlay {
   position: fixed; inset: 0; z-index: 120;
   display: grid; place-items: center; cursor: pointer;
-  background: radial-gradient(70% 55% at 50% 42%, rgba(213, 0, 28, .38), rgba(5, 5, 8, .88) 72%);
+  background: radial-gradient(75% 58% at 50% 42%, rgba(160, 8, 24, .55), rgba(5, 5, 8, .96) 74%);
   animation: splash-in .25s ease-out;
   overflow: hidden;
 }
