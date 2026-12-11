@@ -1,21 +1,37 @@
 /* ============================================================
-   São Paulo Prime — screens-setoristas.js (frente d)
+   São Paulo Prime — screens-setoristas.js (frente d, rodada 2)
    Tela Setoristas: galerias YouTube, X e Instagram.
    Registra por cima do stub em app.js via App.registerScreen.
-   Carregar DEPOIS de app.js (ver INTEGRATION.md).
+   Carregar DEPOIS de app.js.
 
    Dados: SÓ seed.json (App.data.loadSeed()) — nada inventado.
-   - YouTube: canais + vídeos do seed (media.channels / media.videos).
-     Thumbnail do seed; ao tocar, embed OFICIAL do YouTube
-     (youtube-nocookie.com/embed) assistível dentro do app.
-   - X: perfis do seed; a prévia de posts NÃO é embutida — o X
-     retornou 429 nos testes — o toque abre o perfil no X.
-   - Instagram: perfis do seed, São Paulo Prime primeiro; o toque
-     abre o perfil fora do app. O perfil "São Paulo Prime" não tem
-     profileUrl no seed: o card fica sem link e avisa isso.
+   - YouTube: canais + vídeos do seed (media.channels /
+     media.videos). Thumbnail do seed; ao tocar, embed OFICIAL
+     do YouTube (youtube-nocookie.com/embed) assistível
+     dentro do app. Vídeos deduplicados por videoId E por
+     título normalizado (o mesmo vídeo republicado em dois
+     canais aparece uma só vez).
+   - X: perfis do seed; a prévia de posts NÃO é embutida —
+     card limpo "ver no X" com link para o perfil.
+   - Instagram: perfis do seed, São Paulo Prime primeiro.
+     O handle do São Paulo Prime é @saopauloprime.app
+     (https://www.instagram.com/saopauloprime.app/).
+   - Exposto como App.renderSetoristas / window.renderSetoristas
+     (renderSetoristas(container, ctx)) para a tela Mais poder
+     embutir a galeria.
+   Estilos próprios em screens-setoristas.css, carregado por aqui.
    ============================================================ */
 (function () {
   'use strict';
+
+  function ensureStylesheet() {
+    if (document.getElementById('spp-css-setoristas')) return;
+    var link = document.createElement('link');
+    link.id = 'spp-css-setoristas';
+    link.rel = 'stylesheet';
+    link.href = './screens-setoristas.css';
+    document.head.appendChild(link);
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -33,6 +49,29 @@
   function initials(name) {
     return String(name || '?').trim().split(/\s+/).slice(0, 2)
       .map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+  }
+
+  function normTitle(title) {
+    return String(title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  /* Correção do handle do São Paulo Prime no Instagram:
+     o seed traz @saopauloprime sem link; o perfil certo é
+     @saopauloprime.app (ver patch de dados da rodada 2). */
+  function fixChannel(ch) {
+    if (ch && ch.key === 'instagram:saopauloprime') {
+      return {
+        key: ch.key,
+        platform: ch.platform,
+        name: ch.name || 'São Paulo Prime',
+        handle: '@saopauloprime.app',
+        profileUrl: 'https://www.instagram.com/saopauloprime.app/',
+        avatarUrl: ch.avatarUrl || null,
+        blurb: ch.blurb || null
+      };
+    }
+    return ch;
   }
 
   function avatarHtml(ch, cls) {
@@ -59,8 +98,7 @@
         'rel="noopener noreferrer">' + inner +
         '<span class="spp-channel-open">' + esc(opts.openLabel || 'Abrir') + ' ↗</span></a>';
     }
-    return '<div class="spp-channel-card spp-channel-card--nolink">' + inner +
-      '<span class="spp-channel-open muted small">Link do perfil não registrado no seed</span></div>';
+    return '<div class="spp-channel-card spp-channel-card--nolink">' + inner + '</div>';
   }
 
   function videoThumb(v) {
@@ -76,12 +114,38 @@
     '</button>';
   }
 
-  App.registerScreen('setoristas', async function (el) {
+  // Deduplica por videoId e por título normalizado (mesmo vídeo
+  // republicado em canais diferentes). Mantém a primeira ocorrência.
+  function dedupeVideos(videos) {
+    var seenIds = {};
+    var seenTitles = {};
+    var out = [];
+    videos.forEach(function (v) {
+      if (!v || !v.videoId) return;
+      var titleKey = normTitle(v.title);
+      if (seenIds[v.videoId]) return;
+      if (titleKey && seenTitles[titleKey]) return;
+      seenIds[v.videoId] = true;
+      if (titleKey) seenTitles[titleKey] = true;
+      out.push(v);
+    });
+    return out;
+  }
+
+  async function renderSetoristas(el, ctx) {
+    ensureStylesheet();
+    if (!el) return;
     el.innerHTML = '<h2>Setoristas</h2><div class="loading">Carregando setoristas…</div>';
-    var seed = await App.data.loadSeed();
+    var seed;
+    try {
+      seed = await App.data.loadSeed();
+    } catch (err) {
+      el.innerHTML = '<h2>Setoristas</h2><div class="notice error">Não foi possível carregar os dados. Verifique a conexão e tente novamente.</div>';
+      return;
+    }
     var media = (seed && seed.media) || {};
-    var channels = Array.isArray(media.channels) ? media.channels : [];
-    var videos = Array.isArray(media.videos) ? media.videos : [];
+    var channels = (Array.isArray(media.channels) ? media.channels : []).map(fixChannel);
+    var videos = dedupeVideos(Array.isArray(media.videos) ? media.videos : []);
 
     var yt = channels.filter(function (c) { return c.platform === 'youtube'; });
     var x = channels.filter(function (c) { return c.platform === 'x'; });
@@ -100,8 +164,8 @@
     /* ---- YouTube ---- */
     html += '<h3>YouTube</h3>';
     if (!yt.length && !videos.length) {
-      html += '<div class="empty-state"><b>Nenhum canal de YouTube no seed</b>' +
-        'Nenhum canal foi registrado na extração do protótipo.</div>';
+      html += '<div class="empty-state"><b>Nenhum canal de YouTube disponível</b>' +
+        'Nenhum canal disponível no momento.</div>';
     } else {
       html += '<div class="spp-channel-list">' +
         yt.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir canal' }); }).join('') +
@@ -122,38 +186,35 @@
           orphanVideos.map(videoThumb).join('') + '</div>';
       }
       if (!videos.length) {
-        html += '<div class="empty-state"><b>Sem vídeos no seed</b>' +
-          'Os canais estão listados acima, mas nenhum vídeo foi registrado.</div>';
+        html += '<div class="empty-state"><b>Sem vídeos no momento</b>' +
+          'Os canais estão listados acima.</div>';
       }
     }
 
-    /* ---- X ---- */
+    /* ---- X: card limpo, sem prévia embutida ---- */
     html += '<h3>X (Twitter)</h3>' +
-      '<div class="notice">A prévia de posts do X não é embutida no app ' +
-      '(o X retornou erro 429 nos testes). Toque no perfil para abrir no X.</div>';
+      '<p class="muted small">Acompanhe os setoristas no X.</p>';
     if (!x.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de X no seed</b>' +
-        'Nenhum perfil foi registrado na extração do protótipo.</div>';
+      html += '<div class="empty-state"><b>Nenhum perfil de X disponível</b>' +
+        'Nenhum perfil disponível no momento.</div>';
     } else {
       html += '<div class="spp-channel-list">' +
-        x.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir no X' }); }).join('') +
+        x.map(function (ch) { return channelCard(ch, { openLabel: 'Ver no X' }); }).join('') +
         '</div>';
     }
 
     /* ---- Instagram ---- */
     html += '<h3>Instagram</h3>';
     if (!ig.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de Instagram no seed</b>' +
-        'Nenhum perfil foi registrado na extração do protótipo.</div>';
+      html += '<div class="empty-state"><b>Nenhum perfil de Instagram disponível</b>' +
+        'Nenhum perfil disponível no momento.</div>';
     } else {
       html += '<div class="spp-channel-list">' +
         ig.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir no Instagram' }); }).join('') +
         '</div>';
     }
 
-    html += '<p class="muted small">Fonte: seed extraído do protótipo em ' +
-      esc((seed && seed.generated_at) ? fmtDate(seed.generated_at) : '10/dez/2026') +
-      '. Canais e vídeos podem estar desatualizados até o próximo refresh.</p>';
+    html += '<p class="muted small">Canais e vídeos podem estar desatualizados até a próxima atualização.</p>';
 
     el.innerHTML = html;
 
@@ -174,5 +235,10 @@
         'allowfullscreen loading="lazy"></iframe>';
       btn.replaceWith(frame);
     };
-  });
+  }
+
+  // Exposto para a tela Mais embutir a galeria: renderSetoristas(container, ctx).
+  App.renderSetoristas = renderSetoristas;
+  window.renderSetoristas = renderSetoristas;
+  App.registerScreen('setoristas', renderSetoristas);
 })();
