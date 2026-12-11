@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v5';
+const CACHE = 'sp-prime-v6';
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
@@ -32,9 +32,35 @@ const SHELL = [
   '/icons/icon-512.jpg',
 ];
 
+function contentType(res) {
+  return (res.headers.get('content-type') || '').toLowerCase();
+}
+
+// Só cacheia resposta que é de verdade o que o URL promete: o
+// fallback SPA do Cloudflare responde 200 text/html para arquivo
+// inexistente, então res.ok sozinho NÃO basta.
+function isCacheableResponse(path, res) {
+  if (!res || !res.ok) return false;
+  var type = contentType(res);
+  if (path.endsWith('.jpg') || path.endsWith('.jpeg') || path.endsWith('.png') ||
+      path.endsWith('.webp') || path.endsWith('.gif') || path.endsWith('.svg')) {
+    return type.indexOf('image/') === 0;
+  }
+  if (path.endsWith('.js')) return type.indexOf('javascript') !== -1 || type.indexOf('ecmascript') !== -1;
+  if (path.endsWith('.css')) return type.indexOf('text/css') === 0;
+  if (path.endsWith('.json') || path.endsWith('.webmanifest')) return type.indexOf('json') !== -1;
+  return type.indexOf('text/html') === 0;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).catch(() => {})
+    caches.open(CACHE).then((cache) =>
+      Promise.all(SHELL.map((path) =>
+        fetch(path).then((res) => {
+          if (isCacheableResponse(path, res)) return cache.put(path, res);
+        }).catch(() => {})
+      ))
+    ).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -45,39 +71,51 @@ self.addEventListener('activate', (event) => {
       Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
     )
   );
-  self.clients.claim();
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  const path = new URL(request.url).pathname;
-  // /login.html NUNCA é cacheado nem servido do cache (ver regra acima).
-  if (path === '/login.html') return;
-  // Imagens: cache primeiro, rede como fallback.
+  const url = new URL(request.url);
+  const path = url.pathname;
+  // Login NUNCA é cacheado nem servido do cache (ver regra acima).
+  if (path === '/login.html' || path === '/login') return;
+
+  // Imagens: cache primeiro, rede como fallback — mas só entra no
+  // cache o que for imagem de verdade (content-type image/* ou
+  // resposta opaca de CDN externo). HTML do fallback SPA sob URL
+  // de imagem nunca é guardado; se um cache antigo tiver um, ele
+  // é descartado e a rede responde.
   if (request.destination === 'image') {
-    event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((res) => {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
-            return res;
-          })
-      )
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(request);
+      if (hit && (hit.type === 'opaque' || contentType(hit).indexOf('image/') === 0)) {
+        return hit;
+      }
+      if (hit) await cache.delete(request).catch(() => {});
+      const res = await fetch(request);
+      if (res.type === 'opaque' || (res.ok && contentType(res).indexOf('image/') === 0)) {
+        cache.put(request, res.clone()).catch(() => {});
+      }
+      return res;
+    })());
     return;
   }
-  // Shell / navegação: rede primeiro, cache como fallback offline.
+
+  // Shell / navegação / seed.json: rede primeiro (notícia nunca
+  // vem velha do precache), cache só como fallback offline e só
+  // com resposta validada.
   event.respondWith(
     fetch(request)
       .then((res) => {
         const cacheable =
           path === '/' || path === '/index.html' || path === '/manifest.webmanifest' ||
           path === '/app/' || path === '/app/index.html' ||
-          (path.startsWith('/app/') && (path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.json')));
-        if (cacheable) {
+          (path.startsWith('/app/') && (path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.json'))) ||
+          path === '/js/supabase.min.js' || path === '/icons/icon-512.jpg';
+        if (cacheable && isCacheableResponse(path, res)) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(request, copy)).catch(() => {});
         }
