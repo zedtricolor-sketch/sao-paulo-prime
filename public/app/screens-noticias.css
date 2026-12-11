@@ -81,7 +81,7 @@
    integrador — as definições locais foram removidas): o fundo
    #0a0a0c fica distante, os cards flutuam com sombras em
    camadas. As regras globais de .reveal / .pressable /
-   .like-btn / .burst vivem em screens-home.css (também
+   vivem em screens-home.css (também
    carregado no index.html). */
 
 /* Liquid Glass com parcimônia: só nos chips de filtro (não
@@ -116,4 +116,23 @@
   border-color: var(--line);
   -webkit-backdrop-filter: none; backdrop-filter: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), var(--elev-1);
+}
+
+/* ---------- rodada visual 2: ritmo + 3D ----------
+   Menos ar morto entre título, filtros e lista; cards com
+   elevação forte dos tokens globais (base dos cards vive em
+   screens-home.css — aqui só a camada desta tela). */
+#screen-noticias .spp-updated { margin: 0 0 2px; }
+#screen-noticias .filter-chips { margin: 8px 0 10px; gap: 6px; }
+#screen-noticias .noticias-count { margin: 0 0 8px; }
+#screen-noticias .noticias-list { gap: 10px; }
+#screen-noticias .news-hero,
+#screen-noticias .news-row {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-2);
+}
+#screen-noticias .f-chip {
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+}
+#screen-noticias .f-chip.active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), var(--elev-2);
 }
