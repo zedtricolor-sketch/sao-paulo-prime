@@ -140,25 +140,6 @@
     return FB_GRADIENTS[djb2(String(title || 'SPFC')) % FB_GRADIENTS.length];
   }
 
-  /* ---------- curtidas locais (sem backend) ---------- */
-
-  var LIKE_KEY = 'spp-likes-v1';
-
-  function loadLikes() {
-    try {
-      var raw = window.localStorage.getItem(LIKE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) { return {}; }
-  }
-
-  function saveLikes(map) {
-    try { window.localStorage.setItem(LIKE_KEY, JSON.stringify(map)); } catch (e) { /* sem armazenamento: segue sem persistir */ }
-  }
-
-  function likeKey(item) {
-    return 'news-' + (item.id != null ? item.id : djb2(pick(item, 'headline', 'title') || ''));
-  }
-
   /* ---------- cards de notícia (B-04) ---------- */
 
   var CATEGORY_CHIPS = {
@@ -181,14 +162,6 @@
       out += '<span class="pinned-badge">Fixada</span>';
     }
     return out ? '<div class="news-cat-row">' + out + '</div>' : '';
-  }
-
-  function likeBtnHtml(item) {
-    var key = likeKey(item);
-    var liked = !!loadLikes()[key];
-    return '<button type="button" class="like-btn pressable' + (liked ? ' liked' : '') + '" data-like="' + esc(key) + '"' +
-      ' aria-pressed="' + (liked ? 'true' : 'false') + '" aria-label="Curtir esta notícia">' +
-      '<span class="like-heart" aria-hidden="true">♥</span></button>';
   }
 
   // Caixa de mídia: a imagem cobre a caixa; sem imageUrl (ou se ela
@@ -224,8 +197,7 @@
     if (isUsableImg(url) || (typeof url === 'string' && /^https?:\/\//i.test(url))) {
       meta += ' · <a class="news-read-link" href="' + esc(url) + '" target="_blank" rel="noopener">Ler a matéria&nbsp;↗</a>';
     }
-    return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span>' +
-      likeBtnHtml(item) + '</p>';
+    return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span></p>';
   }
 
   function newsCardHtml(item, featured) {
@@ -385,11 +357,11 @@
         '<p class="video-card-meta">' + esc(v.channelName || '') + '</p></div></article>';
     }).join('');
     return '<div class="video-carousel-wrap home-section" id="home-videos">' +
-      sectionHeadHtml('Vídeos dos setoristas', 'setoristas', 'Ver tudo') +
+      sectionHeadHtml('YOUTUBE', 'setoristas', 'Ver tudo', 'youtube') +
       '<div class="video-carousel" role="list">' + cards + '</div></div>';
   }
 
-  /* ---------- reveal ao rolar + curtidas + parallax do hero ---------- */
+  /* ---------- reveal ao rolar + parallax do hero ---------- */
 
   var revealObserver = null;
   var parallaxRaf = null;
@@ -412,40 +384,6 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     root.querySelectorAll('.reveal').forEach(function (n) { revealObserver.observe(n); });
-  }
-
-  // Explosão de coração: anel + partículas (só transform/opacity).
-  function burst(btn) {
-    if (reduceMotion()) return;
-    var old = btn.querySelector('.burst');
-    if (old) old.remove();
-    var burstEl = document.createElement('span');
-    burstEl.className = 'burst';
-    burstEl.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 6; i++) {
-      var p = document.createElement('i');
-      p.style.setProperty('--a', (i * 60) + 'deg');
-      burstEl.appendChild(p);
-    }
-    btn.appendChild(burstEl);
-    burstEl.addEventListener('animationend', function () { burstEl.remove(); });
-  }
-
-  function setupLikes(root) {
-    root.querySelectorAll('[data-like]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var key = btn.getAttribute('data-like');
-        var likes = loadLikes();
-        var liked = !likes[key];
-        if (liked) { likes[key] = true; } else { delete likes[key]; }
-        saveLikes(likes);
-        btn.classList.toggle('liked', liked);
-        btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
-        if (liked) burst(btn);
-      });
-    });
   }
 
   // Parallax sutil do hero: só transform, com rAF, pausado fora da aba.
@@ -567,16 +505,31 @@
 
   /* ---------- vitrine da Home: seções de todas as áreas ---------- */
 
-  function sectionHeadHtml(title, gotoName, label) {
-    return '<div class="section-head home-section-head"><h2>' + esc(title) + '</h2>' +
+  /* Fronteira de seção (rodada visual 2): faixa/card próprio com
+     ícone em chip, título forte, filete tricolor fino e "Ver tudo"
+     consistente — rolando, fica óbvio onde uma seção começa. */
+  var SECTION_ICONS = {
+    noticias: '<path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5zM8 8.5h8M8 12h8M8 15.5h5"/>',
+    youtube: '<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.8v4.4L14.5 12z" fill="currentColor" stroke="none"/>',
+    jogos: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2 14.6 10v3.1L12 15l-2.6-1.9V10zM12 3.5v4.7M15.9 5.6l-1.3 4.4M20.5 9.4l-4.3.9M8.1 5.6l1.3 4.4M3.5 9.4l4.3.9"/>',
+    escalacao: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M12 4.5v15M12 12m-2.8 0a2.8 2.8 0 1 0 5.6 0 2.8 2.8 0 1 0-5.6 0"/>',
+    forum: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+    comunidade: '<path d="M21 12a9 9 0 1 1-4.4-7.6L21 3l-1.2 4.1c.8 1.4 1.2 3 1.2 4.9z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 3 1.5c-.3 1.7-1.7 2.5-3.5 2.3C9.6 17.1 6.9 14.4 6.2 9.5 6 7.7 6.8 6.3 8.5 6l1.5 3z"/>',
+    cotia: '<path d="M12 21v-8"/><path d="M12 13c0-3.5-2.8-6-7-6 0 4.2 2.5 7 7 6z"/><path d="M12 11c0-3.2 2.5-5.5 6.5-5.5 0 3.9-2.3 6.5-6.5 5.5z"/>',
+    feminino: '<circle cx="12" cy="8" r="4.5"/><path d="M12 12.5V21M8.5 17.5h7"/>',
+    politica: '<path d="M4 21h16M5 21V10M9.5 21V10M14.5 21V10M19 21V10M3 10l9-6 9 6z"/>',
+    elenco: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 14.9c2 .7 3.2 2.5 3.2 5.1"/>',
+    ingressos: '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+    historia: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M12 7l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 9.3 11 9z"/>'
+  };
+  function sectionHeadHtml(title, gotoName, label, icon) {
+    var ic = SECTION_ICONS[icon] || SECTION_ICONS.noticias;
+    return '<div class="section-head home-section-head">' +
+      '<span class="section-chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span>' +
+      '<h2>' + esc(title) + '</h2>' +
       (gotoName ? '<a class="see-all" href="#/' + esc(gotoName) + '" data-goto="' + esc(gotoName) + '">' +
-        esc(label || 'Ver tudo') + ' <span aria-hidden="true">›</span></a>' : '') + '</div>';
-  }
-
-  function money(value) {
-    var n = Number(value);
-    if (!isFinite(n)) return '';
-    return 'R$ ' + n.toFixed(2).replace('.', ',');
+        esc(label || 'Ver tudo') + ' <span aria-hidden="true">›</span></a>' : '') +
+      '<span class="section-filete" aria-hidden="true"></span></div>';
   }
 
   function lineupDraftCount() {
@@ -614,7 +567,7 @@
       '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
   }
 
-  function universeSectionHtml(title, subtitle, section) {
+  function universeSectionHtml(title, subtitle, section, icon) {
     var items = section && Array.isArray(section.items) ? section.items.slice() : [];
     items.sort(function (a, b) {
       return new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime();
@@ -640,7 +593,7 @@
         '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
     }
     return '<section class="home-section" aria-label="' + esc(title) + '">' +
-      sectionHeadHtml(title, 'mais', 'Ver tudo') + body + '</section>';
+      sectionHeadHtml(title, 'mais', 'Ver tudo', icon) + body + '</section>';
   }
 
   var FORUM_CATEGORIES = {
@@ -678,7 +631,7 @@
         var meta = [FORUM_CATEGORIES[topic.category] || 'Geral',
           topic.created_at ? relTime(topic.created_at) : '',
           replies + (replies === 1 ? ' resposta' : ' respostas')].filter(Boolean).join(' · ');
-        return '<a class="home-topic pressable" href="#/mais" data-goto="mais">' +
+        return '<a class="home-topic pressable" href="#/forum" data-goto="forum">' +
           '<strong class="clamp-2">' + esc(topic.title || 'Tópico sem título') + '</strong>' +
           '<span>' + esc(meta) + (topic.is_pinned ? ' · Fixado' : '') +
           (topic.is_closed ? ' · Fechado' : '') + '</span></a>';
@@ -687,6 +640,184 @@
       /* Sem sessão/tabela: a chamada estática do fórum permanece. */
     }
   }
+
+  /* ---------- Onde assistir + compartilhar o card do jogo ----------
+     Campo esperado no seed (preenchido pelo refresh, frente
+     separada): home.nextMatch.broadcasters = [{name, type}] com
+     type em "aberta" | "fechada" | "streaming". Aceita também
+     fixtures.upcoming[0].broadcasters. Sem dado: "Transmissão a
+     confirmar" — nunca inventar canal. */
+  var BROADCASTER_TYPES = {
+    aberta: 'TV aberta', fechada: 'TV fechada', streaming: 'Streaming'
+  };
+  function broadcastersOf(seed, next) {
+    var list = next && Array.isArray(next.broadcasters) ? next.broadcasters : null;
+    if ((!list || !list.length) && seed && seed.fixtures &&
+        Array.isArray(seed.fixtures.upcoming) && seed.fixtures.upcoming[0]) {
+      list = seed.fixtures.upcoming[0].broadcasters;
+    }
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (b) {
+      return b && typeof b.name === 'string' && b.name.trim();
+    }).map(function (b) {
+      return { name: b.name.trim(), type: BROADCASTER_TYPES[b.type] ? b.type : null };
+    });
+  }
+  function broadcastersHtml(seed, next) {
+    var list = broadcastersOf(seed, next);
+    var body;
+    if (!list.length) {
+      body = '<span class="home-broadcast-tbd">Transmissão a confirmar</span>';
+    } else {
+      body = list.map(function (b) {
+        return '<span class="home-broadcast-chip"><strong>' + esc(b.name) + '</strong>' +
+          (b.type ? '<small>' + esc(BROADCASTER_TYPES[b.type]) + '</small>' : '') + '</span>';
+      }).join('');
+    }
+    return '<div class="home-broadcast"><span class="home-broadcast-label">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8.5 3.5 12 7l3.5-3.5"/></svg>' +
+      'Onde assistir</span><span class="home-broadcast-list">' + body + '</span></div>';
+  }
+
+  /* Desenho do card compartilhável do jogo — função ISOLADA e
+     reutilizável (motor canvas): recebe os dados do jogo e devolve
+     um <canvas> 1080x1350. Se o worker da escalação entregar um
+     helper comum de canvas, o integrador troca só esta função.
+     Mora em screens-home.js como drawMatchCardCanvas (exposta em
+     App.drawMatchCardCanvas). */
+  function loadCrestImage(name) {
+    return new Promise(function (resolve) {
+      var url = CRESTS[name];
+      if (!url) { resolve(null); return; }
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = url;
+    });
+  }
+  function drawMatchCardCanvas(data) {
+    var W = 1080, H = 1350;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    // Fundo escuro com brilho vermelho + faixa tricolor no topo.
+    ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W / 2, 430, 60, W / 2, 430, 640);
+    glow.addColorStop(0, 'rgba(213,0,28,.42)');
+    glow.addColorStop(1, 'rgba(213,0,28,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#d5001c'; ctx.fillRect(0, 0, W / 3, 16);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(W / 3, 0, W / 3, 16);
+    ctx.fillStyle = '#16161a'; ctx.fillRect(2 * W / 3, 0, W / 3, 16);
+    ctx.textAlign = 'center';
+    // Marca
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 54px Archivo, Arial, sans-serif';
+    ctx.fillText('SÃO PAULO ', W / 2 - 78, 128);
+    var wBrand = ctx.measureText('SÃO PAULO ').width;
+    ctx.fillStyle = '#ff3b30'; ctx.textAlign = 'left';
+    ctx.fillText('PRIME', W / 2 - 78 + wBrand, 128);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,.72)';
+    ctx.font = '600 30px Archivo, Arial, sans-serif';
+    ctx.fillText('A casa da torcida tricolor', W / 2, 176);
+    // Competição
+    ctx.fillStyle = '#ff6b61';
+    ctx.font = '800 34px Archivo, Arial, sans-serif';
+    ctx.fillText(String(data.competition || 'PRÓXIMO JOGO').toUpperCase(), W / 2, 300);
+    // Escudos / códigos
+    function crest(x, img, code, isSpfc) {
+      ctx.beginPath(); ctx.arc(x, 500, 128, 0, Math.PI * 2);
+      ctx.fillStyle = isSpfc ? '#8f0d18' : '#26262a'; ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+      if (img) {
+        ctx.save(); ctx.beginPath(); ctx.arc(x, 500, 118, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, x - 118, 382, 236, 236); ctx.restore();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 58px Archivo, Arial, sans-serif';
+        ctx.fillText(code, x, 522);
+      }
+    }
+    crest(300, data.homeCrest, data.homeCode, data.homeTeam === 'São Paulo');
+    crest(780, data.awayCrest, data.awayCode, data.awayTeam === 'São Paulo');
+    ctx.fillStyle = '#ff3b30';
+    ctx.font = '800 72px Archivo, Arial, sans-serif';
+    ctx.fillText('×', W / 2, 528);
+    // Confronto
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 62px Archivo, Arial, sans-serif';
+    ctx.fillText(data.homeTeam + ' × ' + data.awayTeam, W / 2, 740);
+    ctx.font = '600 40px Archivo, Arial, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    if (data.when) ctx.fillText(data.when, W / 2, 820);
+    if (data.venue) ctx.fillText(data.venue, W / 2, 884);
+    // Onde assistir
+    ctx.fillStyle = '#ff6b61';
+    ctx.font = '800 30px Archivo, Arial, sans-serif';
+    ctx.fillText('ONDE ASSISTIR', W / 2, 1006);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 42px Archivo, Arial, sans-serif';
+    ctx.fillText(data.broadcast || 'Transmissão a confirmar', W / 2, 1070);
+    // Rodapé com link
+    ctx.fillStyle = 'rgba(255,255,255,.10)';
+    ctx.fillRect(90, 1160, W - 180, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 40px Archivo, Arial, sans-serif';
+    ctx.fillText('saopauloprime.pages.dev', W / 2, 1246);
+    ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.font = '500 27px Archivo, Arial, sans-serif';
+    ctx.fillText('App de torcedores, não oficial', W / 2, 1296);
+    return canvas;
+  }
+  App.drawMatchCardCanvas = drawMatchCardCanvas;
+  function shareMatchCard(seed, next, btn) {
+    var homeTeam = pick(next, 'homeTeam', 'home_team') || '';
+    var awayTeam = pick(next, 'awayTeam', 'away_team') || '';
+    var list = broadcastersOf(seed, next);
+    var broadcast = list.length
+      ? list.map(function (b) { return b.name; }).join(' · ') : '';
+    var when = fmtDateTimeBRT(pick(next, 'startsAt', 'starts_at'));
+    var venue = pick(next, 'venue', 'venue') || '';
+    var text = homeTeam + ' × ' + awayTeam +
+      (when ? ' — ' + when : '') + (venue ? ', ' + venue : '') +
+      (broadcast ? '. Onde assistir: ' + broadcast : '') +
+      '. Acompanhe no São Paulo Prime: https://saopauloprime.pages.dev';
+    if (btn) { btn.disabled = true; }
+    Promise.all([loadCrestImage(homeTeam), loadCrestImage(awayTeam)])
+      .then(function (crests) {
+        var canvas = drawMatchCardCanvas({
+          homeTeam: homeTeam, awayTeam: awayTeam,
+          homeCode: teamCode(homeTeam), awayCode: teamCode(awayTeam),
+          homeCrest: crests[0], awayCrest: crests[1],
+          competition: pick(next, 'competition', 'competition') || '',
+          when: when, venue: venue, broadcast: broadcast
+        });
+        return new Promise(function (resolve) {
+          canvas.toBlob(resolve, 'image/png');
+        });
+      })
+      .then(function (blob) {
+        if (!blob) throw new Error('sem imagem');
+        var file = new File([blob], 'sao-paulo-prime-jogo.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: 'São Paulo Prime', text: text });
+        }
+        // Fallback: baixa a imagem (e tenta compartilhar só o texto).
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'sao-paulo-prime-jogo.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        if (navigator.share) {
+          return navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
+        }
+      })
+      .catch(function () { /* usuário cancelou ou sem suporte: silêncio */ })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  App.shareMatchCard = shareMatchCard;
 
   /* ---------- render ---------- */
 
@@ -721,7 +852,6 @@
     var topNews = (home && Array.isArray(home.topNews) && home.topNews.length)
       ? home.topNews.slice(0, 5) : news.slice(0, 5);
     var sections = (seed && seed.sections) || {};
-    var prices = (window.App && App.config && App.config.prices) || { monthly: 9.90, yearly: 87 };
     var myForumToken = ++forumRenderToken;
     var updatedIso = seed.generated_at || (home.status && home.status.asOf) || null;
     var updatedLine = updatedIso
@@ -753,6 +883,11 @@
         '<div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
         '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
         '<span class="cd-cell"><b>--</b><i>min</i></span><span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
+        broadcastersHtml(seed, next) +
+        '<div class="home-next-actions">' +
+        '<button type="button" class="home-share-btn pressable" data-share-match>' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>' +
+        'Compartilhar jogo</button></div>' +
         '<p class="hero-credit">Foto: Horcoff / Wikimedia Commons (CC BY 4.0)</p>' +
         upcomingHtml(seed && seed.fixtures, next) +
         '</div></section>';
@@ -768,7 +903,7 @@
 
     /* 1 — Notícias */
     var newsBlock = '<section class="home-section" aria-label="Últimas notícias">' +
-      sectionHeadHtml('Últimas notícias', 'noticias', 'Ver tudo') + updatedLine;
+      sectionHeadHtml('Últimas notícias', 'noticias', 'Ver tudo', 'noticias') + updatedLine;
     if (!topNews.length) {
       newsBlock += '<div class="empty-state"><b>Nenhuma notícia por aqui ainda</b>' +
         'Volte após o próximo jogo.</div>';
@@ -785,7 +920,7 @@
 
     /* 3 — Jogos */
     var gamesBlock = '<section class="home-section" aria-label="Jogos">' +
-      sectionHeadHtml('Jogos', 'jogos', 'Ver tudo');
+      sectionHeadHtml('Jogos', 'jogos', 'Ver tudo', 'jogos');
     if (next) {
       gamesBlock += '<a class="home-match-row reveal pressable" href="#/jogos" data-goto="jogos">' +
         '<span class="home-match-when">' + esc(fmtScoreDate(pick(next, 'startsAt', 'starts_at'))) + '</span>' +
@@ -816,7 +951,7 @@
     /* 4 — Escalação */
     var draftCount = lineupDraftCount();
     sectionBlocks.push('<section class="home-section" aria-label="Escalação">' +
-      sectionHeadHtml('Escalação', 'escalacao', 'Montar') +
+      sectionHeadHtml('Escalação', 'escalacao', 'Montar', 'escalacao') +
       calloutHtml({
         gotoName: 'escalacao', variant: 'lineup', icon: 'XI',
         title: 'Monte sua escalação',
@@ -827,16 +962,16 @@
 
     /* 5 — Fórum */
     sectionBlocks.push('<section class="home-section" aria-label="Fórum da Torcida">' +
-      sectionHeadHtml('Fórum da Torcida', 'mais', 'Ver tudo') +
+      sectionHeadHtml('Fórum da Torcida', 'forum', 'Ver tudo', 'forum') +
       calloutHtml({
-        gotoName: 'mais', variant: 'forum', icon: '💬',
+        gotoName: 'forum', variant: 'forum', icon: '💬',
         title: 'Resenha organizada por assunto',
         text: 'Jogos, escalações, mercado e política tricolor.'
       }) + '<div class="home-forum-preview" data-home-forum-preview></div></section>');
 
     /* 6 — Comunidade */
     sectionBlocks.push('<section class="home-section" aria-label="Comunidade">' +
-      sectionHeadHtml('Comunidade', 'mais', 'Ver tudo') +
+      sectionHeadHtml('Comunidade', 'mais', 'Ver tudo', 'comunidade') +
       calloutHtml({
         gotoName: 'mais', variant: 'community', icon: '☎',
         title: 'Comunidade fechada no WhatsApp',
@@ -845,28 +980,52 @@
       }) + '</section>');
 
     /* 7–9 — Menor repercussão, nesta ordem */
-    sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia));
-    sectionBlocks.push(universeSectionHtml('São Paulo Feminino', 'Futebol feminino', sections.feminino));
-    sectionBlocks.push(universeSectionHtml('Política Tricolor', 'Bastidores do clube', sections.politica));
+    sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia, 'cotia'));
+    sectionBlocks.push(universeSectionHtml('São Paulo Feminino', 'Futebol feminino', sections.feminino, 'feminino'));
+    sectionBlocks.push(universeSectionHtml('Política Tricolor', 'Bastidores do clube', sections.politica, 'politica'));
 
-    /* 10 — Assinatura, fechamento compacto */
-    sectionBlocks.push('<section class="home-section" aria-label="Assinatura">' +
-      sectionHeadHtml('Assinatura', 'mais', 'Ver planos') +
-      '<a class="home-callout home-callout-subscription reveal pressable" href="#/mais" data-goto="mais">' +
-      '<span class="home-callout-ic" aria-hidden="true">★</span>' +
-      '<span class="home-callout-text"><strong>Tricolor Premium</strong>' +
-      '<span>' + esc(money(prices.monthly)) + '/mês ou ' + esc(money(prices.yearly)) + ' por 1 ano</span>' +
-      '<small>Em breve · Economize 27% no anual</small></span>' +
-      '<span class="home-callout-chev" aria-hidden="true">›</span></a></section>');
+    /* 10–12 — Rabo da Home (rodada visual 2): Elenco, Ingressos,
+       História. (Assinatura saiu da Home: quem está dentro já é
+       assinante; "Minha assinatura" fica no menu hambúrguer.) */
+    var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
+    sectionBlocks.push('<section class="home-section" aria-label="Elenco">' +
+      sectionHeadHtml('Elenco', 'elenco', 'Ver tudo', 'elenco') +
+      calloutHtml({
+        gotoName: 'elenco', variant: 'squad', icon: 'SP',
+        title: 'Elenco tricolor',
+        text: 'Jogadores, posições e números da temporada.',
+        meta: players.length ? players.length + ' jogadores no elenco' : ''
+      }) + '</section>');
+    sectionBlocks.push('<section class="home-section" aria-label="Ingressos">' +
+      sectionHeadHtml('Ingressos', 'ingressos', 'Ver tudo', 'ingressos') +
+      calloutHtml({
+        gotoName: 'ingressos', variant: 'tickets', icon: '🎟',
+        title: 'Garanta seu lugar no MorumBIS',
+        text: 'Venda oficial de ingressos dos jogos do Tricolor.',
+        meta: 'Canal oficial: spfcticket.net'
+      }) + '</section>');
+    sectionBlocks.push('<section class="home-section" aria-label="São Paulo — História">' +
+      sectionHeadHtml('São Paulo — História', 'historia', 'Ver tudo', 'historia') +
+      calloutHtml({
+        gotoName: 'historia', variant: 'history', icon: '★',
+        title: 'Desde 1930, o Mais Querido',
+        text: 'Fundação, títulos e a casa tricolor: o MorumBIS.',
+        meta: '3× campeão mundial'
+      }) + '</section>');
 
     html += sectionBlocks.join('');
 
     el.innerHTML = html;
 
-    // Efeitos de entrada, curtidas e parallax do hero.
+    // Efeitos de entrada e parallax do hero.
     setupReveal(el);
-    setupLikes(el);
     setupUpcomingAccordion(el);
+    var shareBtn = el.querySelector('[data-share-match]');
+    if (shareBtn && next) {
+      shareBtn.addEventListener('click', function () {
+        shareMatchCard(seed, next, shareBtn);
+      });
+    }
     loadForumPreview(el, myForumToken);
     setupHeroParallax(el);
 
