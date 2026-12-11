@@ -87,11 +87,22 @@
     return ch;
   }
 
+  // Foto que falha vira iniciais (listener em captura, uma vez):
+  // sem onerror inline, que quebrava com aspas no nome/classe.
+  document.addEventListener('error', function (ev) {
+    var img = ev.target;
+    if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-avatar-initials')) return;
+    var span = document.createElement('span');
+    span.className = img.className + ' spp-avatar-fallback';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = img.getAttribute('data-avatar-initials');
+    img.replaceWith(span);
+  }, true);
+
   function avatarHtml(ch, cls) {
     if (ch.avatarUrl) {
-      return '<img class="' + cls + '" src="' + esc(ch.avatarUrl) + '" alt="Foto de ' +
-        esc(ch.name) + '" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;' + cls +
-        ' spp-avatar-fallback&quot; aria-hidden=&quot;true&quot;>' + esc(initials(ch.name)) + '</span>' + '">';
+      return '<img class="' + cls + '" src="' + esc(ch.avatarUrl) + '" alt="" ' +
+        'loading="lazy" data-avatar-initials="' + esc(initials(ch.name)) + '">';
     }
     return '<span class="' + cls + ' spp-avatar-fallback" aria-hidden="true">' +
       esc(initials(ch.name)) + '</span>';
@@ -119,7 +130,7 @@
     return '<button type="button" class="spp-video" data-video-id="' + esc(v.videoId) + '" ' +
       'data-video-title="' + esc(v.title) + '" aria-label="Assistir: ' + esc(v.title) + '">' +
       '<span class="spp-video-thumb">' +
-        '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async">' +
+        '<img src="' + esc(thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
         '<span class="spp-video-play" aria-hidden="true">▶</span>' +
       '</span>' +
       '<span class="spp-video-title">' + esc(v.title) + '</span>' +
