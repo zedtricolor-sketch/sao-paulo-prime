@@ -209,12 +209,28 @@
   };
 
   /* ---------- 7. Roteador por abas (#/) ---------- */
-  // 6 abas na navegação: home, noticias, jogos, elenco, escalacao, mais.
-  // "setoristas" não tem aba própria: vive dentro de Mais e no carrossel
-  // da Início, mas a rota continua existindo por compatibilidade.
-  var SCREENS = ['home', 'noticias', 'jogos', 'elenco', 'escalacao', 'mais', 'setoristas'];
+  // Navegação com 5 abas (pesquisa UI/UX §B-02 — decisão registrada,
+  // o Zed pode vetar e voltar às 6): home, noticias, jogos,
+  // escalacao, mais. "elenco" e "setoristas" NÃO têm aba: continuam
+  // como rotas ocultas válidas (elenco embutido no seletor da
+  // Escalação e em links de Mais; setoristas vive dentro de Mais e
+  // no carrossel da Início). Nenhum item de navegação fica ativo
+  // numa rota oculta.
+  var NAV_TABS = ['home', 'noticias', 'jogos', 'escalacao', 'mais'];
+  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas']);
   var renderers = {};
   var failedScreens = {};
+  // Posição de rolagem preservada por aba (re-toque na aba ativa
+  // volta ao topo; trocar de aba restaura onde o usuário estava).
+  var scrollPositions = new Map();
+
+  // Anúncio discreto para leitores de tela (região aria-live).
+  App.announce = function (msg) {
+    var live = document.getElementById('live-region');
+    if (!live) return;
+    live.textContent = '';
+    setTimeout(function () { live.textContent = msg; }, 50);
+  };
 
   // Chamado pelo onerror dos <script> de tela em index.html quando o
   // arquivo não carrega: a tela mostra um estado neutro, sem quebrar o app.
@@ -256,6 +272,12 @@
 
   App.showScreen = function (name) {
     if (SCREENS.indexOf(name) === -1) name = 'home';
+    var previous = state.currentScreen;
+    var isRetap = (name === previous);
+    // Preserva a rolagem da aba que está sendo deixada.
+    if (previous && previous !== name) {
+      scrollPositions.set(previous, window.scrollY || 0);
+    }
     state.currentScreen = name;
     SCREENS.forEach(function (n) {
       var el = screenEl(n);
@@ -267,9 +289,15 @@
       if (active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    function restoreScroll() {
+      // Re-toque na aba ativa volta ao topo; senão, restaura a
+      // posição salva da aba (ou o topo na primeira visita).
+      var y = isRetap ? 0 : (scrollPositions.get(name) || 0);
+      window.scrollTo({ top: y, behavior: 'auto' });
+    }
     if (failedScreens[name] || !renderers[name]) {
       showUnavailable(name);
-      window.scrollTo({ top: 0 });
+      restoreScroll();
       return;
     }
     var fn = renderers[name];
@@ -287,8 +315,19 @@
       screenEl(name).innerHTML =
         '<div class="notice error">Não foi possível carregar esta tela. Tente novamente.</div>';
     }
-    window.scrollTo({ top: 0 });
+    // Restaura após a renderização (a tela pode recriar o conteúdo).
+    requestAnimationFrame(restoreScroll);
+    App.announce(screenLabel(name));
   };
+
+  function screenLabel(name) {
+    var labels = {
+      home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
+      elenco: 'Elenco', escalacao: 'Escalação',
+      setoristas: 'Setoristas', mais: 'Mais'
+    };
+    return labels[name] || 'Início';
+  }
 
   // Atalho usado pelas telas (ex.: "Ver todas" na Início → Notícias).
   App.goTo = function (name) {
@@ -421,6 +460,21 @@
     var logoutBtn = document.getElementById('btn-logout');
     if (logoutBtn) logoutBtn.addEventListener('click', App.logout);
     window.addEventListener('hashchange', routeFromHash);
+    // Re-toque na aba ativa volta ao topo (o hash não muda, então o
+    // hashchange não dispara — tratado aqui). Respeita o movimento
+    // reduzido do aparelho.
+    document.addEventListener('click', function (e) {
+      var nav = e.target && e.target.closest ? e.target.closest('.nav-item') : null;
+      if (!nav) return;
+      var tab = nav.getAttribute('data-nav');
+      if (tab && tab === state.currentScreen) {
+        e.preventDefault();
+        var reduce = window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        scrollPositions.set(tab, 0);
+      }
+    });
     // Botões "Ver todas" e atalhos dentro das telas: data-goto="noticias".
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest ? e.target.closest('[data-goto]') : null;
