@@ -1,0 +1,325 @@
+/* ============================================================
+   São Paulo Prime — reader.css (2026-12-12, frente Leitor)
+   Leitor interno de notícias: overlay em tela cheia da área de
+   conteúdo, SEM cobrir a bottom-nav (o menu inferior fica
+   sempre visível e funcional; tocar numa aba fecha o leitor).
+   A geometria exata (largura do #app e respiro acima da nav)
+   é medida em screens-reader.js e aplicada inline; os valores
+   daqui são o fallback sem medição.
+   Temas: só tokens globais de app.css (claro/escuro automáticos).
+   ============================================================ */
+
+/* Trava a rolagem do fundo enquanto o leitor está aberto.
+   A tela de origem NÃO é desmontada: a posição da lista se
+   preserva sozinha ao fechar. */
+/* Só no body: overflow:hidden também no html ZERA a rolagem da
+   lista no mobile (conferido em harness) — e a posição precisa
+   se preservar ao fechar. O JS ainda salva/restaura o scrollY
+   como cinto de segurança. */
+html.spp-reader-open body {
+  overflow: hidden;
+}
+
+.spp-reader {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, 100%);
+  /* Acima da bottom-nav flutuante (68px + 12px + safe-area) */
+  bottom: calc(88px + var(--sab, 0px));
+  z-index: 45; /* abaixo da nav (50) e do drawer (90) */
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  box-shadow: 0 0 64px rgba(0, 0, 0, .55);
+  animation: spp-reader-in 260ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.spp-reader[hidden] { display: none; }
+
+@keyframes spp-reader-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spp-reader { animation: none; }
+}
+
+/* ---------- barra superior do leitor ---------- */
+.spp-reader-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + var(--sat, 0px)) 12px 10px;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.spp-reader-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line-2, var(--line));
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+}
+.spp-reader-back:active { transform: scale(.97); }
+.spp-reader-back:focus-visible,
+.spp-reader-share:focus-visible,
+.spp-reader-cta:focus-visible,
+.spp-reader-fallback-link:focus-visible {
+  outline: 2px solid var(--red-text);
+  outline-offset: 2px;
+}
+.spp-reader-source {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.spp-reader-source strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spp-reader-source small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spp-reader-share {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-2, var(--line));
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+}
+.spp-reader-share:active { transform: scale(.95); }
+
+/* ---------- corpo ---------- */
+.spp-reader-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- modo iframe (domínio que permite embutir) --- */
+.spp-reader-frame-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #fff; /* matérias externas são claras; evita flash escuro */
+}
+.spp-reader-frame-wrap[hidden] { display: none; }
+.spp-reader-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  display: block;
+  background: #fff;
+}
+.spp-reader-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  z-index: 2;
+}
+.spp-reader-loading[hidden] { display: none; }
+.spp-reader-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid var(--line-2, var(--line));
+  border-top-color: var(--red);
+  animation: spp-reader-spin 800ms linear infinite;
+}
+@keyframes spp-reader-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spp-reader-spinner { animation-duration: 2.4s; }
+}
+/* Saída permanente e discreta do modo iframe */
+.spp-reader-fallback-link {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 16px;
+  background: var(--surface-1);
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.spp-reader-fallback-link:active { color: var(--red-text); }
+
+/* --- modo resumo (domínio que bloqueia iframe) --- */
+.spp-reader-summary {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.spp-reader-summary[hidden] { display: none; }
+.spp-reader-summary-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 20px 32px;
+}
+.spp-reader-photo {
+  margin: 0 -20px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.spp-reader-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.spp-reader-photo[hidden] { display: none; }
+.spp-reader-credit {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.spp-reader-credit[hidden] { display: none; }
+.spp-reader-kicker {
+  margin: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--red-text);
+}
+.spp-reader-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 32px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+}
+.spp-reader-meta {
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.spp-reader-text {
+  margin: 0 0 20px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.spp-reader-text[hidden] { display: none; }
+.spp-reader-note {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 20px);
+  background: var(--surface-1);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--elev-1);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.spp-reader-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: var(--red-cta);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), var(--elev-2);
+}
+.spp-reader-cta:active { transform: scale(.98); }
+.spp-reader-disclaimer {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ---------- toast (link copiado etc.) ---------- */
+.spp-reader-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(8px);
+  max-width: calc(100% - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--line-2, var(--line));
+  box-shadow: var(--elev-2);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  z-index: 3;
+}
+.spp-reader-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .spp-reader-toast { transition: none; }
+}
