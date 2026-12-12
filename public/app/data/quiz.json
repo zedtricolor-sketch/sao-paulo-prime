@@ -1,0 +1,1414 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "category": "historia",
+      "question": "Em que data o São Paulo Futebol Clube foi fundado?",
+      "options": [
+        "25 de janeiro de 1930",
+        "25 de janeiro de 1935",
+        "16 de dezembro de 1930",
+        "25 de dezembro de 1929"
+      ],
+      "answer": 0,
+      "explanation": "O Tricolor nasceu em 25 de janeiro de 1930, aniversário da cidade de São Paulo.",
+      "source": "https://en.wikipedia.org/wiki/São_Paulo_Futebol_Clube"
+    },
+    {
+      "id": 2,
+      "category": "historia",
+      "question": "O São Paulo nasceu da união de integrantes de quais dois clubes?",
+      "options": [
+        "Corinthians e Palestra Itália",
+        "Club Athletico Paulistano e Associação Atlética das Palmeiras",
+        "Paulistano e Santos",
+        "AA das Palmeiras e Portuguesa"
+      ],
+      "answer": 1,
+      "explanation": "O vermelho veio do Paulistano e o preto, da AA das Palmeiras.",
+      "source": "https://en.wikipedia.org/wiki/São_Paulo_Futebol_Clube"
+    },
+    {
+      "id": 3,
+      "category": "historia",
+      "question": "Qual foi o primeiro título da história do São Paulo?",
+      "options": [
+        "Campeonato Paulista de 1943",
+        "Torneio Rio-São Paulo de 1933",
+        "Campeonato Paulista de 1931",
+        "Campeonato Brasileiro de 1977"
+      ],
+      "answer": 2,
+      "explanation": "O Paulistão de 1931 foi a primeira taça tricolor, decidida em janeiro de 1932.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 4,
+      "category": "historia",
+      "question": "Como ficou conhecido o time são-paulino que dominou os anos 1940, com Leônidas da Silva?",
+      "options": [
+        "Menudos do Morumbi",
+        "Expresso da Vitória",
+        "Máquina Tricolor",
+        "Rolo Compressor"
+      ],
+      "answer": 3,
+      "explanation": "O Rolo Compressor venceu cinco Paulistas entre 1943 e 1949.",
+      "source": "https://www.saopaulofc.net/lideranca-e-pioneirismo-de-personalidades-afrodescendentes-no-tricolor-2/"
+    },
+    {
+      "id": 5,
+      "category": "historia",
+      "question": "Contra quem o São Paulo conquistou seu primeiro Campeonato Brasileiro, em 1977?",
+      "options": [
+        "Atlético Mineiro",
+        "Guarani",
+        "Internacional",
+        "Corinthians"
+      ],
+      "answer": 0,
+      "explanation": "A decisão no Mineirão terminou 0 a 0 e o Tricolor venceu nos pênaltis.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 6,
+      "category": "historia",
+      "question": "Quem o São Paulo derrotou na final da sua primeira Libertadores, em 1992?",
+      "options": [
+        "Universidad Católica, do Chile",
+        "Newell's Old Boys, da Argentina",
+        "Boca Juniors, da Argentina",
+        "Atlético Nacional, da Colômbia"
+      ],
+      "answer": 1,
+      "explanation": "Após derrota na ida e vitória por 1 a 0 no Morumbi, o título veio nos pênaltis.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 7,
+      "category": "historia",
+      "question": "Quem marcou os dois gols do São Paulo na vitória sobre o Barcelona no Mundial de 1992?",
+      "options": [
+        "Müller",
+        "Palhinha",
+        "Raí",
+        "Cafu"
+      ],
+      "answer": 2,
+      "explanation": "Raí fez os dois gols do 2 a 1 em Tóquio e levantou a taça como capitão.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 8,
+      "category": "historia",
+      "question": "Qual foi o placar da vitória do São Paulo sobre o Milan no Mundial de 1993?",
+      "options": [
+        "2 a 1",
+        "1 a 0",
+        "3 a 1",
+        "3 a 2"
+      ],
+      "answer": 3,
+      "explanation": "Palhinha, Toninho Cerezo e Müller marcaram no 3 a 2 em Tóquio.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 9,
+      "category": "historia",
+      "question": "Qual foi o placar do jogo de volta da final da Libertadores de 2005, no Morumbi?",
+      "options": [
+        "São Paulo 4 a 0 Athletico Paranaense",
+        "São Paulo 2 a 0 Athletico Paranaense",
+        "São Paulo 3 a 1 Athletico Paranaense",
+        "São Paulo 4 a 1 Athletico Paranaense"
+      ],
+      "answer": 0,
+      "explanation": "A goleada por 4 a 0 garantiu o tricampeonato da América.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 10,
+      "category": "historia",
+      "question": "Quem fez o gol do título mundial de 2005, contra o Liverpool?",
+      "options": [
+        "Amoroso",
+        "Mineiro",
+        "Aloísio Chulapa",
+        "Danilo"
+      ],
+      "answer": 1,
+      "explanation": "Mineiro marcou o único gol do 1 a 0 em Yokohama.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 11,
+      "category": "historia",
+      "question": "Contra qual clube argentino o São Paulo venceu a Copa Sul-Americana de 2012?",
+      "options": [
+        "Boca Juniors",
+        "River Plate",
+        "Tigre",
+        "Independiente"
+      ],
+      "answer": 2,
+      "explanation": "O Tricolor venceu o Tigre por 2 a 0 no Morumbi, em 12 de dezembro de 2012.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 12,
+      "category": "historia",
+      "question": "Em quais anos o São Paulo foi tricampeão brasileiro consecutivo?",
+      "options": [
+        "1977, 1986 e 1991",
+        "1991, 1992 e 1993",
+        "2005, 2006 e 2007",
+        "2006, 2007 e 2008"
+      ],
+      "answer": 3,
+      "explanation": "Sob Muricy Ramalho, o Tricolor venceu o Brasileirão três vezes seguidas.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 13,
+      "category": "cotia",
+      "question": "Em que ano foi inaugurado o centro de formação de Cotia?",
+      "options": [
+        "2005",
+        "1997",
+        "2010",
+        "2015"
+      ],
+      "answer": 0,
+      "explanation": "O CFA de Cotia foi inaugurado em 16 de julho de 2005.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 14,
+      "category": "cotia",
+      "question": "Qual é o nome oficial do centro de formação de Cotia?",
+      "options": [
+        "Centro de Treinamento da Barra Funda",
+        "Centro de Formação de Atletas Presidente Laudo Natel",
+        "Centro de Formação Presidente Marcelo Portugal Gouvêa",
+        "Academia Tricolor de Cotia"
+      ],
+      "answer": 1,
+      "explanation": "O CFA leva o nome do ex-presidente Laudo Natel.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 15,
+      "category": "cotia",
+      "question": "Como são chamados os jogadores formados na base são-paulina?",
+      "options": [
+        "Crias do Morumbi",
+        "Meninos da Vila",
+        "Made in Cotia",
+        "Garotos do Ninho"
+      ],
+      "answer": 2,
+      "explanation": "A expressão Made in Cotia virou marca da base tricolor.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 16,
+      "category": "cotia",
+      "question": "Quantos títulos da Copinha o São Paulo tem?",
+      "options": [
+        "Três",
+        "Quatro",
+        "Sete",
+        "Cinco"
+      ],
+      "answer": 3,
+      "explanation": "O pentacampeonato veio em 1993, 2000, 2010, 2019 e 2025.",
+      "source": "https://www.saopaulofc.net/sao-paulo-conhece-adversarios-da-primeira-fase-da-copinha-2027/"
+    },
+    {
+      "id": 17,
+      "category": "cotia",
+      "question": "Contra quem o São Paulo virou a final da Copinha de 2025, vencendo por 3 a 2?",
+      "options": [
+        "Corinthians",
+        "Palmeiras",
+        "Santos",
+        "Cruzeiro"
+      ],
+      "answer": 0,
+      "explanation": "A virada sobre o Corinthians no Pacaembu deu o penta da Copinha.",
+      "source": "https://www.saopaulofc.net/sao-paulo-conhece-adversarios-da-primeira-fase-da-copinha-2027/"
+    },
+    {
+      "id": 18,
+      "category": "cotia",
+      "question": "Qual cria de Cotia foi o grande nome da Sul-Americana de 2012 antes de ir para o PSG?",
+      "options": [
+        "Casemiro",
+        "Lucas Moura",
+        "Oscar",
+        "Antony"
+      ],
+      "answer": 1,
+      "explanation": "Lucas liderou o time campeão sul-americano e depois se transferiu ao PSG.",
+      "source": "https://pt.wikipedia.org/wiki/Lucas_Moura"
+    },
+    {
+      "id": 19,
+      "category": "cotia",
+      "question": "Qual volante formado em Cotia virou multicampeão pelo Real Madrid?",
+      "options": [
+        "Rodrigo Caio",
+        "Pablo Maia",
+        "Casemiro",
+        "Gabriel Sara"
+      ],
+      "answer": 2,
+      "explanation": "Casemiro saiu de Cotia e conquistou a Europa com o Real Madrid.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 20,
+      "category": "cotia",
+      "question": "Qual atacante de Cotia brilhou no Ajax antes de ir para o Manchester United?",
+      "options": [
+        "David Neres",
+        "Luiz Araújo",
+        "Brenner",
+        "Antony"
+      ],
+      "answer": 3,
+      "explanation": "Antony foi revelado pelo Tricolor e vendido ao Ajax em 2020.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 21,
+      "category": "cotia",
+      "question": "Qual defensor formado em Cotia passou pelo Porto antes de chegar ao Real Madrid?",
+      "options": [
+        "Éder Militão",
+        "Beraldo",
+        "Diego Costa",
+        "Lyanco"
+      ],
+      "answer": 0,
+      "explanation": "Militão saiu do São Paulo para o Porto e depois foi ao Real Madrid.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 22,
+      "category": "cotia",
+      "question": "Qual meia formado no São Paulo retornou ao clube no início de 2025, após anos na China?",
+      "options": [
+        "Hernanes",
+        "Oscar",
+        "Lucas Moura",
+        "James Rodríguez"
+      ],
+      "answer": 1,
+      "explanation": "Oscar, revelado pelo Tricolor, voltou após passagem pelo futebol chinês.",
+      "source": "https://noticiases.com.br/sao-paulo-repete-plano-lucas-para-repatriar-oscar-apos-decada-no-exterior/"
+    },
+    {
+      "id": 23,
+      "category": "cotia",
+      "question": "Qual cria de Cotia marcou o gol do São Paulo no jogo de volta da final da Copa do Brasil de 2023?",
+      "options": [
+        "Pablo Maia",
+        "Welington",
+        "Rodrigo Nestor",
+        "Juan"
+      ],
+      "answer": 2,
+      "explanation": "Nestor fez o gol do empate por 1 a 1 com o Flamengo no Morumbi.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 24,
+      "category": "cotia",
+      "question": "Qual zagueiro de Cotia foi vendido ao Paris Saint-Germain no início de 2024?",
+      "options": [
+        "Arboleda",
+        "Diego Costa",
+        "Ferraresi",
+        "Beraldo"
+      ],
+      "answer": 3,
+      "explanation": "Beraldo foi negociado com o PSG após se firmar como titular tricolor.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "id": 25,
+      "category": "feminino",
+      "question": "Como é conhecida a equipe feminina do São Paulo?",
+      "options": [
+        "Soberanas",
+        "Brabas",
+        "Guerreiras Grenás",
+        "Meninas da Vila"
+      ],
+      "answer": 0,
+      "explanation": "Soberanas é a alcunha do time feminino tricolor.",
+      "source": "https://pt.wikipedia.org/wiki/S%C3%A3o_Paulo_Futebol_Clube_(futebol_feminino)"
+    },
+    {
+      "id": 26,
+      "category": "feminino",
+      "question": "Em que ano o São Paulo montou sua primeira equipe feminina campeã estadual e nacional?",
+      "options": [
+        "1983",
+        "1997",
+        "2005",
+        "2019"
+      ],
+      "answer": 1,
+      "explanation": "Em 1997 o Tricolor venceu o Paulista e a Taça Brasil.",
+      "source": "https://pt.wikipedia.org/wiki/S%C3%A3o_Paulo_Futebol_Clube_(futebol_feminino)"
+    },
+    {
+      "id": 27,
+      "category": "feminino",
+      "question": "Quais títulos o São Paulo Feminino conquistou em 1997?",
+      "options": [
+        "Brasileiro A2 e Supercopa",
+        "Paulista e Copa do Brasil",
+        "Paulista e Taça Brasil",
+        "Libertadores e Paulista"
+      ],
+      "answer": 2,
+      "explanation": "Na estreia, as tricolores ganharam o estadual e a Taça Brasil.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 28,
+      "category": "feminino",
+      "question": "Em que ano veio o segundo título paulista do São Paulo Feminino nos anos 1990?",
+      "options": [
+        "1998",
+        "2000",
+        "1997",
+        "1999"
+      ],
+      "answer": 3,
+      "explanation": "O bicampeonato estadual foi conquistado em 1999, contra a Portuguesa.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 29,
+      "category": "feminino",
+      "question": "Qual estrela da Seleção foi contratada na reativação do time feminino, em 2019?",
+      "options": [
+        "Cristiane",
+        "Marta",
+        "Formiga",
+        "Debinha"
+      ],
+      "answer": 0,
+      "explanation": "Cristiane foi o grande nome do retorno das Soberanas em 2019.",
+      "source": "https://pt.wikipedia.org/wiki/S%C3%A3o_Paulo_Futebol_Clube_(futebol_feminino)"
+    },
+    {
+      "id": 30,
+      "category": "feminino",
+      "question": "Contra quem o São Paulo venceu o Brasileiro Feminino Série A2 de 2019?",
+      "options": [
+        "Bahia",
+        "Cruzeiro",
+        "Grêmio",
+        "Fluminense"
+      ],
+      "answer": 1,
+      "explanation": "O empate por 1 a 1 com o Cruzeiro garantiu o título e o acesso.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 31,
+      "category": "feminino",
+      "question": "Como o São Paulo venceu a Supercopa do Brasil Feminina de 2025?",
+      "options": [
+        "Por 2 a 0, contra o Palmeiras",
+        "Nos pênaltis, contra o Flamengo",
+        "Nos pênaltis, contra o Corinthians",
+        "Por 1 a 0, contra a Ferroviária"
+      ],
+      "answer": 2,
+      "explanation": "Após 0 a 0 no MorumBIS, o Tricolor venceu o Corinthians por 4 a 3 nos pênaltis.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 32,
+      "category": "feminino",
+      "question": "Contra quem o São Paulo conquistou o Brasileirão Feminino de 2026?",
+      "options": [
+        "Palmeiras",
+        "Flamengo",
+        "Ferroviária",
+        "Corinthians"
+      ],
+      "answer": 3,
+      "explanation": "O título inédito da Série A1 veio com 3 a 2 no agregado sobre o Corinthians.",
+      "source": "https://tricolornaweb.com.br/noticia/thiago-viana-garante-permanencia-no-sao-paulo-e-adianta-planejamento/"
+    },
+    {
+      "id": 33,
+      "category": "feminino",
+      "question": "Qual foi o público recorde da final do Brasileirão Feminino de 2026 no MorumBIS?",
+      "options": [
+        "49.405 torcedores",
+        "38.720 torcedores",
+        "44.530 torcedores",
+        "52.100 torcedores"
+      ],
+      "answer": 0,
+      "explanation": "Os 49.405 presentes são recorde do futebol feminino de clubes na América do Sul.",
+      "source": "https://tricolornaweb.com.br/noticia/thiago-viana-garante-permanencia-no-sao-paulo-e-adianta-planejamento/"
+    },
+    {
+      "id": 34,
+      "category": "feminino",
+      "question": "Qual goleira defendeu um pênalti na final do Brasileirão Feminino de 2026?",
+      "options": [
+        "Anna Bia",
+        "Carlinha",
+        "Nicole",
+        "Lorena"
+      ],
+      "answer": 1,
+      "explanation": "Carlinha pegou a cobrança de Gabi Zanotti e foi heroína do título.",
+      "source": "https://tricolornaweb.com.br/noticia/thiago-viana-garante-permanencia-no-sao-paulo-e-adianta-planejamento/"
+    },
+    {
+      "id": 35,
+      "category": "feminino",
+      "question": "Quem comandou o São Paulo Feminino no título brasileiro de 2026?",
+      "options": [
+        "Lucas Piccinato",
+        "Arthur Elias",
+        "Thiago Viana",
+        "Emily Lima"
+      ],
+      "answer": 2,
+      "explanation": "Thiago Viana, no clube desde 2017, liderou a conquista histórica.",
+      "source": "https://tricolornaweb.com.br/noticia/thiago-viana-garante-permanencia-no-sao-paulo-e-adianta-planejamento/"
+    },
+    {
+      "id": 36,
+      "category": "feminino",
+      "question": "Qual lenda da Seleção jogou pelo São Paulo Feminino já em 1997?",
+      "options": [
+        "Marta",
+        "Cristiane",
+        "Pretinha",
+        "Formiga"
+      ],
+      "answer": 3,
+      "explanation": "Formiga, ainda jovem, fez parte do time campeão de 1997.",
+      "source": "https://www.movimento1930.com.br/wp-content/uploads/2022/06/Artigo-Futebol-Feminino-20220602-finalpdf-1.pdf"
+    },
+    {
+      "id": 37,
+      "category": "atualidade",
+      "question": "Contra quem o São Paulo conquistou sua primeira Copa do Brasil, em 2023?",
+      "options": [
+        "Flamengo",
+        "Palmeiras",
+        "Corinthians",
+        "Grêmio"
+      ],
+      "answer": 0,
+      "explanation": "O Tricolor venceu por 2 a 1 no agregado e ergueu a taça no Morumbi.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 38,
+      "category": "atualidade",
+      "question": "Quem fez o gol da vitória são-paulina sobre o Flamengo no Maracanã, na ida da final da Copa do Brasil de 2023?",
+      "options": [
+        "Lucas Moura",
+        "Calleri",
+        "Luciano",
+        "Rodrigo Nestor"
+      ],
+      "answer": 1,
+      "explanation": "Calleri marcou de cabeça o gol do 1 a 0 no Rio de Janeiro.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 39,
+      "category": "atualidade",
+      "question": "Quem era o técnico do São Paulo no título da Copa do Brasil de 2023?",
+      "options": [
+        "Rogério Ceni",
+        "Fernando Diniz",
+        "Dorival Júnior",
+        "Hernán Crespo"
+      ],
+      "answer": 2,
+      "explanation": "Dorival Júnior comandou a campanha do título inédito.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 40,
+      "category": "atualidade",
+      "question": "Contra quem o São Paulo venceu a Supercopa Rei de 2024?",
+      "options": [
+        "Flamengo",
+        "Botafogo",
+        "Corinthians",
+        "Palmeiras"
+      ],
+      "answer": 3,
+      "explanation": "Após 0 a 0 no Mineirão, o Tricolor venceu por 4 a 2 nos pênaltis.",
+      "source": "https://esporteagil.com.br/conteudo/sao_paulo_bate_palmeiras_e_vence_a_supercopa_do_brasil_pela_1a_vez"
+    },
+    {
+      "id": 41,
+      "category": "atualidade",
+      "question": "Em qual estádio foi disputada a Supercopa Rei de 2024?",
+      "options": [
+        "Mineirão, em Belo Horizonte",
+        "Morumbi, em São Paulo",
+        "Maracanã, no Rio de Janeiro",
+        "Arena BRB, em Brasília"
+      ],
+      "answer": 0,
+      "explanation": "A decisão em Belo Horizonte reuniu as duas torcidas.",
+      "source": "https://esporteagil.com.br/conteudo/sao_paulo_bate_palmeiras_e_vence_a_supercopa_do_brasil_pela_1a_vez"
+    },
+    {
+      "id": 42,
+      "category": "atualidade",
+      "question": "O título paulista de 2021 encerrou um jejum de quantos anos no estadual?",
+      "options": [
+        "10 anos",
+        "16 anos",
+        "13 anos",
+        "20 anos"
+      ],
+      "answer": 1,
+      "explanation": "O São Paulo não vencia o Paulistão desde 2005.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 43,
+      "category": "atualidade",
+      "question": "De qual clube europeu Lucas Moura voltou ao São Paulo em agosto de 2023?",
+      "options": [
+        "Paris Saint-Germain, da França",
+        "Ajax, da Holanda",
+        "Tottenham, da Inglaterra",
+        "Real Madrid, da Espanha"
+      ],
+      "answer": 2,
+      "explanation": "Lucas retornou após encerrar o contrato com o Tottenham.",
+      "source": "https://pt.wikipedia.org/wiki/Lucas_Moura"
+    },
+    {
+      "id": 44,
+      "category": "atualidade",
+      "question": "Após a Supercopa de 2024, o São Paulo passou a ser chamado de quê, por completar a galeria de grandes títulos?",
+      "options": [
+        "Soberano do Brasil",
+        "Clube da Fé",
+        "Tricampeão Mundial",
+        "Campeão de Tudo"
+      ],
+      "answer": 3,
+      "explanation": "Com a Supercopa, o Tricolor completou todos os principais títulos possíveis.",
+      "source": "https://edicaodoscampeoes.blogspot.com/search/label/Supercopa%20do%20Brasil"
+    },
+    {
+      "id": 45,
+      "category": "atualidade",
+      "question": "Qual argentino é o camisa 9 identificado com os títulos de 2023 e 2024?",
+      "options": [
+        "Jonathan Calleri",
+        "Germán Cano",
+        "Darío Benedetto",
+        "Lucas Pratto"
+      ],
+      "answer": 0,
+      "explanation": "Calleri foi decisivo na Copa do Brasil e na Supercopa.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 46,
+      "category": "atualidade",
+      "question": "Desde 2024, qual é o nome comercial do estádio do São Paulo?",
+      "options": [
+        "Morumbi Concept",
+        "MorumBIS",
+        "Arena Tricolor",
+        "Estádio Bis do Morumbi"
+      ],
+      "answer": 1,
+      "explanation": "O naming rights com a Mondelēz transformou o Morumbi em MorumBIS.",
+      "source": "https://www.ticket360.com.br/local/43/morumbis"
+    },
+    {
+      "id": 47,
+      "category": "atualidade",
+      "question": "A hegemonia de quantos títulos brasileiros seguidos do Corinthians o São Paulo Feminino quebrou em 2026?",
+      "options": [
+        "Quatro",
+        "Cinco",
+        "Seis",
+        "Sete"
+      ],
+      "answer": 2,
+      "explanation": "O Corinthians vinha de seis conquistas consecutivas do Brasileirão Feminino.",
+      "source": "https://tricolornaweb.com.br/noticia/thiago-viana-garante-permanencia-no-sao-paulo-e-adianta-planejamento/"
+    },
+    {
+      "id": 48,
+      "category": "atualidade",
+      "question": "Qual goleiro foi titular do São Paulo nos títulos da Copa do Brasil de 2023 e da Supercopa de 2024?",
+      "options": [
+        "Jandrei",
+        "Tiago Volpi",
+        "Lucas Perri",
+        "Rafael"
+      ],
+      "answer": 3,
+      "explanation": "Rafael se firmou como dono da camisa 1 nas duas conquistas.",
+      "source": "https://esporteagil.com.br/conteudo/sao_paulo_bate_palmeiras_e_vence_a_supercopa_do_brasil_pela_1a_vez"
+    },
+    {
+      "id": 49,
+      "category": "idolos",
+      "question": "Quantos gols Rogério Ceni marcou pelo São Paulo?",
+      "options": [
+        "131 gols",
+        "100 gols",
+        "113 gols",
+        "129 gols"
+      ],
+      "answer": 0,
+      "explanation": "Ceni é o goleiro mais artilheiro da história do futebol, com 131 gols.",
+      "source": "https://pt.wikipedia.org/wiki/Rog%C3%A9rio_Ceni"
+    },
+    {
+      "id": 50,
+      "category": "idolos",
+      "question": "Quantos jogos Rogério Ceni fez com a camisa do São Paulo?",
+      "options": [
+        "1.116 jogos",
+        "1.237 jogos",
+        "978 jogos",
+        "1.249 jogos"
+      ],
+      "answer": 1,
+      "explanation": "É o recorde mundial de partidas por um mesmo clube.",
+      "source": "https://pt.wikipedia.org/wiki/Rog%C3%A9rio_Ceni"
+    },
+    {
+      "id": 51,
+      "category": "idolos",
+      "question": "Raí, capitão dos títulos mundiais de 1992 e 1993, é irmão de qual craque?",
+      "options": [
+        "Zico",
+        "Falcão",
+        "Sócrates",
+        "Casagrande"
+      ],
+      "answer": 2,
+      "explanation": "Raí é irmão mais novo de Sócrates, ídolo do Corinthians.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 52,
+      "category": "idolos",
+      "question": "Qual técnico foi bicampeão da Libertadores e do Mundial pelo São Paulo em 1992 e 1993?",
+      "options": [
+        "Muricy Ramalho",
+        "Paulo Autuori",
+        "Cilinho",
+        "Telê Santana"
+      ],
+      "answer": 3,
+      "explanation": "Telê comandou a era de ouro do início dos anos 1990.",
+      "source": "https://saopaulofc.com.br/noticias/2021/04/eu-penso-no-tele-toda-hora-diz-muricy-em-homenagem-do-sao-paulo-veja-depoimento/"
+    },
+    {
+      "id": 53,
+      "category": "idolos",
+      "question": "Qual técnico, ex-auxiliar de Telê, foi tricampeão brasileiro pelo São Paulo?",
+      "options": [
+        "Muricy Ramalho",
+        "Rubens Minelli",
+        "Émerson Leão",
+        "Dorival Júnior"
+      ],
+      "answer": 0,
+      "explanation": "Muricy venceu o Brasileirão em 2006, 2007 e 2008.",
+      "source": "https://saopaulofc.com.br/noticias/2021/04/eu-penso-no-tele-toda-hora-diz-muricy-em-homenagem-do-sao-paulo-veja-depoimento/"
+    },
+    {
+      "id": 54,
+      "category": "idolos",
+      "question": "Qual é o apelido de Hernanes, ídolo que voltou em 2017 e ajudou o time a escapar do rebaixamento?",
+      "options": [
+        "M1TO",
+        "Profeta",
+        "Terror do Morumbi",
+        "Diamante Negro"
+      ],
+      "answer": 1,
+      "explanation": "Hernanes é conhecido pela torcida como o Profeta.",
+      "source": "https://www.vamofutebol.com/oscar-inicia-bem-no-sao-paulo-mas-perde-para-atacante-chutado-ex-flamengo-e-idolos/"
+    },
+    {
+      "id": 55,
+      "category": "idolos",
+      "question": "Contra quem Lucas Moura fez o gol que levou o São Paulo à final da Copa do Brasil de 2023?",
+      "options": [
+        "Palmeiras",
+        "Flamengo",
+        "Corinthians",
+        "Grêmio"
+      ],
+      "answer": 2,
+      "explanation": "Lucas marcou na vitória por 2 a 0 sobre o Corinthians no Morumbi.",
+      "source": "https://pt.wikipedia.org/wiki/Lucas_Moura"
+    },
+    {
+      "id": 56,
+      "category": "idolos",
+      "question": "Quem é o maior artilheiro da história do São Paulo, com 242 gols?",
+      "options": [
+        "Gino Orlando",
+        "Luís Fabiano",
+        "Leônidas da Silva",
+        "Serginho Chulapa"
+      ],
+      "answer": 3,
+      "explanation": "Serginho Chulapa lidera a artilharia histórica tricolor.",
+      "source": "https://www.saopaulofc.net/ranking-historico-maiores-goleadores-3/"
+    },
+    {
+      "id": 57,
+      "category": "idolos",
+      "question": "Qual ídolo dos anos 1940 era conhecido como Diamante Negro e imortalizou a bicicleta?",
+      "options": [
+        "Leônidas da Silva",
+        "Friedenreich",
+        "Canhoteiro",
+        "Teixeirinha"
+      ],
+      "answer": 0,
+      "explanation": "Leônidas foi a estrela maior do Rolo Compressor.",
+      "source": "https://www.saopaulofc.net/lideranca-e-pioneirismo-de-personalidades-afrodescendentes-no-tricolor-2/"
+    },
+    {
+      "id": 58,
+      "category": "idolos",
+      "question": "Quem era o goleiro titular do São Paulo nos títulos da Libertadores e do Mundial de 1992 e 1993?",
+      "options": [
+        "Waldir Peres",
+        "Zetti",
+        "Rogério Ceni",
+        "Gilmar"
+      ],
+      "answer": 1,
+      "explanation": "Zetti foi o camisa 1 da era Telê Santana.",
+      "source": "https://saopaulofc.com.br/noticias/2021/04/eu-penso-no-tele-toda-hora-diz-muricy-em-homenagem-do-sao-paulo-veja-depoimento/"
+    },
+    {
+      "id": 59,
+      "category": "idolos",
+      "question": "Qual zagueiro uruguaio virou ídolo e foi campeão da Libertadores e do Mundial de 2005?",
+      "options": [
+        "Darío Pereyra",
+        "Arboleda",
+        "Diego Lugano",
+        "Miranda"
+      ],
+      "answer": 2,
+      "explanation": "Lugano é um dos estrangeiros mais identificados com o Tricolor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 60,
+      "category": "idolos",
+      "question": "Quem fez o gol do título mundial de 1993, no 3 a 2 sobre o Milan?",
+      "options": [
+        "Raí",
+        "Palhinha",
+        "Toninho Cerezo",
+        "Müller"
+      ],
+      "answer": 3,
+      "explanation": "Müller marcou de costas, sem querer, o gol da vitória em Tóquio.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "id": 61,
+      "category": "estadio",
+      "question": "Qual é o nome oficial do estádio do Morumbi?",
+      "options": [
+        "Estádio Cícero Pompeu de Toledo",
+        "Estádio Laudo Natel",
+        "Estádio Marcelo Portugal Gouvêa",
+        "Estádio Paulo Machado de Carvalho"
+      ],
+      "answer": 0,
+      "explanation": "O nome homenageia o presidente que idealizou o estádio.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 62,
+      "category": "estadio",
+      "question": "Em que data o Morumbi foi inaugurado?",
+      "options": [
+        "25 de janeiro de 1970",
+        "2 de outubro de 1960",
+        "2 de outubro de 1970",
+        "25 de janeiro de 1960"
+      ],
+      "answer": 1,
+      "explanation": "A inauguração parcial foi em 2 de outubro de 1960.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 63,
+      "category": "estadio",
+      "question": "Quem marcou o primeiro gol da história do Morumbi?",
+      "options": [
+        "Gino Orlando",
+        "Canhoteiro",
+        "Peixinho",
+        "Leônidas da Silva"
+      ],
+      "answer": 2,
+      "explanation": "Peixinho fez o gol da vitória por 1 a 0 na inauguração.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 64,
+      "category": "estadio",
+      "question": "Qual clube português foi o adversário na inauguração do Morumbi?",
+      "options": [
+        "Benfica",
+        "Porto",
+        "Braga",
+        "Sporting"
+      ],
+      "answer": 3,
+      "explanation": "O São Paulo venceu o Sporting por 1 a 0 em 1960.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 65,
+      "category": "estadio",
+      "question": "Contra quem foi o jogo da conclusão do Morumbi, em 25 de janeiro de 1970?",
+      "options": [
+        "Porto, de Portugal",
+        "Sporting, de Portugal",
+        "Benfica, de Portugal",
+        "Real Madrid, da Espanha"
+      ],
+      "answer": 0,
+      "explanation": "O empate por 1 a 1 com o Porto marcou a inauguração total.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 66,
+      "category": "estadio",
+      "question": "Qual é o recorde de público pagante do Morumbi, em 1977?",
+      "options": [
+        "107.069 pagantes",
+        "138.032 pagantes",
+        "120.000 pagantes",
+        "146.082 pagantes"
+      ],
+      "answer": 1,
+      "explanation": "O recorde foi em Corinthians x Ponte Preta, final do Paulista de 1977.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 67,
+      "category": "estadio",
+      "question": "Qual é a capacidade oficial atual do MorumBIS?",
+      "options": [
+        "59.000 torcedores",
+        "72.039 torcedores",
+        "66.795 torcedores",
+        "80.000 torcedores"
+      ],
+      "answer": 2,
+      "explanation": "A capacidade oficial informada pelo clube é de 66.795 pessoas.",
+      "source": "https://www.ticket360.com.br/local/43/morumbis"
+    },
+    {
+      "id": 68,
+      "category": "estadio",
+      "question": "O MorumBIS é conhecido por ser o quê no futebol brasileiro?",
+      "options": [
+        "O estádio mais antigo do Brasil",
+        "O maior estádio público do Brasil",
+        "O primeiro estádio com cobertura do Brasil",
+        "O maior estádio particular do Brasil"
+      ],
+      "answer": 3,
+      "explanation": "A casa tricolor é o maior estádio privado do país.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "id": 69,
+      "category": "estadio",
+      "question": "O nome MorumBIS vem de uma parceria com qual marca?",
+      "options": [
+        "Bis, da Mondelēz",
+        "Brahma, da Ambev",
+        "Banco Inter",
+        "BYD"
+      ],
+      "answer": 0,
+      "explanation": "O naming rights com a Mondelēz rendeu o trocadilho MorumBIS.",
+      "source": "https://www.ticket360.com.br/local/43/morumbis"
+    },
+    {
+      "id": 70,
+      "category": "estadio",
+      "question": "Qual arquiteto projetou o Estádio do Morumbi?",
+      "options": [
+        "Oscar Niemeyer",
+        "Vilanova Artigas",
+        "Paulo Mendes da Rocha",
+        "Lina Bo Bardi"
+      ],
+      "answer": 1,
+      "explanation": "O projeto modernista é de João Batista Vilanova Artigas.",
+      "source": "https://www.saopaulosights.com/guide/sports-entertainment/estadio-do-morumbi/"
+    },
+    {
+      "id": 71,
+      "category": "estadio",
+      "question": "Qual competição de seleções teve seu jogo de abertura no Morumbi em 2019?",
+      "options": [
+        "Copa do Mundo",
+        "Copa das Confederações",
+        "Copa América",
+        "Eliminatórias da Copa"
+      ],
+      "answer": 2,
+      "explanation": "Brasil x Bolívia abriu a Copa América de 2019 no Morumbi.",
+      "source": "https://www.saopaulosights.com/guide/sports-entertainment/estadio-do-morumbi/"
+    },
+    {
+      "id": 72,
+      "category": "estadio",
+      "question": "Em qual bairro paulistano fica o estádio do São Paulo?",
+      "options": [
+        "Barra Funda, na zona oeste",
+        "Itaquera, na zona leste",
+        "Perdizes, na zona oeste",
+        "Morumbi, na zona sul"
+      ],
+      "answer": 3,
+      "explanation": "O estádio fica no bairro do Morumbi, que lhe dá o nome popular.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    }
+  ],
+  "efemerides": [
+    {
+      "month": 1,
+      "day": 25,
+      "year": 1930,
+      "title": "Fundação do São Paulo FC",
+      "text": "O Tricolor nasce da união de integrantes do Paulistano e da AA das Palmeiras, no aniversário da cidade de São Paulo.",
+      "source": "https://en.wikipedia.org/wiki/São_Paulo_Futebol_Clube"
+    },
+    {
+      "month": 1,
+      "day": 10,
+      "year": 1932,
+      "title": "Primeiro título: Paulista de 1931",
+      "text": "O São Paulo goleia o Corinthians por 4 a 1 e conquista o primeiro título de sua história.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 1,
+      "day": 24,
+      "year": 1954,
+      "title": "Campeão Paulista de 1953",
+      "text": "Vitória por 3 a 1 sobre o Santos garante o estadual de 1953.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 1,
+      "day": 25,
+      "year": 1970,
+      "title": "Morumbi concluído",
+      "text": "O empate por 1 a 1 com o Porto marca a inauguração total do estádio.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "month": 1,
+      "day": 25,
+      "year": 2025,
+      "title": "Pentacampeão da Copinha",
+      "text": "De virada, o São Paulo vence o Corinthians por 3 a 2 e conquista a quinta Copinha.",
+      "source": "https://www.saopaulofc.net/sao-paulo-conhece-adversarios-da-primeira-fase-da-copinha-2027/"
+    },
+    {
+      "month": 2,
+      "day": 4,
+      "year": 2024,
+      "title": "Campeão da Supercopa Rei",
+      "text": "Nos pênaltis, o Tricolor vence o Palmeiras no Mineirão e completa a galeria de grandes títulos.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 2,
+      "day": 25,
+      "year": 1987,
+      "title": "Bicampeonato brasileiro (1986)",
+      "text": "Contra o Guarani, o São Paulo empata por 3 a 3 e vence nos pênaltis a final do Brasileiro de 1986.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 3,
+      "day": 5,
+      "year": 1978,
+      "title": "Primeiro Brasileiro (1977)",
+      "text": "O 0 a 0 com o Atlético Mineiro e a vitória nos pênaltis dão o primeiro título nacional ao Tricolor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 3,
+      "day": 7,
+      "year": 2001,
+      "title": "Campeão do Torneio Rio-São Paulo",
+      "text": "O São Paulo vence o Botafogo por 2 a 1 e conquista o Rio-São Paulo de 2001.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 3,
+      "day": 15,
+      "year": 2025,
+      "title": "Supercopa Feminina",
+      "text": "As Soberanas vencem o Corinthians nos pênaltis no MorumBIS e levantam a Supercopa.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 3,
+      "day": 26,
+      "year": 1955,
+      "title": "Recorde mundial de Adhemar",
+      "text": "Adhemar Ferreira da Silva quebra pela segunda vez o recorde mundial do salto triplo, com 16,56 m.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 4,
+      "day": 3,
+      "year": 1994,
+      "title": "Bicampeão da Recopa Sul-Americana",
+      "text": "Vitória por 3 a 1 sobre o Botafogo garante a Recopa de 1994.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 4,
+      "day": 3,
+      "year": 2005,
+      "title": "Campeão Paulista de 2005",
+      "text": "O empate sem gols com o Santos confirma o título estadual de 2005.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 5,
+      "day": 10,
+      "year": 1998,
+      "title": "Campeão Paulista de 1998",
+      "text": "O São Paulo vence o Corinthians por 3 a 1 e volta a ser campeão paulista.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 5,
+      "day": 23,
+      "year": 2021,
+      "title": "Campeão Paulista de 2021",
+      "text": "O 2 a 0 sobre o Palmeiras encerra o jejum de 16 anos no Paulistão.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 5,
+      "day": 26,
+      "year": 1993,
+      "title": "Bicampeão da Libertadores",
+      "text": "Mesmo perdendo por 2 a 0 para a Universidad Católica no Chile, o Tricolor fica com o título pelo saldo do jogo de ida.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 5,
+      "day": 30,
+      "year": 2002,
+      "title": "Supercampeão Paulista",
+      "text": "O São Paulo vence o Ituano por 4 a 2 e conquista o Supercampeonato Paulista.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 6,
+      "day": 9,
+      "year": 1991,
+      "title": "Tricampeão brasileiro",
+      "text": "O empate sem gols com o Bragantino garante o Brasileirão de 1991, o primeiro da era Telê.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 6,
+      "day": 17,
+      "year": 1992,
+      "title": "Primeira Libertadores",
+      "text": "O São Paulo vence o Newell's Old Boys nos pênaltis no Morumbi e conquista a América pela primeira vez.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 6,
+      "day": 18,
+      "year": 2000,
+      "title": "Campeão Paulista de 2000",
+      "text": "O empate por 2 a 2 com o Santos dá o título estadual ao Tricolor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 6,
+      "day": 26,
+      "year": 1997,
+      "title": "Paulista Feminino de 1997",
+      "text": "As Soberanas goleiam o Santos por 4 a 1 e vencem o estadual na estreia da modalidade.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 6,
+      "day": 27,
+      "year": 1971,
+      "title": "Bicampeonato paulista",
+      "text": "Vitória por 1 a 0 sobre o Palmeiras confirma o Paulista de 1971.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 7,
+      "day": 2,
+      "year": 1989,
+      "title": "Campeão Paulista de 1989",
+      "text": "O empate sem gols com o São José garante mais um estadual ao Tricolor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 7,
+      "day": 14,
+      "year": 2005,
+      "title": "Tricampeão da Libertadores",
+      "text": "A goleada por 4 a 0 sobre o Athletico Paranaense no Morumbi coroa o tri da América.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 7,
+      "day": 16,
+      "year": 2005,
+      "title": "Inauguração de Cotia",
+      "text": "É inaugurado o Centro de Formação de Atletas Presidente Laudo Natel, a casa dos Made in Cotia.",
+      "source": "https://onefootball.com/pt-br/noticias/cotia-completa-21-anos-e-reforca-papel-na-formacao-de-talentos-do-sao-paulo-43148456"
+    },
+    {
+      "month": 7,
+      "day": 23,
+      "year": 1952,
+      "title": "Ouro olímpico de Adhemar",
+      "text": "Adhemar Ferreira da Silva vence o salto triplo nos Jogos de Helsinque com recorde mundial e olímpico.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 8,
+      "day": 17,
+      "year": 1975,
+      "title": "Campeão Paulista de 1975",
+      "text": "Nos pênaltis, o São Paulo supera a Portuguesa e volta a vencer o estadual.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 8,
+      "day": 25,
+      "year": 2019,
+      "title": "Brasileiro A2 Feminino",
+      "text": "O empate por 1 a 1 com o Cruzeiro dá o título da Série A2 e o acesso às Soberanas.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 8,
+      "day": 30,
+      "year": 1987,
+      "title": "Campeão Paulista de 1987",
+      "text": "O empate sem gols com o Corinthians confirma o título estadual.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 9,
+      "day": 9,
+      "year": 1970,
+      "title": "Campeão Paulista de 1970",
+      "text": "Vitória por 2 a 1 sobre o Guarani encerra o jejum estadual na era do Morumbi concluído.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 9,
+      "day": 16,
+      "year": 1945,
+      "title": "Paulista do Rolo Compressor",
+      "text": "O São Paulo vence o Ypiranga por 3 a 2 e conquista o estadual de 1945.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 9,
+      "day": 24,
+      "year": 2023,
+      "title": "Primeira Copa do Brasil",
+      "text": "O empate por 1 a 1 com o Flamengo no Morumbi garante o título inédito da Copa do Brasil.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 9,
+      "day": 29,
+      "year": 1993,
+      "title": "Campeão da Recopa Sul-Americana",
+      "text": "Nos pênaltis, o Tricolor vence o Cruzeiro e conquista a Recopa de 1993.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 10,
+      "day": 2,
+      "year": 1960,
+      "title": "Inauguração do Morumbi",
+      "text": "Com gol de Peixinho, o São Paulo vence o Sporting por 1 a 0 na estreia de sua casa.",
+      "source": "https://www.estadiodomorumbi.com.br/historia-do-estadio-do-morumbi/"
+    },
+    {
+      "month": 10,
+      "day": 3,
+      "year": 1943,
+      "title": "Paulista de 1943",
+      "text": "O empate sem gols com o Palmeiras dá início à era do Rolo Compressor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 10,
+      "day": 3,
+      "year": 2026,
+      "title": "Brasileiras campeãs",
+      "text": "O empate por 1 a 1 com o Corinthians, diante de 49.405 torcedores, dá o Brasileirão Feminino inédito às Soberanas.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 10,
+      "day": 31,
+      "year": 2007,
+      "title": "Pentacampeonato brasileiro",
+      "text": "O 3 a 0 sobre o América-RN confirma o bicampeonato consecutivo de Muricy.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 11,
+      "day": 10,
+      "year": 1946,
+      "title": "Campeão Paulista de 1946",
+      "text": "Vitória por 1 a 0 sobre o Palmeiras garante mais um estadual ao Rolo Compressor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 11,
+      "day": 19,
+      "year": 2006,
+      "title": "Tetracampeonato brasileiro",
+      "text": "O empate por 1 a 1 com o Athletico Paranaense confirma o Brasileirão de 2006.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 11,
+      "day": 20,
+      "year": 1949,
+      "title": "Paulista de 1949",
+      "text": "O 3 a 1 sobre o Santos fecha a década de ouro do Rolo Compressor.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 11,
+      "day": 24,
+      "year": 1993,
+      "title": "Supercopa Libertadores",
+      "text": "Nos pênaltis, o São Paulo vence o Flamengo e conquista a Supercopa de 1993.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 11,
+      "day": 30,
+      "year": 1997,
+      "title": "Taça Brasil Feminina",
+      "text": "A goleada por 4 a 0 sobre a Portuguesa dá o título nacional às Soberanas.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 5,
+      "year": 1999,
+      "title": "Paulista Feminino de 1999",
+      "text": "Vitória por 3 a 2 sobre a Portuguesa garante o bicampeonato estadual feminino.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 7,
+      "year": 2008,
+      "title": "Hexa e tri consecutivo",
+      "text": "O 1 a 0 sobre o Goiás confirma o terceiro Brasileirão seguido, feito inédito na era dos pontos corridos.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 12,
+      "year": 1993,
+      "title": "Bicampeão mundial",
+      "text": "O São Paulo vence o Milan por 3 a 2 em Tóquio e conquista o mundo pela segunda vez.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 12,
+      "year": 2012,
+      "title": "Campeão da Sul-Americana",
+      "text": "O 2 a 0 sobre o Tigre no Morumbi dá ao Tricolor o título sul-americano.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 13,
+      "year": 1992,
+      "title": "Campeão mundial",
+      "text": "Com dois gols de Raí, o São Paulo vence o Barcelona por 2 a 1 e conquista o mundo.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 18,
+      "year": 2005,
+      "title": "Tricampeão mundial",
+      "text": "O gol de Mineiro no 1 a 0 sobre o Liverpool faz do São Paulo tricampeão do mundo.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 21,
+      "year": 1994,
+      "title": "Campeão da Copa Conmebol",
+      "text": "Mesmo com derrota para o Peñarol no Uruguai, o Tricolor fica com a taça pelo placar do jogo de ida.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    },
+    {
+      "month": 12,
+      "day": 29,
+      "year": 1957,
+      "title": "Campeão Paulista de 1957",
+      "text": "O 3 a 1 sobre o Corinthians garante o estadual de 1957.",
+      "source": "https://www.saopaulofc.net/calendario-conquistas/"
+    }
+  ]
+}
