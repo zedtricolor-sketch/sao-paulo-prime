@@ -878,6 +878,13 @@
       newsBlock += '</div>';
     }
     sectionBlocks.push(newsBlock + '</section>');
+    // Pacote do Hábito (2026-12-12): entrada logo apos Noticias.
+    sectionBlocks.push('<section class="home-section" aria-label="Hábito Tricolor">' +
+      sectionHeadHtml('Hábito Tricolor', 'habito', 'Jogar', 'escalacao') +
+      '<div class="reveal" style="padding:4px 2px 8px">' +
+      '<p style="margin:0 0 10px;line-height:1.55">🎯 Bolão sem dinheiro · ❓ Quiz do dia · 🏅 Check-in com medalha · ⭐ Notas da torcida</p>' +
+      '<a href="#/habito" data-goto="habito" style="display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:14px;background:var(--red-cta);color:#fff;font-weight:800;text-decoration:none">Entrar no Hábito ›</a>' +
+      '</div></section>');
 
     /* 2 — YouTube (carrossel round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
