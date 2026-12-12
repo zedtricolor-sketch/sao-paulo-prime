@@ -40,6 +40,11 @@
   <link rel="stylesheet" href="./screens-jogos.css">
   <link rel="stylesheet" href="./screens-setoristas.css">
   <link rel="stylesheet" href="./screens-mais.css">
+  <!-- Leitor interno de notícias (2026-12-12) + responsivo
+       tablet/desktop. responsive.css vem POR ÚLTIMO de propósito:
+       ele só amplia o layout em telas maiores. -->
+  <link rel="stylesheet" href="./reader.css?v=20261212-leitor">
+  <link rel="stylesheet" href="./responsive.css?v=20261212-leitor">
   <!-- supabase-js 2.120.0 auto-hospedado (mesmo arquivo do login) -->
   <script src="/js/supabase.min.js"></script>
 </head>
@@ -193,6 +198,7 @@
   <script src="./screens-jogos.js" onerror="window.__sppScreenError && window.__sppScreenError('jogos')"></script>
   <script src="./screens-setoristas.js" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
   <script src="./screens-mais.js" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
+  <script src="./screens-reader.js?v=20261212-leitor"></script>
   <script>
     // Registra o service worker também dentro do app (antes só a
     // página de vendas registrava) e força a checagem de update na
@@ -212,5 +218,5 @@
       }).catch(function () {});
     }
   </script>
-</body>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
 </html>
