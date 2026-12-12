@@ -1,0 +1,83 @@
+/* Pacote do Hábito — estilos (temas claro/escuro via tokens do app) */
+.hab-wrap { display: flex; flex-direction: column; gap: 18px; padding: 4px 0 28px; }
+.hab-head h2 { font-family: var(--font-display); font-size: 28px; margin: 6px 0 4px; }
+.hab-head p { color: var(--text-2); margin: 0 0 8px; }
+.hab-sync { display: block; font-size: 12.5px; color: var(--text-3); }
+.hab-card {
+  background: var(--surface-1); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 18px; box-shadow: var(--elev-1, 0 6px 18px rgba(0,0,0,.18));
+}
+.hab-card h3 { font-family: var(--font-display); font-size: 20px; margin: 0 0 10px; }
+.hab-card h4 { margin: 16px 0 8px; font-size: 15px; }
+.hab-match { font-size: 16px; line-height: 1.45; margin: 0 0 12px; }
+.hab-note { color: var(--text-2); font-size: 14px; line-height: 1.55; margin: 10px 0; }
+.hab-big { font-size: 19px; margin: 10px 0; }
+.hab-score { display: flex; align-items: end; gap: 14px; margin: 14px 0; }
+.hab-score label { flex: 1; display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.hab-score input {
+  font-size: 30px; font-weight: 800; text-align: center; padding: 10px;
+  border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--surface-2, var(--bg)); color: var(--text); width: 100%; box-sizing: border-box;
+}
+.hab-x { font-size: 24px; font-weight: 800; color: var(--red-text); padding-bottom: 14px; }
+.hab-field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; margin: 10px 0; }
+.hab-field select, .hab-inline input {
+  padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--surface-2, var(--bg)); color: var(--text); font-size: 16px; width: 100%; box-sizing: border-box;
+}
+.hab-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
+.hab-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 10px 18px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2, var(--bg));
+  color: var(--text); font-weight: 800; font-size: 15px; text-decoration: none;
+  transition: transform var(--d-fast, 150ms) var(--ease-std, ease);
+}
+.hab-btn:active { transform: scale(.97); }
+.hab-btn.primary { background: var(--red-cta); border-color: transparent; color: #fff; }
+.hab-inline { display: flex; gap: 10px; margin: 10px 0; }
+.hab-inline input { flex: 1; }
+.hab-league {
+  display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); margin: 8px 0; font-size: 14px;
+}
+.hab-league code { font-weight: 800; color: var(--red-text); letter-spacing: .08em; }
+.hab-question { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 8px 0 14px; }
+.hab-options { display: flex; flex-direction: column; gap: 10px; }
+.hab-option {
+  text-align: left; padding: 14px 16px; border-radius: var(--r-md); cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface-2, var(--bg));
+  color: var(--text); font-size: 16px; font-weight: 600;
+}
+.hab-option.right { border-color: var(--green); background: rgba(34,197,94,.14); }
+.hab-option.wrong { border-color: var(--red); background: var(--red-soft); }
+.hab-feedback { font-size: 15px; line-height: 1.55; margin: 14px 0; }
+.hab-memoria {
+  margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--red-soft);
+}
+.hab-memoria h4 { margin: 0 0 8px; }
+.hab-memoria p { margin: 6px 0; line-height: 1.55; font-size: 15px; }
+.hab-places { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.hab-place {
+  min-height: 56px; border-radius: var(--r-md); cursor: pointer; font-size: 16px; font-weight: 800;
+  border: 1px solid var(--line); background: var(--surface-2, var(--bg)); color: var(--text);
+}
+.hab-place.active { background: var(--red-cta); color: #fff; border-color: transparent; }
+.hab-medals { display: flex; flex-direction: column; gap: 8px; }
+.hab-medal {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); font-size: 14px;
+}
+.hab-medal small { color: var(--text-3); margin-left: auto; text-align: right; }
+.hab-ratings { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.hab-rating { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.hab-rname { display: flex; align-items: center; gap: 9px; width: 42%; font-weight: 700; font-size: 14.5px; }
+.hab-rname img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #111; }
+.hab-rating input[type="range"] { flex: 1; accent-color: var(--red); height: 32px; }
+.hab-rating b { width: 38px; text-align: right; font-size: 16px; }
+@media (min-width: 768px) {
+  .hab-wrap { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .hab-head { grid-column: 1 / -1; }
+  .hab-places { grid-template-columns: repeat(4, 1fr); }
+}
