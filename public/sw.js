@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v13'; // v13: nome do usuário só embaixo da foto.
+const CACHE = 'sp-prime-v14'; // v14: leitor interno de notícias + responsivo tablet/desktop (2026-12-12).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
@@ -26,6 +26,7 @@ const SHELL = [
   '/app/screens-jogos.js', '/app/screens-jogos.css',
   '/app/screens-setoristas.js', '/app/screens-setoristas.css',
   '/app/screens-mais.js', '/app/screens-mais.css',
+  '/app/screens-reader.js', '/app/reader.css', '/app/responsive.css',
   '/app/screens-home-jogos.css', '/app/screens-setoristas-mais.css',
   '/app/data/seed.json',
   '/js/supabase.min.js',
