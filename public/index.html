@@ -1,137 +1,131 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FanHub - São Paulo FC — A casa da torcida tricolor</title>
-  <meta name="description" content="FanHub - São Paulo FC — app de torcedores do São Paulo Futebol Clube (não oficial). O Google te mostra a notícia. O FanHub te coloca dentro da torcida: notícias, jogos, sua escalação, bolão com os amigos e a comunidade são-paulina, todo dia, num lugar só.">
-  <meta name="theme-color" content="#c8102e">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
-  <link rel="apple-touch-icon" href="/icons/icon-512.jpg">
-  <style>
-    :root { --red:#c8102e; --red-dark:#9c0c24; --black:#111; --dark:#1a1a1a; --white:#fff; --grey:#bbb; --card:#1e1e1e; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--black); color:var(--white); line-height:1.6; }
-    .stripe { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
-    header.top { text-align:center; padding: 36px 0 8px; }
-    header.top img { width:128px; height:128px; border-radius:28px; box-shadow: 0 8px 30px rgba(0,0,0,.6); background:#fff; }
-    h1 { font-size: 2.4rem; margin: .4em 0 .1em; line-height:1.1; }
-    h1 span { color: var(--red); }
-    .slogan { font-size:1.15rem; color:var(--grey); margin:.2em 0 1em; }
-    .bigidea { font-size:1.45rem; font-weight:800; line-height:1.35; margin:.6em auto; max-width:600px; }
-    .bigidea span { color: var(--red); }
-    .btn { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; border-radius:999px; padding:14px 28px; font-size:1.05rem; border:0; cursor:pointer; }
-    .btn:hover { background:var(--red-dark); }
-    .btn.ghost { background:transparent; border:2px solid #fff; }
-    .btn-row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin:20px 0; }
-    .note { font-size:.9rem; color:#999; text-align:center; }
-    section { padding: 28px 0; }
-    h2 { font-size:1.5rem; margin:.2em 0 .6em; }
-    .features { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
-    @media (max-width:520px){ .features{ grid-template-columns:1fr; } }
-    .feat { background:var(--card); border:1px solid #2c2c2c; border-radius:14px; padding:16px; }
-    .feat b { display:block; font-size:1.05rem; margin-bottom:4px; }
-    .feat p { margin:0; color:var(--grey); font-size:.95rem; }
-    .plans { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
-    @media (max-width:520px){ .plans{ grid-template-columns:1fr; } }
-    .plan { background:var(--card); border:2px solid #2c2c2c; border-radius:16px; padding:20px; text-align:center; position:relative; }
-    .plan.best { border-color:var(--red); }
-    .plan .badge { position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--red); color:#fff; font-size:.8rem; font-weight:700; border-radius:999px; padding:3px 12px; white-space:nowrap; }
-    .plan .price { font-size:2rem; font-weight:800; margin:.2em 0; }
-    .plan .price small { font-size:1rem; font-weight:400; color:var(--grey); }
-    .plan p { margin:.3em 0; color:var(--grey); }
-    .plan .save { color:#7fd48a; font-weight:700; }
-    .howto ol { padding-left:20px; }
-    .howto li { margin-bottom:8px; }
-    footer { border-top:1px solid #2c2c2c; color:#999; font-size:.85rem; padding:24px 0 40px; text-align:center; }
-    footer a { color:#ddd; }
-  </style>
-</head>
-<body>
-  <div class="stripe"></div>
-  <div class="wrap">
-    <header class="top">
-      <img src="/icons/icon-512.jpg" alt="Logomarca FanHub - São Paulo FC" width="128" height="128">
-      <h1>FanHub <span>- São Paulo FC</span></h1>
-      <p class="slogan">A casa da torcida tricolor.</p>
-      <p class="bigidea">O Google te mostra a notícia.<br><span>O FanHub te coloca dentro da torcida.</span></p>
-      <p>Notícias, jogos, sua escalação, bolão com os amigos e a comunidade
-      são-paulina — o São Paulo inteiro, todo dia, num lugar só. Você acorda,
-      vê tudo em um minuto, monta sua escalação, disputa o bolão e debate com
-      a torcida. Não é mais um site de notícia: é o ritual diário de quem
-      vive o Tricolor, com centenas de conteúdos das mais variadas fontes
-      reunidos no app, sempre com o link para a fonte original.</p>
-      <div class="btn-row">
-        <a class="btn" href="/login.html">Entrar / Criar conta</a>
-        <a class="btn ghost" href="#planos">Ver planos</a>
-      </div>
-      <p class="note">Lançamento em beta fechado — o login e a assinatura estão sendo liberados aos poucos.</p>
-    </header>
-
-    <section>
-      <h2>O que tem no app</h2>
-      <div class="features">
-        <div class="feat"><b>📰 Notícias do Tricolor</b><p>Manchete e resumo de tudo que sai sobre o São Paulo, com link para a matéria original.</p></div>
-        <div class="feat"><b>⚽ Jogos e tabela</b><p>Próximos jogos, resultados, estatísticas da partida e a tabela do Brasileirão sempre visível.</p></div>
-        <div class="feat"><b>🎯 Escalação do torcedor</b><p>Monte a sua escalação, salve e compartilhe com a torcida.</p></div>
-        <div class="feat"><b>💬 Mural da Torcida</b><p>O lugar para comentar, debater e vibrar junto com outros tricolores.</p></div>
-        <div class="feat"><b>🥅 Vídeos dos gols</b><p>Os gols e melhores momentos do canal oficial, dentro do app.</p></div>
-        <div class="feat"><b>🌱 Crias de Cotia</b><p>Notícias da base e o futuro do Tricolor.</p></div>
-        <div class="feat"><b>👩 São Paulo Feminino</b><p>Notícias, jogos e resultados do time feminino.</p></div>
-        <div class="feat"><b>🏛️ Política Tricolor</b><p>Bastidores, finanças e decisões do clube, explicados com fonte.</p></div>
-      </div>
-    </section>
-
-    <section id="planos">
-      <h2>Planos</h2>
-      <div class="plans">
-        <div class="plan">
-          <b>Mensal</b>
-          <div class="price">R$ 9,90<small>/mês</small></div>
-          <p>Acesso completo ao app, sem fidelidade.</p>
-          <a class="btn" href="/login.html">Assinar mensal</a>
-        </div>
-        <div class="plan best">
-          <span class="badge">Melhor valor</span>
-          <b>Anual</b>
-          <div class="price">R$ 87<small> à vista / 1 ano</small></div>
-          <p>Equivale a <strong>R$ 7,25/mês</strong>.</p>
-          <p class="save">Economia de R$ 31,80 (27%)</p>
-          <a class="btn" href="/login.html">Assinar anual</a>
-        </div>
-      </div>
-      <p class="note">Pagamento via Mercado Pago. Cancele quando quiser.</p>
-    </section>
-
-    <section class="howto">
-      <h2>Como começar</h2>
-      <ol>
-        <li>Toque em <strong>Entrar / Criar conta</strong> e crie sua conta com Google.</li>
-        <li>Escolha o plano mensal ou anual.</li>
-        <li>Pronto: notícias, jogos, escalação e mural no seu bolso.</li>
-      </ol>
-    </section>
-
-    <footer>
-      FanHub - São Paulo FC — app de torcedores, <strong>não oficial</strong>.
-      Não afiliado ao São Paulo Futebol Clube e não fala em nome do clube.
-      “São Paulo”, “SPFC” e o escudo são marcas do clube.<br>
-      Dúvidas? Fale com a gente pelo Instagram
-      <a href="https://www.instagram.com/fanhubsaopaulo">@fanhubsaopaulo</a>.
-    </footer>
-  </div>
-  <script>
-    // Convite do Supabase: o link do e-mail cai na página inicial com #access_token — leva para o login mantendo o token.
-    if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
-      window.location.replace('/login.html' + window.location.hash);
-    }
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-  </script>
-</body>
-</html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FanHub - São Paulo FC — A casa da torcida tricolor</title>
+<meta name="description" content="FanHub - São Paulo FC — app de torcedores do São Paulo Futebol Clube (não oficial). O Google te mostra a notícia. O FanHub te coloca dentro da torcida: tudo que sai na mídia sobre o São Paulo, várias atualizações ao dia, fórum, comunidade fechada e o ritual diário do torcedor.">
+<meta name="theme-color" content="#eef0f3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="/icons/icon-512.jpg">
+<style>
+:root{--bg:#eef0f3;--card:#eef0f3;--ink:#191b1f;--muted:#5b6068;--red:#c8102e;--red2:#9c0c24;--green:#128a43;--green2:#0b6b31;
+--sh-d:rgba(163,177,198,.55);--sh-l:rgba(255,255,255,.95)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.stripe{height:8px;background:linear-gradient(90deg,#c8102e 0 33%,#fff 33% 66%,#111 66%)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 56px}
+.neu{background:var(--card);border-radius:28px;box-shadow:10px 10px 24px var(--sh-d),-10px -10px 24px var(--sh-l)}
+.neu-in{background:var(--card);border-radius:20px;box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(--sh-l)}
+header.top{text-align:center;padding:44px 24px 36px;margin-top:28px}
+header.top img{width:118px;height:118px;border-radius:50%;box-shadow:8px 8px 20px var(--sh-d),-8px -8px 20px var(--sh-l)}
+h1{font-size:2.6rem;margin:.35em 0 .05em;line-height:1.08;letter-spacing:-.02em}h1 span{color:var(--red)}
+.slogan{font-size:1.15rem;color:var(--muted);margin:.1em 0}
+.bigidea{font-size:1.65rem;font-weight:800;line-height:1.3;margin:.7em auto .4em;max-width:680px}
+.bigidea span{color:var(--red)}
+.lead{max-width:720px;margin:0 auto;color:#33373e;font-size:1.06rem}
+.btn{display:inline-block;background:linear-gradient(145deg,#17a34a,#0b6b31);color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:16px 32px;font-size:1.05rem;border:0;cursor:pointer;box-shadow:7px 7px 16px var(--sh-d),-7px -7px 16px var(--sh-l)}
+.btn:active{box-shadow:inset 5px 5px 12px rgba(0,0,0,.25)}
+.btn.ghost{background:var(--card);color:var(--green2);box-shadow:7px 7px 16px var(--sh-d),-7px -7px 16px var(--sh-l),inset 0 0 0 2px var(--green)}
+.btn-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:26px 0 12px}
+.note{font-size:.9rem;color:var(--muted);text-align:center}
+section{margin-top:34px;padding:34px 30px}
+h2{font-size:1.7rem;margin:.1em 0 .35em;letter-spacing:-.01em}h2 span{color:var(--red)}
+.sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ben{padding:24px;border-radius:24px}
+.ben .ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;margin-bottom:12px}
+.ben b{display:block;font-size:1.12rem;margin-bottom:6px}
+.ben p{margin:0;color:#3c414a;font-size:.98rem}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;padding:0;margin:0}
+.more li{padding:14px 18px;border-radius:18px;font-weight:600;font-size:.96rem}
+.more li::before{content:"✓ ";color:var(--red);font-weight:900}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.plan{padding:30px 24px;text-align:center;border-radius:28px;position:relative}
+.plan.best{outline:3px solid var(--green);outline-offset:-3px}
+.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(145deg,#17a34a,#0b6b31);text-transform:uppercase;letter-spacing:.04em;color:#fff;font-size:.82rem;font-weight:800;border-radius:999px;padding:5px 16px;white-space:nowrap;box-shadow:5px 5px 12px var(--sh-d)}
+.price{font-size:2.5rem;font-weight:900;margin:.15em 0}.price small{font-size:1rem;font-weight:500;color:var(--muted)}
+.plan p{color:var(--muted)}.save{color:#157347;font-weight:800}
+.howto ol{padding-left:22px}.howto li{margin-bottom:10px}
+footer{color:var(--muted);font-size:.87rem;padding:30px 10px 0;text-align:center}
+footer a{color:var(--ink);font-weight:700}
+@media(max-width:700px){h1{font-size:2rem}.bigidea{font-size:1.3rem}.benefits,.plans{grid-template-columns:1fr}.more{grid-template-columns:1fr 1fr}section{padding:26px 20px}}
+</style></head><body>
+<div class="stripe"></div><div class="wrap">
+<header class="top neu">
+<img src="/icons/icon-512.jpg" alt="Logomarca FanHub - São Paulo FC" width="118" height="118">
+<h1>FanHub <span>- São Paulo FC</span></h1>
+<p class="slogan">A casa da torcida tricolor.</p>
+<p class="bigidea">O Google te mostra a notícia.<br><span>O FanHub te coloca dentro da torcida.</span></p>
+<p class="lead">Tudo que sai na mídia sobre o São Paulo — veículos de imprensa e a cobertura dos setoristas do clube — reunido num app só, com várias atualizações todos os dias. E mais: fórum interno, comunidade fechada no WhatsApp, sua escalação, bolão com os amigos e o ritual diário de quem vive o Tricolor. Não é mais um site de notícia. É a sua casa são-paulina.</p>
+<div class="btn-row"><a class="btn" href="/login.html">Entrar / Criar conta</a><a class="btn ghost" href="#planos">Ver planos</a></div>
+<p class="note">Lançamento em beta fechado — o login e a assinatura estão sendo liberados aos poucos.</p>
+</header>
+<section class="neu"><h2>Por que o torcedor <span>fica</span></h2>
+<p class="sub">Assinar o FanHub é parar de caçar notícia solta pela internet e passar a viver o São Paulo dentro da torcida, todo dia.</p>
+<div class="benefits"><div class="ben neu-in"><div class="ico neu">🗞️</div><b>Tudo que sai na mídia sobre o São Paulo, num lugar só</b><p>Você não precisa garimpar dez sites, abrir vinte abas e ainda correr o risco de perder a notícia do dia. O FanHub reúne centenas de conteúdos das mais variadas fontes — grandes veículos de mídia e a cobertura de quem vive o clube de perto, os setoristas — com manchete, resumo e o link para a fonte original. Você acorda, abre o app e em um minuto sabe tudo o que mudou no Tricolor.</p></div>
+<div class="ben neu-in"><div class="ico neu">🔄</div><b>Atualizado várias vezes ao dia, todo dia</b><p>O São Paulo não para — e o FanHub também não. São várias atualizações diárias trazendo o que acabou de sair: mercado da bola, bastidores, treino, coletiva, política do clube. Quem está dentro fica sabendo primeiro, sem depender do algoritmo de rede social decidir o que você vai ver.</p></div>
+<div class="ben neu-in"><div class="ico neu">🏟️</div><b>Você dentro da torcida, não só lendo sobre ela</b><p>Notícia qualquer um acha no Google. O que você não acha é a torcida reunida: fórum interno para debater com outros são-paulinos e a comunidade fechada no WhatsApp, só para assinantes, onde a conversa acontece em tempo real — no pré-jogo, no gol e no apito final. Aqui você não é espectador: você pertence.</p></div>
+<div class="ben neu-in"><div class="ico neu">🎯</div><b>Sua escalação, seu bolão, seu ritual</b><p>Monte sua escalação no campinho, compartilhe com os amigos e seja pontuado quando sair a oficial. Dispute o bolão sem dinheiro com sua turma, responda o quiz diário, dê nota para os jogadores depois do jogo e coleciona suas medalhas de check-in. É o São Paulo virando hábito — mesmo nos dias sem jogo.</p></div>
+<div class="ben neu-in"><div class="ico neu">📺</div><b>Os canais que você já ama, dentro da mesma casa</b><p>YouTube, Instagram e X dos canais e setoristas que cobrem o Tricolor, em carrosséis dentro do app: vídeos, posts e o que está sendo falado agora, sem você precisar pular de aplicativo em aplicativo. Entra pela notícia, fica pela comunidade.</p></div>
+<div class="ben neu-in"><div class="ico neu">⚽</div><b>Dia de jogo completo, sem perder nada</b><p>Próximo jogo com contagem regressiva, onde assistir, placar ao vivo, lances, tabela do campeonato sempre visível, estatísticas da partida e a comemoração de gol do Santo Paulo na hora que a rede balança. Tudo pensado para você viver o jogo junto com a torcida, esteja no Morumbi ou no sofá.</p></div></div></section>
+<section class="neu"><h2>E ainda tem <span>muito mais</span> lá dentro</h2>
+<p class="sub">Dezenas de conteúdos e ferramentas reunidos no mesmo app:</p>
+<ul class="more"><li class='neu-in'>Notícias com foto, resumo e fonte</li>
+<li class='neu-in'>Jogos e resultados</li>
+<li class='neu-in'>Tabela do Brasileirão</li>
+<li class='neu-in'>Onde assistir a cada jogo</li>
+<li class='neu-in'>Placar ao vivo e lances</li>
+<li class='neu-in'>Estatísticas da partida</li>
+<li class='neu-in'>Vídeos dos gols oficiais</li>
+<li class='neu-in'>YouTube dos setoristas</li>
+<li class='neu-in'>Instagram dos canais tricolores</li>
+<li class='neu-in'>X dos setoristas</li>
+<li class='neu-in'>Escalação do torcedor pontuada</li>
+<li class='neu-in'>Bolão com amigos e ligas privadas</li>
+<li class='neu-in'>Quiz diário do Tricolor</li>
+<li class='neu-in'>Memória Tricolor: efemérides</li>
+<li class='neu-in'>Notas da torcida pós-jogo</li>
+<li class='neu-in'>Check-in e medalhas de jogo</li>
+<li class='neu-in'>Fórum interno da torcida</li>
+<li class='neu-in'>Comunidade fechada no WhatsApp</li>
+<li class='neu-in'>Crias de Cotia: a base</li>
+<li class='neu-in'>São Paulo Feminino</li>
+<li class='neu-in'>Política Tricolor e bastidores</li>
+<li class='neu-in'>Elenco com foto de cada jogador</li>
+<li class='neu-in'>Ingressos: canal oficial</li>
+<li class='neu-in'>História do São Paulo</li>
+<li class='neu-in'>Comemoração de gol animada</li>
+<li class='neu-in'>Cards para compartilhar no WhatsApp</li>
+<li class='neu-in'>Leitor de matérias dentro do app</li>
+<li class='neu-in'>Alertas do próximo jogo</li></ul></section>
+<section class="neu" id="planos"><h2>Planos</h2>
+<p class="sub">Menos que um lanche no estádio — pelo São Paulo inteiro, todo dia, na palma da mão.</p>
+<div class="plans">
+<div class="plan neu-in"><b>Mensal</b><div class="price">R$ 9,90<small>/mês</small></div>
+<p>Acesso completo ao app, sem fidelidade.</p><a class="btn" href="/login.html">Assinar mensal</a></div>
+<div class="plan neu-in best"><span class="badge">Melhor valor</span><b>Anual</b>
+<div class="price">R$ 89<small> / 1 ano</small></div>
+<p><strong>No anual você paga apenas 9 meses e ganha 3 meses grátis.</strong></p>
+<p><span class="badge" style="position:static;transform:none;display:inline-block">em até 12x no cartão</span></p>
+<p class="save">Economia total de R$ 29,80</p>
+<a class="btn" href="/login.html">Assinar anual</a></div>
+</div><p class="note">Cancele quando quiser.</p></section>
+<section class="neu howto"><h2>Como começar</h2><ol>
+<li>Toque em <strong>Entrar / Criar conta</strong> e crie sua conta com Google.</li>
+<li>Escolha o plano mensal ou anual.</li>
+<li>Pronto: notícias, jogos, escalação, fórum e comunidade no seu bolso — bem-vindo à casa da torcida.</li>
+</ol></section>
+<footer>FanHub - São Paulo FC — app de torcedores, <strong>não oficial</strong>.
+Não afiliado ao São Paulo Futebol Clube e não fala em nome do clube.
+“São Paulo”, “SPFC” e o escudo são marcas do clube.<br>
+Dúvidas? Fale com a gente pelo Instagram <a href="https://www.instagram.com/fanhubsaopaulo">@fanhubsaopaulo</a>.</footer>
+</div>
+<script>
+if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+  window.location.replace('/login.html' + window.location.hash);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
+</script>
+</body></html>
