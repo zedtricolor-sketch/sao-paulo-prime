@@ -755,6 +755,7 @@
         (topic.is_closed ? '<span class="badge grey">Fechado</span>' : '') +
         '<span class="spacer"></span><span class="muted small">' + fmtDateTime(topic.created_at) + '</span></div>' +
         '<h4>' + esc(topic.title) + '</h4><p>' + esc(topic.body) + '</p>' +
+        '<p><a class="btn btn-ghost btn-small" href="#/perfil/' + esc(topic.author_id) + '">👤 Ver perfil do autor</a></p>' +
         '<div class="row">' +
         (mine
           ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-edit" ' +
