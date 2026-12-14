@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261214-splash">
+  <link rel="stylesheet" href="./app.css?v=20261214-santo">
   <!-- Base das telas Setoristas/Mais (rodada 1): define .spp-channel-*,
        .spp-carousel, .spp-video-*, .forum-* e .mais-* usados por
        screens-setoristas.js e screens-mais.js. A rodada 2 só trouxe
@@ -54,14 +54,20 @@
 </head>
 <body>
   <!-- ============ SPLASH (2026-12-14) ============
-       Abertura clara neumorfismo premium: logo redonda em relevo
-       suave sobre card claro, wordmark, slogan e barra tricolor.
-       Sem video em loop. Toque pula; prefers-reduced-motion
-       encurta para ~0,6s (app.js). A Home carrega embaixo. -->
+       Abertura clara neumorfismo premium com o Santo Paulo
+       animado (avatar do Muse, variante waking): toca UMA vez,
+       sem loop, e segura a pose final. Toque pula;
+       prefers-reduced-motion mostra so o poster (app.js). -->
   <div id="splash" role="dialog" aria-label="Abertura do FanHub - São Paulo FC">
     <div class="splash-card">
-      <div class="splash-logo-wrap" aria-hidden="true">
-        <img class="splash-logo-img" src="/app/images/logo-redonda.webp" alt=""
+      <div class="splash-santo" aria-hidden="true">
+        <img src="/app/images/santo-abertura-poster.webp" alt="" width="384" height="384" decoding="async">
+        <video autoplay muted playsinline preload="auto"
+               poster="/app/images/santo-abertura-poster.webp"
+               oncanplay="this.classList.add('is-ready')" onerror="this.remove()">
+          <source src="/app/images/santo-abertura.webm" type="video/webm">
+        </video>
+        <img class="splash-mini-logo" src="/app/images/logo-redonda.webp" alt=""
              width="256" height="256" decoding="async"
              onerror="this.onerror=null;this.src='/app/images/logo-vermelha.jpg'">
       </div>
@@ -188,7 +194,7 @@
     <p style="padding:24px;text-align:center">O FanHub - São Paulo FC precisa de JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <script src="./app.js?v=20261214-splash"></script>
+  <script src="./app.js?v=20261214-santo"></script>
   <script src="./screens-home.js?v=20261214-previas" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
   <script src="./screens-noticias.js" onerror="window.__sppScreenError && window.__sppScreenError('noticias')"></script>
   <script src="./screens-elenco.js" onerror="window.__sppScreenError && window.__sppScreenError('elenco')"></script>
@@ -218,5 +224,5 @@
       }).catch(function () {});
     }
   </script>
-<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
 </html>
