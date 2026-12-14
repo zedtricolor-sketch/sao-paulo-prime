@@ -394,23 +394,51 @@
   /* Página SÃO PAULO – HISTÓRIA (#/historia): mesmo conteúdo do
      antigo bloco "O Clube" do hub, sem dado novo. */
   function historiaHtml() {
+    var timeline = [
+      ['1930', 'Fundação', 'Em 25 de janeiro de 1930 nasce o São Paulo Futebol Clube, da união de dissidentes do Paulistano e da Associação Atlética das Palmeiras.'],
+      ['1931', 'Primeiro título', 'Logo no ano seguinte, o Tricolor conquista o Campeonato Paulista de 1931.'],
+      ['1960', 'Inauguração do Morumbi', 'O estádio é inaugurado em 1960 e vira a casa definitiva da torcida são-paulina.'],
+      ['1977', 'Primeiro Brasileirão', 'O São Paulo conquista seu primeiro Campeonato Brasileiro em 1977.'],
+      ['1992', 'América e o mundo', 'Campeão da Libertadores e, em Tóquio, campeão mundial sobre o Barcelona.'],
+      ['1993', 'Bi da América e do mundo', 'Repete a dose: Libertadores e Mundial, desta vez sobre o Milan.'],
+      ['2005', 'O tri mundial', 'Terceira Libertadores e terceiro título mundial, sobre o Liverpool, no Japão.'],
+      ['2006–2008', 'Tricampeonato brasileiro', 'Três Brasileirões seguidos, feito inédito na era dos pontos corridos até então.'],
+      ['2012', 'Sul-Americana', 'Título da Copa Sul-Americana no Morumbi lotado.'],
+      ['2023', 'Copa do Brasil', 'O título que faltava: campeão da Copa do Brasil de 2023.']
+    ];
+    var idols = ['Rogério Ceni', 'Raí', 'Telê Santana', 'Careca', 'Müller', 'Zetti',
+      'Cafu', 'Kaká', 'Luís Fabiano', 'Muricy Ramalho'];
     return '<h2>São Paulo – História</h2><div data-notice></div>' +
       '<div class="card mais-club">' +
-      '<img class="mais-club-crest" src="/icons/icon-512.jpg" alt="Escudo do São Paulo" ' +
-        'width="64" height="64">' +
+      '<img class="mais-club-crest" src="/icons/icon-512.jpg" alt="Escudo do São Paulo" width="64" height="64">' +
       '<div class="mais-club-info"><strong>São Paulo Futebol Clube</strong>' +
-      '<span>Fundado em 25/01/1930</span>' +
-      '<span>Estádio: MorumBIS</span></div></div>' +
+      '<span>Fundado em 25/01/1930</span><span>Estádio: MorumBIS</span>' +
+      '<span>Apelidos: Tricolor, Soberano, Mais Querido</span></div></div>' +
       '<h3 class="mais-page-title">Títulos</h3>' +
       '<div class="mais-titles" aria-label="Títulos">' +
-      '<span><strong>3×</strong> Mundial</span>' +
-      '<span><strong>3×</strong> Libertadores</span>' +
-      '<span><strong>6×</strong> Brasileirão</span>' +
-      '<span><strong>1×</strong> Copa do Brasil</span>' +
-      '<span><strong>1×</strong> Sul-Americana</span>' +
-      '<span><strong>22×</strong> Paulistão</span>' +
-      '</div>' +
-      '<p class="muted small mais-page-note">App de torcedores, não oficial do clube.</p>';
+      '<span><strong>3×</strong> Mundial</span><span><strong>3×</strong> Libertadores</span>' +
+      '<span><strong>6×</strong> Brasileirão</span><span><strong>1×</strong> Copa do Brasil</span>' +
+      '<span><strong>1×</strong> Sul-Americana</span><span><strong>22×</strong> Paulistão</span></div>' +
+      '<h3 class="mais-page-title">Linha do tempo</h3>' +
+      '<div class="hist-timeline">' + timeline.map(function (t) {
+        return '<div class="hist-item"><b>' + esc(t[0]) + '</b><div><strong>' + esc(t[1]) +
+          '</strong><p>' + esc(t[2]) + '</p></div></div>';
+      }).join('') + '</div>' +
+      '<h3 class="mais-page-title">A casa: MorumBIS</h3>' +
+      '<div class="card"><p>O Morumbi, hoje MorumBIS, é a casa do Tricolor desde 1960 e um dos ' +
+      'maiores estádios do Brasil. Foi palco das grandes noites de Libertadores e dos títulos ' +
+      'que fizeram do São Paulo o clube brasileiro mais vitorioso internacionalmente.</p></div>' +
+      '<h3 class="mais-page-title">Ídolos eternos</h3>' +
+      '<div class="hist-idols">' + idols.map(function (n) {
+        return '<span>' + esc(n) + '</span>';
+      }).join('') + '</div>' +
+      '<h3 class="mais-page-title">Crias de Cotia</h3>' +
+      '<div class="card"><p>O centro de formação de Cotia é uma das bases mais respeitadas do ' +
+      'país: de lá saíram nomes que vestiram a camisa do Brasil e dos maiores clubes da Europa. ' +
+      'Acompanhe a base na seção Crias de Cotia do app.</p>' +
+      '<p><a href="#/cotia">Ver notícias de Cotia ›</a></p></div>' +
+      '<p class="muted small mais-page-note">App de torcedores, não oficial do clube. ' +
+      'Fatos históricos resumidos para a torcida.</p>';
   }
 
   /* Página INGRESSOS (#/ingressos): próximo jogo real do seed
@@ -432,16 +460,31 @@
       (meta ? '<p class="small">' + esc(meta) + '</p>' : '') + '</div>';
   }
   function ingressosHtml(seed) {
+    var steps = [
+      ['1', 'Cadastro facial', 'O acesso ao MorumBIS usa reconhecimento facial. Faça seu cadastro no canal oficial antes do dia do jogo — sem ele, não entra.'],
+      ['2', 'Prioridade do sócio-torcedor', 'Sócios-torcedores compram primeiro, por ordem de plano. Depois, a venda abre para o público geral, conforme disponibilidade.'],
+      ['3', 'Compra só online', 'A venda é exclusivamente online pelo canal oficial do clube. Não compre de terceiros: ingresso fora do canal oficial pode ser cancelado.'],
+      ['4', 'Confira setor e horário', 'Antes de fechar, confira data, horário, setor e portão. Chegue cedo: em jogo grande, o entorno do MorumBIS lota.']
+    ];
     return '<h2>Ingressos</h2><div data-notice></div>' +
       ingressosNextMatchHtml(seed) +
       '<div class="card mais-tickets">' +
-      '<p><strong>Venda exclusivamente online.</strong></p>' +
-      '<p class="small">Sócios-torcedores compram primeiro. O acesso ao estádio ' +
-      'usa cadastro facial — faça o seu antes do jogo.</p>' +
-      '<p class="small muted">Confira datas, setores e regras de cada jogo ' +
-      'no site oficial de vendas.</p>' +
+      '<p><strong>Canal oficial de vendas: spfcticket.net</strong></p>' +
+      '<p class="small">É o canal oficial do São Paulo para ingressos dos jogos no MorumBIS. ' +
+      'A abertura de vendas de cada jogo (datas, setores e preços) é anunciada lá — ' +
+      'confirme sempre no canal oficial antes de comprar.</p>' +
       '<a class="btn btn-block" href="https://spfcticket.net" target="_blank" ' +
-        'rel="noopener noreferrer">Comprar em spfcticket.net ↗</a></div>';
+        'rel="noopener noreferrer">Comprar em spfcticket.net ↗</a></div>' +
+      '<h3 class="mais-page-title">Como funciona</h3>' +
+      '<div class="hist-timeline">' + steps.map(function (s) {
+        return '<div class="hist-item"><b>' + esc(s[0]) + '</b><div><strong>' + esc(s[1]) +
+          '</strong><p>' + esc(s[2]) + '</p></div></div>';
+      }).join('') + '</div>' +
+      '<div class="card"><p><strong>Dica da torcida:</strong> jogo grande esgota rápido. ' +
+      'Deixe cadastro facial e conta do canal oficial prontos antes da abertura, ' +
+      'e acompanhe as notícias do app para não perder o anúncio de venda.</p></div>' +
+      '<p class="muted small mais-page-note">O FanHub é um app de torcedores, não oficial, ' +
+      'e não vende ingressos: apenas aponta para o canal oficial do clube.</p>';
   }
 
   function forumViewHtml() {
