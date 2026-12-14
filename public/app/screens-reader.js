@@ -162,9 +162,10 @@
       item.source = seedItem.sourceName || seedItem.source_name || item.source;
       item.publishedAt = seedItem.publishedAt || seedItem.published_at || '';
       item.imageUrl = seedItem.imageUrl || seedItem.image_url || item.imageUrl;
-      item.imageCredit = seedItem.imageCredit || seedItem.image_credit ||
+      item.imageCredit = String(seedItem.imageCredit || seedItem.image_credit || '')
+        .replace(/São Paulo Prime/g, 'FanHub - São Paulo FC') ||
         ((seedItem.imageKind || seedItem.image_kind) === 'illustration'
-          ? 'Ilustração: São Paulo Prime' : '');
+          ? 'Ilustração: FanHub - São Paulo FC' : '');
     }
     if (!item.source) item.source = hostOf(url).replace(/^www\./, '') || 'Fonte';
     return item;
@@ -220,7 +221,7 @@
             '<p class="spp-reader-note" data-reader-note></p>' +
             '<a class="spp-reader-cta" data-reader-cta target="_blank" ' +
               'rel="noopener noreferrer">Ler na fonte&nbsp;↗</a>' +
-            '<p class="spp-reader-disclaimer">Resumo do São Paulo Prime ' +
+            '<p class="spp-reader-disclaimer">Resumo do FanHub - São Paulo FC ' +
               '(app de torcedores, não oficial). A matéria completa é da ' +
               'fonte indicada.</p>' +
           '</div>' +
@@ -480,7 +481,7 @@
 
   function shareCurrent() {
     if (!current) return;
-    var data = { title: current.headline || 'São Paulo Prime', url: current.url };
+    var data = { title: current.headline || 'FanHub - São Paulo FC', url: current.url };
     if (navigator.share) {
       navigator.share(data).catch(function (err) {
         if (err && err.name === 'AbortError') return;
