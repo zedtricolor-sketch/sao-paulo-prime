@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FanHub - São Paulo FC — A casa da torcida tricolor</title>
-  <meta name="description" content="FanHub - São Paulo FC — app de torcedores do São Paulo Futebol Clube (não oficial). Centenas de conteúdos das mais variadas fontes sobre o time, reunidos em um só lugar: notícias, jogos, tabela, escalação do torcedor e mural.">
+  <meta name="description" content="FanHub - São Paulo FC — app de torcedores do São Paulo Futebol Clube (não oficial). O Google te mostra a notícia. O FanHub te coloca dentro da torcida: notícias, jogos, sua escalação, bolão com os amigos e a comunidade são-paulina, todo dia, num lugar só.">
   <meta name="theme-color" content="#c8102e">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
@@ -20,6 +20,8 @@
     h1 { font-size: 2.4rem; margin: .4em 0 .1em; line-height:1.1; }
     h1 span { color: var(--red); }
     .slogan { font-size:1.15rem; color:var(--grey); margin:.2em 0 1em; }
+    .bigidea { font-size:1.45rem; font-weight:800; line-height:1.35; margin:.6em auto; max-width:600px; }
+    .bigidea span { color: var(--red); }
     .btn { display:inline-block; background:var(--red); color:#fff; font-weight:700; text-decoration:none; border-radius:999px; padding:14px 28px; font-size:1.05rem; border:0; cursor:pointer; }
     .btn:hover { background:var(--red-dark); }
     .btn.ghost { background:transparent; border:2px solid #fff; }
@@ -54,10 +56,13 @@
       <img src="/icons/icon-512.jpg" alt="Logomarca FanHub - São Paulo FC" width="128" height="128">
       <h1>FanHub <span>- São Paulo FC</span></h1>
       <p class="slogan">A casa da torcida tricolor.</p>
-      <p><strong>Tudo do Tricolor em um só lugar.</strong> Centenas de conteúdos
-      das mais variadas fontes relacionadas ao time, reunidos no app —
-      notícias, jogos, tabela, vídeos e bastidores — sempre com o link para
-      a fonte original dentro do app.</p>
+      <p class="bigidea">O Google te mostra a notícia.<br><span>O FanHub te coloca dentro da torcida.</span></p>
+      <p>Notícias, jogos, sua escalação, bolão com os amigos e a comunidade
+      são-paulina — o São Paulo inteiro, todo dia, num lugar só. Você acorda,
+      vê tudo em um minuto, monta sua escalação, disputa o bolão e debate com
+      a torcida. Não é mais um site de notícia: é o ritual diário de quem
+      vive o Tricolor, com centenas de conteúdos das mais variadas fontes
+      reunidos no app, sempre com o link para a fonte original.</p>
       <div class="btn-row">
         <a class="btn" href="/login.html">Entrar / Criar conta</a>
         <a class="btn ghost" href="#planos">Ver planos</a>
@@ -114,7 +119,7 @@
       Não afiliado ao São Paulo Futebol Clube e não fala em nome do clube.
       “São Paulo”, “SPFC” e o escudo são marcas do clube.<br>
       Dúvidas? Fale com a gente pelo Instagram
-      <a href="https://www.instagram.com/saopauloprime.app">@saopauloprime.app</a>.
+      <a href="https://www.instagram.com/fanhubsaopaulo">@fanhubsaopaulo</a>.
     </footer>
   </div>
   <script>
@@ -128,5 +133,5 @@
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
   </script>
-</body>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
 </html>
