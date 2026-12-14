@@ -1225,3 +1225,46 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 .home-community-note { margin: 10px 2px 0; font-size: 12px; color: var(--text-3, #888); text-align: center; }
 
 .home-forum-card .home-topic { box-shadow: none; }
+
+/* Prévias ricas da Home (2026-12-14): Cotia/Feminino/Política 4 notícias,
+   Elenco rostos, Ingressos trabalhado, História cards */
+.home-preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-preview-card{display:flex;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.06));border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.08))}
+.home-preview-media{position:relative;display:block;aspect-ratio:16/10;background:var(--fb,#333);overflow:hidden}
+.home-preview-media img{width:100%;height:100%;object-fit:cover;display:block}
+.home-preview-media .news-fallback{display:none}
+.home-preview-media.show-fallback .news-fallback{display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-weight:800;letter-spacing:.12em}
+.home-preview-text{display:flex;flex-direction:column;gap:5px;padding:11px 12px 13px}
+.home-preview-text strong{font-size:14px;line-height:1.35}
+.home-preview-text small{font-size:11.5px;color:var(--text-3,#8e8e96)}
+.home-squad-preview{display:block;background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.06));border-radius:20px;padding:16px;text-decoration:none;color:inherit;box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.08))}
+.home-squad-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
+.home-squad-player{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;min-width:0}
+.home-squad-player img{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#111}
+.home-squad-player strong{font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.home-squad-player small{font-size:11px;color:var(--text-3,#8e8e96)}
+.home-squad-meta{display:block;margin-top:14px;font-size:13px;color:var(--text-2,#555);text-align:center}
+.home-squad-cta{display:block;margin-top:8px;font-weight:800;color:var(--red-cta,#d5001c);text-align:center}
+.home-tickets-preview{background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.06));border-radius:20px;padding:16px;box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.08))}
+.home-tickets-match{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}
+.home-tickets-match small{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--red-cta,#d5001c)}
+.home-tickets-match strong{font-size:19px}
+.home-tickets-match span{font-size:13px;color:var(--text-2,#555)}
+.home-tickets-status{font-size:13.5px;line-height:1.55;margin:0 0 14px}
+.home-tickets-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.home-tickets-cta{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:14px;background:var(--red-cta,#d5001c);color:#fff;font-weight:800;text-decoration:none}
+.home-tickets-more{font-weight:700;color:inherit}
+.home-history-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-history-card{display:flex;flex-direction:column;gap:3px;background:linear-gradient(160deg,#17171c,#26262e);color:#fff;border-radius:18px;padding:15px;text-decoration:none;box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.14))}
+.home-history-card:last-child{grid-column:1/-1}
+.home-history-card b{font-size:26px;color:#ff3348;line-height:1}
+.home-history-card strong{font-size:15px}
+.home-history-card span{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.78)}
+.hist-timeline{display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
+.hist-item{display:flex;gap:14px;background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.06));border-radius:16px;padding:14px 16px;box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.07))}
+.hist-item b{flex:none;min-width:64px;font-size:17px;color:var(--red-cta,#d5001c)}
+.hist-item strong{font-size:15px}
+.hist-item p{margin:3px 0 0;font-size:13.5px;line-height:1.55;color:var(--text-2,#555)}
+.hist-idols{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.hist-idols span{background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.08));border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;box-shadow:var(--elev-1,0 4px 12px rgba(0,0,0,.07))}
+@media (min-width:1101px){.home-squad-faces{grid-template-columns:repeat(4,1fr)}}
