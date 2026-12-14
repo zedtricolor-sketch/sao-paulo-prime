@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v17'; // v17: prévia YOUTUBE da Home em duas linhas roláveis + vídeos via RSS (2026-12-14).
+const CACHE = 'sp-prime-v18'; // v18: tema claro padrão + toggle, 3D num nível, desktop largura total, nome FanHub - São Paulo FC (2026-12-14).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
@@ -28,6 +28,7 @@ const SHELL = [
   '/app/screens-mais.js', '/app/screens-mais.css',
   '/app/screens-reader.js', '/app/reader.css', '/app/responsive.css',
   '/app/screens-habito.js', '/app/screens-habito.css', '/app/data/quiz.json',
+  '/app/visual.css',
   '/app/screens-home-jogos.css', '/app/screens-setoristas-mais.css',
   '/app/data/seed.json',
   '/js/supabase.min.js',
@@ -140,7 +141,7 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   event.waitUntil(
-    self.registration.showNotification(data.title || 'São Paulo Prime', {
+    self.registration.showNotification(data.title || 'FanHub - São Paulo FC', {
       body: data.body || '',
       icon: '/icons/icon-512.jpg',
       badge: '/icons/icon-512.jpg',
