@@ -14,7 +14,9 @@
        container: elemento onde a seção entra (substitui o
        conteúdo dele). media: seed.media (ou o seed inteiro);
        se omitido, carrega o seed via App.data.loadSeed().
-       opts: { title: 'YouTube', showTitle: true, limit: 0 }
+       opts: { title: 'YouTube', showTitle: true, limit: 0, rows: 1 }
+       rows: 2 = duas linhas roláveis (prévia da Home), as duas
+       alternando os canais em round-robin; limit = teto total.
        limit > 0 corta a lista "Todos" nesse número de vídeos.
    - App.youtubeSectionHtml(media, opts) -> string HTML pura
      (para montar dentro de um template maior) e depois
@@ -216,6 +218,62 @@
     return list.map(videoThumb).join('');
   }
 
+  /* Linhas de vídeo (opts.rows: 2 na prévia da Home; padrão 1 na
+     seção YOUTUBE completa). Com 2 linhas, as DUAS alternam os
+     canais em round-robin: a 1ª leva o 1º, 3º, 5º… vídeo de cada
+     canal e a 2ª o 2º, 4º, 6º… (cada canal do mais novo p/ o mais
+     antigo) — assim nenhuma linha vira "só dois canais". Com um
+     canal filtrado, as linhas alternam os vídeos dele. opts.limit
+     é o teto TOTAL somando as linhas. */
+  function videoRows(videos, channels, opts, activeKey) {
+    var rows = (opts && opts.rows === 2) ? [[], []] : [[]];
+    var limit = (opts && opts.limit > 0) ? opts.limit : 0;
+    if (activeKey) {
+      var mine = videos.filter(function (v) { return v.channelKey === activeKey; }).sort(byNewest);
+      mine.forEach(function (v, i) { rows[rows.length === 2 ? i % 2 : 0].push(v); });
+    } else if (rows.length === 2) {
+      var groups = channels.map(function (ch) {
+        return videos.filter(function (v) { return v.channelKey === ch.key; }).sort(byNewest);
+      });
+      var orphans = videos.filter(function (v) {
+        return !channels.some(function (ch) { return ch.key === v.channelKey; });
+      }).sort(byNewest);
+      if (orphans.length) groups.push(orphans);
+      var max = groups.reduce(function (m, g) { return Math.max(m, g.length); }, 0);
+      for (var i = 0; i < max; i++) {
+        groups.forEach(function (g) { if (g[i]) rows[i % 2].push(g[i]); });
+      }
+    } else {
+      rows[0] = roundRobin(videos, channels);
+    }
+    if (limit > 0) {
+      if (rows.length === 2) {
+        var perRow = Math.ceil(limit / 2);
+        rows = [rows[0].slice(0, perRow), rows[1].slice(0, perRow)];
+        while (rows[0].length + rows[1].length > limit && rows[1].length) rows[1].pop();
+      } else {
+        rows[0] = rows[0].slice(0, limit);
+      }
+    }
+    return rows;
+  }
+
+  function rowsHtml(videos, channels, opts, activeKey, emptyText) {
+    var rows = videoRows(videos, channels, opts, activeKey);
+    var total = rows.reduce(function (n, r) { return n + r.length; }, 0);
+    if (!total) {
+      return '<div class="spp-carousel spp-yt-carousel" data-yt-carousel role="list" ' +
+        'aria-label="Vídeos do YouTube">' + carouselHtml([], emptyText) + '</div>';
+    }
+    return rows.filter(function (r) { return r.length; }).map(function (row, i) {
+      return '<div class="spp-carousel spp-yt-carousel' +
+        (rows.length === 2 ? ' spp-yt-carousel--row' + (i + 1) : '') +
+        '" data-yt-carousel role="list" aria-label="Vídeos do YouTube' +
+        (rows.length === 2 ? ' — linha ' + (i + 1) + ' de 2' : '') + '">' +
+        carouselHtml(row) + '</div>';
+    }).join('');
+  }
+
   /* HTML puro da seção YouTube (carrossel + rail de canais).
      Quem usar isto num template maior precisa chamar
      App.bindYoutubeSection(root, media) depois de inserir. */
@@ -223,15 +281,13 @@
     opts = opts || {};
     var data = ytData(media);
     if (!data.channels.length && !data.videos.length) return '';
-    var list = roundRobin(data.videos, data.channels);
-    if (opts.limit > 0) list = list.slice(0, opts.limit);
-    var html = '<section class="spp-yt" data-yt-section aria-label="YouTube">';
+    var html = '<section class="spp-yt' + (opts.rows === 2 ? ' spp-yt--2rows' : '') +
+      '" data-yt-section aria-label="YouTube">';
     if (opts.showTitle !== false) {
       html += '<h3 class="spp-yt-title">' + esc(opts.title || 'YouTube') + '</h3>';
     }
-    html += '<div class="spp-carousel spp-yt-carousel" data-yt-carousel role="list" ' +
-        'aria-label="Vídeos do YouTube">' +
-        carouselHtml(list) + '</div>' +
+    html += '<div class="spp-yt-rows" data-yt-rows>' +
+        rowsHtml(data.videos, data.channels, opts, null) + '</div>' +
       '<p class="spp-yt-filter-note" data-yt-note hidden></p>' +
       channelRailHtml(data.channels, null) +
       '</section>';
@@ -253,19 +309,14 @@
 
     function applyFilter(key) {
       activeKey = key || null;
-      var carousel = section.querySelector('[data-yt-carousel]');
+      var rowsBox = section.querySelector('[data-yt-rows]');
       var note = section.querySelector('[data-yt-note]');
-      var list;
-      if (activeKey) {
-        list = data.videos.filter(function (v) { return v.channelKey === activeKey; }).sort(byNewest);
-      } else {
-        list = roundRobin(data.videos, data.channels);
-        if (opts.limit > 0) list = list.slice(0, opts.limit);
-      }
-      if (carousel) {
-        carousel.innerHTML = carouselHtml(list,
+      if (rowsBox) {
+        rowsBox.innerHTML = rowsHtml(data.videos, data.channels, opts, activeKey,
           'Este canal não tem vídeos recentes por aqui. Toque em "Todos" para voltar.');
-        carousel.scrollLeft = 0;
+        rowsBox.querySelectorAll('[data-yt-carousel]').forEach(function (c) {
+          c.scrollLeft = 0;
+        });
       }
       section.querySelectorAll('[data-yt-filter]').forEach(function (btn) {
         var on = (btn.getAttribute('data-yt-filter') || null) === activeKey ||
