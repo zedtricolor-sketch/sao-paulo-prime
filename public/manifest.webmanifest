@@ -1,5 +1,5 @@
 {
-  "background_color": "#f4f1ea",
+  "background_color": "#0a0a0c",
   "description": "App de torcedores do São Paulo Futebol Clube (não oficial). Notícias, jogos, escalação e fórum.",
   "display": "standalone",
   "icons": [
@@ -17,10 +17,10 @@
     }
   ],
   "lang": "pt-BR",
-  "name": "FanHub - São Paulo FC — A casa da torcida tricolor",
+  "name": "São Paulo Prime — A casa da torcida tricolor",
   "orientation": "portrait",
   "scope": "/",
-  "short_name": "FanHub SPFC",
+  "short_name": "São Paulo Prime",
   "start_url": "/app/",
   "theme_color": "#c8102e"
 }
