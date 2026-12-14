@@ -114,7 +114,8 @@
   #screen-home > .home-section[aria-label="Jogos"],
   #screen-home > .home-section[aria-label="Fórum da Torcida"] { grid-column: span 3; }
   #screen-home > .home-section[aria-label="Escalação"],
-  #screen-home > .home-section[aria-label="Comunidade"] { grid-column: span 3; }
+  #screen-home > .home-section[aria-label="Comunidade"],
+  #screen-home > .home-section[aria-label="Comunidade fechada"] { grid-column: span 3; }
   #screen-home > .home-section[aria-label="Crias de Cotia"],
   #screen-home > .home-section[aria-label="São Paulo Feminino"],
   #screen-home > .home-section[aria-label="Política Tricolor"],
@@ -223,7 +224,8 @@
   #screen-home > .home-section[aria-label="Jogos"] { grid-column: span 7; }
   #screen-home > .home-section[aria-label="Escalação"] { grid-column: span 5; }
   #screen-home > .home-section[aria-label="Fórum da Torcida"],
-  #screen-home > .home-section[aria-label="Comunidade"] { grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Comunidade"],
+  #screen-home > .home-section[aria-label="Comunidade fechada"] { grid-column: span 6; }
   #screen-home > .home-section[aria-label="Crias de Cotia"],
   #screen-home > .home-section[aria-label="São Paulo Feminino"],
   #screen-home > .home-section[aria-label="Política Tricolor"],
@@ -362,7 +364,8 @@
   #screen-home > .social-section[aria-label="Instagram"] { order: 7; grid-column: 1 / -1; }
   #screen-home > .social-section[aria-label="X"] { order: 8; grid-column: 1 / -1; }
   #screen-home > .home-section[aria-label="Fórum da Torcida"] { order: 9; grid-column: span 6; }
-  #screen-home > .home-section[aria-label="Comunidade"] { order: 10; grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Comunidade"],
+  #screen-home > .home-section[aria-label="Comunidade fechada"] { order: 10; grid-column: span 6; }
   #screen-home > .home-section[aria-label="Crias de Cotia"] { order: 11; }
   #screen-home > .home-section[aria-label="São Paulo Feminino"] { order: 12; }
   #screen-home > .home-section[aria-label="Política Tricolor"] { order: 13; }
