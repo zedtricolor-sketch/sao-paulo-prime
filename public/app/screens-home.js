@@ -687,7 +687,7 @@
      slot de screens-mais.js). Vazio = botão leva ao slot da
      comunidade, que verifica assinatura; NUNCA usar o link do
      grupo gratuito como se fosse o fechado. */
-  var WHATSAPP_CLOSED_INVITE_URL = '';
+  var WHATSAPP_CLOSED_INVITE_URL = 'https://chat.whatsapp.com/DOL3XSIVjU7Kks6Dd0w30u?s=cl&p=a&iam=2'; // confirmado pelo Zed 2026-12-14
 
   function forumEmptyHtml() {
     return '<a class="home-topic home-topic--empty pressable" href="#/forum">' +
