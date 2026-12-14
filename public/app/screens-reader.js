@@ -147,7 +147,10 @@
       source: source,
       dateText: dateText,
       publishedAt: '',
-      imageCredit: ''
+      imageCredit: (function () {
+        var c = card.querySelector('.spp-illus-credit');
+        return c ? c.textContent.replace(/\s+/g, ' ').trim() : '';
+      })()
     };
 
     /* O seed tem o resumo COMPLETO (o card pode truncar com
@@ -159,7 +162,9 @@
       item.source = seedItem.sourceName || seedItem.source_name || item.source;
       item.publishedAt = seedItem.publishedAt || seedItem.published_at || '';
       item.imageUrl = seedItem.imageUrl || seedItem.image_url || item.imageUrl;
-      item.imageCredit = seedItem.imageCredit || seedItem.image_credit || '';
+      item.imageCredit = seedItem.imageCredit || seedItem.image_credit ||
+        ((seedItem.imageKind || seedItem.image_kind) === 'illustration'
+          ? 'Ilustração: São Paulo Prime' : '');
     }
     if (!item.source) item.source = hostOf(url).replace(/^www\./, '') || 'Fonte';
     return item;
