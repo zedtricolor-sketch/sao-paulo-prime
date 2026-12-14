@@ -814,6 +814,7 @@
     } else {
       html += groupedMatchesHtml(res, 'result');
     }
+    html += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
     html += '</div>'; /* /painel Jogos */
 
     /* ============ painel Tabela ============ */
@@ -822,6 +823,7 @@
     html += '<h3>Tabela — Brasileirão Série A</h3>';
     html += standingsUpdated ? '<p class="updated-line">' + esc(fmtUpdated(standingsUpdated)) + '</p>' : '';
     html += standingsHtml(standings, standingsMeta, results);
+    html += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
     html += '</div>'; /* /painel Tabela */
 
     /* ============ painel Estatísticas ============ */
