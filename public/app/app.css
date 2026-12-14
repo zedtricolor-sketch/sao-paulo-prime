@@ -321,7 +321,7 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   align-items: center;
   text-align: center;
   width: min(92vw, 420px);
-  padding: 44px 32px 34px;
+  padding: 30px 32px 30px;
   border-radius: 36px;
   background: #eef0f3;
   box-shadow: 18px 18px 38px rgba(163, 168, 182, .55),
@@ -348,11 +348,30 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   display: block;
   box-shadow: 0 10px 24px rgba(120, 10, 20, .28);
 }
+.splash-santo {
+  position: relative;
+  width: min(58vw, 228px);
+  aspect-ratio: 1;
+}
+.splash-santo > img:first-child, .splash-santo video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(90, 20, 30, .22));
+}
+.splash-santo video { opacity: 0; transition: opacity .3s ease; }
+.splash-santo video.is-ready { opacity: 1; }
+.splash-mini-logo {
+  position: absolute; right: -6px; bottom: 2px;
+  width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+  border: 3px solid #eef0f3;
+  box-shadow: 8px 8px 18px rgba(163, 168, 182, .65),
+              -6px -6px 14px rgba(255, 255, 255, .95);
+}
 .splash-wordmark {
   font-size: 1.85rem;
   font-weight: 800;
   letter-spacing: .02em;
-  margin: 26px 0 0;
+  margin: 14px 0 0;
   line-height: 1.12;
   color: #17171c;
 }
@@ -365,7 +384,7 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   background: #e2e5eb;
   box-shadow: inset 3px 3px 7px rgba(163, 168, 182, .65),
               inset -3px -3px 7px rgba(255, 255, 255, .95);
-  margin-top: 30px;
+  margin-top: 22px;
   overflow: hidden;
 }
 .splash-bar-fill {
@@ -373,7 +392,7 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   width: 8%;
   border-radius: 999px;
   background: linear-gradient(90deg, #d5001c 0 38%, #f5f5f5 38% 62%, #17171c 62% 100%);
-  animation: splash-load 1.9s ease-in-out forwards;
+  animation: splash-load 2.85s ease-in-out forwards;
 }
 @keyframes splash-load { from { width: 8%; } to { width: 100%; } }
 .splash-skip { color: #8a8f9c; font-size: .85rem; margin: 18px 0 0; }
