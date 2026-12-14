@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="./reader.css?v=20261212-leitor">
   <link rel="stylesheet" href="./responsive.css?v=20261212-leitor">
   <link rel="stylesheet" href="./screens-habito.css?v=20261212-habito">
+  <link rel="stylesheet" href="./screens-perfil.css?v=20261214-perfil">
   <!-- supabase-js 2.120.0 auto-hospedado (mesmo arquivo do login) -->
   <script src="/js/supabase.min.js"></script>
   <!-- Diretrizes visuais 2026-12-14: 3D num nivel so + desktop/tablet largura total. Por ultimo de proposito. -->
@@ -139,6 +140,9 @@
       </section>
       <section id="screen-habito" class="screen" data-screen="habito" aria-label="Hábito Tricolor" hidden>
       </section>
+      <section id="screen-perfil" class="screen" data-screen="perfil" aria-label="Meu perfil" hidden>
+        <div class="loading" data-loading>Carregando perfil…</div>
+      </section>
       <section id="screen-historia" class="screen" data-screen="historia" aria-label="São Paulo — História" hidden>
         <div class="loading" data-loading>Carregando história…</div>
       </section>
@@ -204,7 +208,8 @@
   <script src="./screens-setoristas.js" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
   <script src="./screens-mais.js?v=20261214-previas" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
   <script src="./screens-reader.js?v=20261212-leitor"></script>
-    <script src="./screens-habito.js?v=20261212-habito"></script>
+    <script src="./screens-habito.js?v=20261214-perfil"></script>
+    <script src="./screens-perfil.js?v=20261214-perfil"></script>
   <script>
     // Registra o service worker também dentro do app (antes só a
     // página de vendas registrava) e força a checagem de update na
@@ -224,5 +229,5 @@
       }).catch(function () {});
     }
   </script>
-<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59c84fe6dc634a3ab78ed1d08610335b"}'></script><!-- Cloudflare Pages Analytics --></body>
 </html>
