@@ -108,6 +108,7 @@
   #screen-home > .home-next,
   #screen-home > .home-section[aria-label="Últimas notícias"],
   #screen-home > .video-carousel-wrap,
+  #screen-home > .social-section,
   #screen-home > .empty-state { grid-column: 1 / -1; }
   #screen-home > .home-section[aria-label="Hábito Tricolor"],
   #screen-home > .home-section[aria-label="Jogos"],
@@ -358,12 +359,14 @@
   #screen-home > .home-section[aria-label="Escalação"] { order: 4; grid-column: span 4; }
   #screen-home > .home-section[aria-label="Jogos"] { order: 5; grid-column: span 4; }
   #screen-home > .video-carousel-wrap { order: 6; grid-column: 1 / -1; }
-  #screen-home > .home-section[aria-label="Fórum da Torcida"] { order: 7; grid-column: span 6; }
-  #screen-home > .home-section[aria-label="Comunidade"] { order: 8; grid-column: span 6; }
-  #screen-home > .home-section[aria-label="Crias de Cotia"] { order: 9; }
-  #screen-home > .home-section[aria-label="São Paulo Feminino"] { order: 10; }
-  #screen-home > .home-section[aria-label="Política Tricolor"] { order: 11; }
-  #screen-home > .home-section[aria-label="Elenco"] { order: 12; }
-  #screen-home > .home-section[aria-label="Ingressos"] { order: 13; }
-  #screen-home > .home-section[aria-label="São Paulo — História"] { order: 14; }
+  #screen-home > .social-section[aria-label="Instagram"] { order: 7; grid-column: 1 / -1; }
+  #screen-home > .social-section[aria-label="X"] { order: 8; grid-column: 1 / -1; }
+  #screen-home > .home-section[aria-label="Fórum da Torcida"] { order: 9; grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Comunidade"] { order: 10; grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Crias de Cotia"] { order: 11; }
+  #screen-home > .home-section[aria-label="São Paulo Feminino"] { order: 12; }
+  #screen-home > .home-section[aria-label="Política Tricolor"] { order: 13; }
+  #screen-home > .home-section[aria-label="Elenco"] { order: 14; }
+  #screen-home > .home-section[aria-label="Ingressos"] { order: 15; }
+  #screen-home > .home-section[aria-label="São Paulo — História"] { order: 16; }
 }
