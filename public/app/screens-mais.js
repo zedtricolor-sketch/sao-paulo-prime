@@ -145,7 +145,8 @@
   function illustrationCreditHtml(item) {
     if (!item || item.imageKind !== 'illustration') return '';
     return '<span class="spp-illus-credit">' +
-      esc(item.imageCredit || 'Ilustração: São Paulo Prime') + '</span>';
+      esc(String(item.imageCredit || 'Ilustração: FanHub - São Paulo FC')
+        .replace(/São Paulo Prime/g, 'FanHub - São Paulo FC')) + '</span>';
   }
 
   function newsCard(item) {
@@ -828,7 +829,7 @@
               'comentários durante os jogos, os bastidores e os avisos.</p>' +
               '<p class="small"><strong>Link de convite em breve.</strong> O grupo fechado ' +
               'ainda está sendo criado — o link vai aparecer aqui assim que estiver pronto.</p>' +
-              '<p class="muted small">O grupo gratuito São Paulo Prime continua existindo ' +
+              '<p class="muted small">O grupo gratuito FanHub - São Paulo FC continua existindo ' +
               'como porta de entrada; este aqui é o espaço fechado de quem assina.</p></div>';
           } else {
             box.innerHTML = communityLockedHtml(null);
