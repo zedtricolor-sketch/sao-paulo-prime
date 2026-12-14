@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v15'; // v15: pacote do hábito (bolão/quiz/check-in/notas) (2026-12-12).
+const CACHE = 'sp-prime-v16'; // v16: crédito de ilustração, placar ao vivo na Home, atribuição Football-Data.org (2026-12-14).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
