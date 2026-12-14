@@ -166,6 +166,17 @@
 
   // Caixa de mídia: a imagem cobre a caixa; sem imageUrl (ou se ela
   // quebrar — onerror remove o <img>), aparece o fallback em gradiente.
+
+  // Crédito de ilustração (2026-12-14): arte gerada nunca passa por
+  // foto — selo discreto sobre a imagem. Foto não ganha crédito extra.
+  function illustrationCreditHtml(item) {
+    var kind = pick(item, 'imageKind', 'image_kind');
+    if (!item || kind !== 'illustration') return '';
+    var credit = pick(item, 'imageCredit', 'image_credit') ||
+      'Ilustração: São Paulo Prime';
+    return '<span class="spp-illus-credit">' + esc(credit) + '</span>';
+  }
+
   function newsMediaHtml(item, kind) {
     var title = pick(item, 'headline', 'title') || 'Sem título';
     var img = pick(item, 'imageUrl', 'image_url');
@@ -177,7 +188,8 @@
           ' onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">';
       }
       return '<div class="news-media' + (imgTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-        imgTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
+        imgTag + illustrationCreditHtml(item) +
+        '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
     }
     var thumbTag = '';
     if (isUsableImg(img)) {
@@ -185,7 +197,8 @@
         ' onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">';
     }
     return '<div class="news-thumb' + (thumbTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-      thumbTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
+      thumbTag + illustrationCreditHtml(item) +
+      '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
   }
 
   function newsMetaHtml(item) {
@@ -591,6 +604,7 @@
         (isUsableImg(img)
           ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
           : '') +
+        illustrationCreditHtml(item) +
         '<span class="news-fallback" aria-hidden="true">SPFC</span></span>';
       var meta = [item.sourceName, item.publishedAt ? relTime(item.publishedAt) : '']
         .filter(Boolean).join(' · ');
@@ -784,6 +798,259 @@
   }
   App.shareMatchCard = shareMatchCard;
 
+
+  /* ---------- centro de jogo ao vivo (2026-12-14) ----------
+     Lê live_match/live_events (Supabase, RLS leitura só para
+     logado) com o cliente autenticado do app. Sem linha, erro ou
+     jogo fora da janela: o card do próximo jogo (seed) fica como
+     está — nunca erro técnico nem placar inventado. Poll leve de
+     25s só com status live/halftime e aba visível; na véspera do
+     apito (scheduled a <=30min) recheca a cada 60s para virar
+     sozinho. O motor atualiza a cada ~120s: a UI mostra
+     "atualizado há X", sem prometer tempo real. */
+  var liveTimer = null;
+  var liveToken = 0;
+  var liveSeenEvents = {};   /* ids já vistos nesta sessão */
+  var liveCelebrated = {};   /* ids de gol já comemorados */
+  var liveFirstLoadFor = null;
+
+  function stopLiveMatch() {
+    liveToken++;
+    if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; }
+  }
+
+  function liveUpdatedLabel(iso) {
+    var t = iso ? new Date(iso).getTime() : NaN;
+    if (isNaN(t)) return '';
+    var sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
+    if (sec < 10) return 'atualizado agora há pouco';
+    if (sec < 60) return 'atualizado há ' + sec + 's';
+    var min = Math.floor(sec / 60);
+    if (min < 60) return 'atualizado há ' + min + ' min';
+    return 'atualizado há ' + Math.floor(min / 60) + 'h';
+  }
+
+  function liveStatusLabel(m) {
+    if (m.status === 'halftime' || m.status_short === 'HT') return 'Intervalo';
+    if (m.status_short === 'ET') return 'Prorrogação' + (m.elapsed ? ' · ' + m.elapsed + "'" : '');
+    if (m.status_short === 'P') return 'Pênaltis';
+    if (m.status === 'finished') {
+      return m.status_short === 'PEN' ? 'Fim de jogo — pênaltis' : 'Fim de jogo';
+    }
+    if (m.elapsed != null) return m.elapsed + "'";
+    return 'Em andamento';
+  }
+
+  function liveEventMinute(ev) {
+    if (ev.minute == null) return '';
+    return ev.minute + (ev.minute_extra ? '+' + ev.minute_extra : '') + "'";
+  }
+
+  function liveTimelineHtml(events) {
+    if (!events || !events.length) {
+      return '<p class="spp-live-empty">O jogo começou. Os lances aparecem aqui.</p>';
+    }
+    var rows = events.slice().reverse().map(function (ev) {
+      var cls = 'spp-live-ev';
+      if (ev.type === 'goal' && ev.is_goal_spfc && !ev.corrected) cls += ' is-spfc-goal';
+      else if (ev.type === 'goal') cls += ' is-goal';
+      if (ev.corrected) cls += ' is-corrected';
+      if (ev.type === 'card' || ev.type === 'subst') cls += ' is-minor';
+      return '<li class="' + cls + '"><span class="spp-live-ev-min">' +
+        esc(liveEventMinute(ev)) + '</span><span class="spp-live-ev-text">' +
+        esc(ev.text_pt || '') + '</span></li>';
+    }).join('');
+    return '<ul class="spp-live-timeline" aria-label="Lances do jogo">' + rows + '</ul>';
+  }
+
+  function liveCardHtml(m, events, notice) {
+    var isLive = m.status === 'live' || m.status === 'halftime';
+    var postponed = m.status === 'postponed' || m.status === 'cancelled';
+    var eyebrow = postponed ? 'JOGO ADIADO'
+      : (isLive ? 'AO VIVO' : 'RESULTADO');
+    if (m.competition) eyebrow += ' · ' + String(m.competition).toUpperCase();
+    var score = (m.home_score == null ? '–' : m.home_score) + ' × ' +
+      (m.away_score == null ? '–' : m.away_score);
+    var html = '<section class="home-next spp-live reveal in" data-next-match data-live-card aria-label="' +
+      (isLive ? 'Jogo ao vivo' : 'Placar do jogo') + '">' +
+      '<img class="home-next-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
+      '<div class="home-next-content">' +
+      '<div class="home-next-top"><span class="home-next-eyebrow">' +
+      (isLive ? '<span class="live-dot" aria-hidden="true"></span>' : '') +
+      esc(eyebrow) + '</span>' +
+      '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>';
+    if (postponed) {
+      html += '<div class="home-next-teams"><strong>' + esc(m.home_team || '') +
+        '</strong><span>×</span><strong>' + esc(m.away_team || '') + '</strong></div>' +
+        '<p class="home-next-meta">' + (m.status === 'cancelled'
+          ? 'Jogo cancelado.' : 'Jogo adiado — nova data a confirmar.') + '</p>';
+    } else {
+      html += '<div class="spp-live-score">' +
+        '<span class="spp-live-team">' + esc(m.home_team || '') + '</span>' +
+        '<strong class="spp-live-numbers">' + esc(score) + '</strong>' +
+        '<span class="spp-live-team">' + esc(m.away_team || '') + '</span></div>' +
+        '<p class="spp-live-state">' + esc(liveStatusLabel(m)) +
+        (m.venue ? ' · ' + esc(m.venue) : '') + '</p>' +
+        (notice ? '<p class="spp-live-notice" role="status">' + esc(notice) + '</p>' : '') +
+        liveTimelineHtml(events) +
+        '<div class="home-next-actions">' +
+        '<button type="button" class="home-share-btn pressable" data-share-live>' +
+        'Compartilhar placar</button></div>';
+    }
+    var upd = liveUpdatedLabel(m.source_updated_at || m.updated_at);
+    if (upd) html += '<p class="spp-live-updated">' + esc(upd) + '</p>';
+    html += '</div></section>';
+    return html;
+  }
+
+  function shareLiveCard(m, btn) {
+    var score = (m.home_score == null ? '–' : m.home_score) + ' × ' +
+      (m.away_score == null ? '–' : m.away_score);
+    var text = (m.home_team || '') + ' ' + score + ' ' + (m.away_team || '') +
+      ' — ' + liveStatusLabel(m) +
+      '. Acompanhe no São Paulo Prime: https://saopauloprime.pages.dev';
+    var engine = window.SPPShareImage;
+    if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
+        typeof engine.shareCanvas !== 'function') {
+      if (navigator.share) navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
+      else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(function () {});
+      }
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      var canvas = engine.buildMatchCanvas({
+        homeName: m.home_team || '', awayName: m.away_team || '',
+        homeShort: teamCode(m.home_team || ''), awayShort: teamCode(m.away_team || ''),
+        homeColors: teamColors(m.home_team || ''), awayColors: teamColors(m.away_team || ''),
+        competition: m.competition || '',
+        dateLabel: score, timeLabel: liveStatusLabel(m),
+        stadium: m.venue || '', broadcast: liveUpdatedLabel(m.source_updated_at || m.updated_at)
+      });
+      engine.shareCanvas(canvas, 'sao-paulo-prime-placar.png', 'São Paulo Prime', text)
+        .catch(function () {})
+        .then(function () { if (btn) btn.disabled = false; });
+    } catch (e) { if (btn) btn.disabled = false; }
+  }
+
+  function startLiveMatch(el, seed, next) {
+    stopLiveMatch();
+    var token = liveToken;
+    var section = el.querySelector('[data-next-match]');
+    if (!section) return;
+    var originalHtml = section.outerHTML;
+    var showingLive = false;
+    var notice = '';
+
+    function restoreSeedCard() {
+      if (!showingLive) return;
+      showingLive = false;
+      var cur = el.querySelector('[data-next-match]');
+      if (!cur) return;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = originalHtml;
+      cur.replaceWith(tmp.firstChild);
+      var btn = el.querySelector('[data-share-match]');
+      if (btn && next) btn.addEventListener('click', function () { shareMatchCard(seed, next, btn); });
+      var cd = el.querySelector('[data-countdown]');
+      var target = next ? pick(next, 'startsAt', 'starts_at') : null;
+      if (cd && target && new Date(target).getTime() > Date.now()) startCountdown(target, cd);
+      setupReveal(el);
+    }
+
+    function schedule(ms) {
+      if (liveTimer) clearTimeout(liveTimer);
+      liveTimer = setTimeout(tick, ms);
+    }
+
+    function handleEvents(m, events) {
+      var firstLoad = liveFirstLoadFor !== m.id;
+      var celebrate = false;
+      (events || []).forEach(function (ev) {
+        var seen = !!liveSeenEvents[ev.id];
+        liveSeenEvents[ev.id] = true;
+        if (seen) return;
+        if (ev.is_goal_spfc && !ev.corrected) {
+          var ageMs = Date.now() - new Date(ev.created_at || 0).getTime();
+          /* Ao abrir no meio do jogo, só comemora gol de até ~3min. */
+          if (!firstLoad || ageMs <= 3 * 60 * 1000) celebrate = true;
+          if (celebrate) liveCelebrated[ev.id] = true;
+        }
+        if (!firstLoad && ev.type === 'correction' &&
+            Object.keys(liveCelebrated).length) {
+          notice = 'Gol anulado pelo VAR — confira a timeline.';
+          if (App.announce) App.announce(notice);
+        }
+      });
+      liveFirstLoadFor = m.id;
+      if (celebrate && App.celebrateGoal) App.celebrateGoal();
+    }
+
+    function renderLive(m, events) {
+      var cur = el.querySelector('[data-next-match]');
+      if (!cur) return;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = liveCardHtml(m, events, notice);
+      cur.replaceWith(tmp.firstChild);
+      showingLive = true;
+      var btn = el.querySelector('[data-share-live]');
+      if (btn) btn.addEventListener('click', function () { shareLiveCard(m, btn); });
+    }
+
+    async function tick() {
+      if (token !== liveToken || !el.isConnected) return;
+      if (document.hidden) { schedule(25000); return; }
+      var m = null;
+      try {
+        var client = App.data.supa();
+        var res = await client.from('live_match').select('*')
+          .order('kickoff_at', { ascending: false }).limit(1);
+        if (token !== liveToken || !el.isConnected) return;
+        if (res.error || !res.data || !res.data.length) { restoreSeedCard(); return; }
+        m = res.data[0];
+      } catch (e) { restoreSeedCard(); return; }
+
+      var kickoff = m.kickoff_at ? new Date(m.kickoff_at).getTime() : NaN;
+      var isLive = m.status === 'live' || m.status === 'halftime';
+      var finishedRecent = m.status === 'finished' && !isNaN(kickoff) &&
+        Date.now() - kickoff < 6 * 60 * 60 * 1000;
+      var postponed = m.status === 'postponed' || m.status === 'cancelled';
+      /* Linha antiga/adiada de outro jogo não sequestra o card. */
+      if (postponed && next) {
+        var seedKick = new Date(pick(next, 'startsAt', 'starts_at') || 0).getTime();
+        if (!isNaN(kickoff) && Math.abs(kickoff - seedKick) > 48 * 60 * 60 * 1000) postponed = false;
+      }
+
+      if (!isLive && !finishedRecent && !postponed) {
+        restoreSeedCard();
+        /* Véspera do apito: recheca leve para virar ao vivo sozinho. */
+        if (m.status === 'scheduled' && !isNaN(kickoff) &&
+            kickoff - Date.now() <= 30 * 60 * 1000 && kickoff - Date.now() > -3 * 60 * 60 * 1000) {
+          schedule(60000);
+        }
+        return;
+      }
+
+      var events = [];
+      try {
+        var evRes = await App.data.supa().from('live_events').select('*')
+          .eq('live_match_id', m.id)
+          .order('minute', { ascending: true })
+          .order('minute_extra', { ascending: true })
+          .order('created_at', { ascending: true });
+        if (!evRes.error && Array.isArray(evRes.data)) events = evRes.data;
+      } catch (e) { /* timeline é opcional; placar segue */ }
+      if (token !== liveToken || !el.isConnected) return;
+      handleEvents(m, events);
+      renderLive(m, events);
+      if (isLive) schedule(25000);
+    }
+
+    tick();
+  }
+  App.stopLiveMatch = stopLiveMatch;
+
   /* ---------- render ---------- */
 
   function teamCode(name) {
@@ -796,6 +1063,7 @@
   async function renderHome(el) {
     if (!el) return;
     stopCountdown();
+    stopLiveMatch();
     teardownHeroParallax();
     el.innerHTML = skeletonHtml();
     var seed;
@@ -836,7 +1104,7 @@
       var competition = pick(next, 'competition', 'competition') || '';
       var venue = pick(next, 'venue', 'venue') || '';
       countdownTarget = passed ? null : nextDate;
-      html += '<section class="home-next reveal" aria-label="Próximo jogo">' +
+      html += '<section class="home-next reveal" data-next-match aria-label="Próximo jogo">' +
         '<img class="home-next-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
         '<div class="home-next-content">' +
         '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
@@ -918,6 +1186,7 @@
         (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' + formDotsHtml(results) + '</section>';
     }
     gamesBlock += standingsHtml(seed);
+    gamesBlock += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
     sectionBlocks.push(gamesBlock + '</section>');
 
     /* 4 — Escalação */
@@ -1002,6 +1271,7 @@
       });
     }
     loadForumPreview(el, myForumToken);
+    startLiveMatch(el, seed, next);
     setupHeroParallax(el);
 
     // Liga a contagem regressiva (só se houver jogo futuro).
