@@ -287,3 +287,57 @@
   #screen-noticias .noticias-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .elenco-list, .spp-channel-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* ==========================================================
+   4) FUNDO BRANCO LIMPO + SOMBRA NOS CARDS (Zed, 2026-12-14)
+   O bege #f4f1ea parecia branco sujo/encardido. Tema claro
+   agora: fundo BRANCO de verdade em todas as telas, superfícies
+   neutras, e a profundidade vem só da SOMBRA suave ao redor
+   do card externo (flutuando sobre o branco). 3D num nível só
+   mantido: interno continua plano. Tema escuro intacto.
+   ========================================================== */
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-outer: #ffffff;
+  --bg-recess: #f5f5f7;
+  --surface-1: #ffffff;
+  --surface-2: #f4f4f6;
+  --surface-3: #ebebef;
+  --mais-bg: #ffffff;
+  --header-bg: rgba(255, 255, 255, .88);
+  --nav-bg: rgba(255, 255, 255, .82);
+  --nav-glass: linear-gradient(135deg, rgba(255, 255, 255, .88),
+    rgba(245, 245, 247, .78) 50%, rgba(255, 255, 255, .86));
+  --drawer-glass: linear-gradient(160deg, rgba(255, 255, 255, .96),
+    rgba(247, 247, 249, .97));
+  --line: rgba(20, 20, 24, .10);
+  --line-2: rgba(20, 20, 24, .20);
+  --glass-border: rgba(20, 20, 24, .10);
+  /* Sombra neutra, suave e bem desenhada em volta do card:
+     contato curto + difusão larga = card flutuando no branco. */
+  --elev-1: 0 1px 2px rgba(16, 16, 20, .06),
+    0 6px 16px rgba(16, 16, 20, .08),
+    0 16px 40px rgba(16, 16, 20, .07);
+  --elev-2: 0 2px 4px rgba(16, 16, 20, .07),
+    0 12px 28px rgba(16, 16, 20, .11),
+    0 28px 64px rgba(16, 16, 20, .10);
+  --elev-3: 0 4px 10px rgba(16, 16, 20, .09),
+    0 20px 44px rgba(16, 16, 20, .13),
+    0 44px 96px rgba(16, 16, 20, .12);
+  --shadow: 0 0 64px rgba(16, 16, 20, .14);
+}
+/* Card branco sobre fundo branco: a borda fina + a sombra em
+   volta são o que desenha o card. */
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .news-card,
+:root[data-theme="light"] .news-hero,
+:root[data-theme="light"] .news-row,
+:root[data-theme="light"] .empty-state,
+:root[data-theme="light"] .home-section,
+:root[data-theme="light"] .hab-card,
+:root[data-theme="light"] .jogos-stats-card,
+:root[data-theme="light"] .forum-topic,
+:root[data-theme="light"] .forum-post {
+  border: 1px solid rgba(20, 20, 24, .07);
+  box-shadow: var(--elev-1);
+}
