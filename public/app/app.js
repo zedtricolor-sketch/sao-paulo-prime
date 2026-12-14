@@ -625,9 +625,11 @@
   }
 
   /* ---------- 10b. Tema claro/escuro ----------
-     Escolha salva no aparelho (spp-theme); sem escolha, segue o
-     sistema; o script inline do index.html já aplicou antes da
-     primeira pintura (sem flash). Aqui só sincroniza e alterna. */
+     Padrao inicial CLARO em qualquer largura (script inline do
+     index.html, antes da primeira pintura, sem flash). Escolha
+     salva no aparelho (spp-theme) manda; o botao no topo
+     alterna claro/escuro e salva. Sem escolha, NAO segue o
+     sistema: fica claro ate a pessoa alternar. */
   function currentTheme() {
     return document.documentElement.getAttribute('data-theme') === 'light'
       ? 'light' : 'dark';
@@ -667,17 +669,6 @@
     syncThemeUi();
     var btn = document.getElementById('btn-theme');
     if (btn) btn.addEventListener('click', App.toggleTheme);
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: light)');
-      var onSystem = function () {
-        var saved = null;
-        try { saved = window.localStorage.getItem('spp-theme'); } catch (e) {}
-        if (saved !== 'light' && saved !== 'dark') {
-          App.setTheme(mq.matches ? 'light' : 'dark', false);
-        }
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onSystem);
-    }
   }
 
   /* ---------- 10c. Menu hambúrguer (drawer) ----------
@@ -829,7 +820,7 @@
     }
     if (view === 'termos') {
       return drawerSubHtml('Termos e privacidade',
-        '<p>O São Paulo Prime é um app feito por torcedores, ' +
+        '<p>O FanHub - São Paulo FC é um app feito por torcedores, ' +
         '<strong>não oficial</strong> e sem afiliação com o São Paulo ' +
         'Futebol Clube.</p>' +
         '<p>As notícias mostram manchete, resumo e link para a fonte ' +
