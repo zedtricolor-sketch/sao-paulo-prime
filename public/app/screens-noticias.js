@@ -127,6 +127,17 @@
     return out ? '<div class="news-cat-row">' + out + '</div>' : '';
   }
 
+
+  // Crédito de ilustração (2026-12-14): arte gerada nunca passa por
+  // foto — selo discreto sobre a imagem. Foto não ganha crédito extra.
+  function illustrationCreditHtml(item) {
+    var kind = pick(item, 'imageKind', 'image_kind');
+    if (!item || kind !== 'illustration') return '';
+    var credit = pick(item, 'imageCredit', 'image_credit') ||
+      'Ilustração: São Paulo Prime';
+    return '<span class="spp-illus-credit">' + esc(credit) + '</span>';
+  }
+
   function newsMediaHtml(item, kind) {
     var title = pick(item, 'headline', 'title') || 'Sem título';
     var img = pick(item, 'imageUrl', 'image_url');
@@ -138,7 +149,8 @@
           ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
       }
       return '<div class="news-media' + (imgTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-        imgTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
+        imgTag + illustrationCreditHtml(item) +
+        '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
     }
     var thumbTag = '';
     if (isUsableImg(img)) {
@@ -146,7 +158,8 @@
         ' onerror="this.remove();this.parentNode.classList.add(\'show-fallback\')">';
     }
     return '<div class="news-thumb' + (thumbTag ? '' : ' show-fallback') + '" style="--fb:' + fb + '">' +
-      thumbTag + '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
+      thumbTag + illustrationCreditHtml(item) +
+      '<span class="news-fallback" aria-hidden="true">SPFC</span></div>';
   }
 
   function newsMetaHtml(item) {
