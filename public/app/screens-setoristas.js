@@ -79,7 +79,7 @@
       return {
         key: ch.key,
         platform: ch.platform,
-        name: ch.name || 'São Paulo Prime',
+        name: 'FanHub - São Paulo FC',
         handle: '@saopauloprime.app',
         profileUrl: 'https://www.instagram.com/saopauloprime.app/',
         avatarUrl: ch.avatarUrl || null,
@@ -392,8 +392,8 @@
     var x = channels.filter(function (c) { return c.platform === 'x'; });
     var ig = channels.filter(function (c) { return c.platform === 'instagram'; });
     ig.sort(function (a, b) {
-      if (a.name === 'São Paulo Prime') return -1;
-      if (b.name === 'São Paulo Prime') return 1;
+      if (a.name === 'FanHub - São Paulo FC' || a.name === 'São Paulo Prime') return -1;
+      if (b.name === 'FanHub - São Paulo FC' || b.name === 'São Paulo Prime') return 1;
       return String(a.name).localeCompare(String(b.name), 'pt-BR');
     });
 
