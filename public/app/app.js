@@ -532,8 +532,8 @@
   App.registerScreen('ingressos', App.renderIngressos);
   App.registerScreen('historia', App.renderHistoria);
 
-  /* ---------- 9. Splash (~3s, toque para pular) ---------- */
-  var SPLASH_MS = 2800;
+  /* ---------- 9. Splash (~2s, toque para pular) ---------- */
+  var SPLASH_MS = 2000;
   var splashDone = false;
 
   function hideSplash() {
@@ -560,10 +560,6 @@
     // Versão rápida para quem prefere menos movimento.
     var quick = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (quick && splash) {
-      var v = splash.querySelector('.splash-santo-video');
-      if (v) { v.removeAttribute('autoplay'); v.pause(); v.remove(); }
-    }
     setTimeout(hideSplash, quick ? 600 : SPLASH_MS);
   }
 
