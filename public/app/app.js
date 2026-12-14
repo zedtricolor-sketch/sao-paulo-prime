@@ -533,7 +533,7 @@
   App.registerScreen('historia', App.renderHistoria);
 
   /* ---------- 9. Splash (Santo Paulo animado, ~3,4s, toque pula) ---------- */
-  var SPLASH_MS = 3000;
+  var SPLASH_MS = 5000;
   var splashDone = false;
 
   function hideSplash() {
@@ -1239,10 +1239,9 @@
     overlay.innerHTML =
       '<div class="goal-inner">' +
       '<div class="goal-santo" aria-hidden="true">' +
-      '<img src="/app/images/santo-gol-poster.webp" alt="" ' +
-      'onerror="this.onerror=null;this.src=\'/images/santo-paulo.jpg\';this.classList.add(\'goal-santo-photo\')">' +
-      (reduced ? '' :
-        '<video autoplay muted playsinline preload="auto" aria-hidden="true" ' +
+      (reduced ?
+        '<img src="/app/images/santo-gol-poster.webp" alt="">' :
+        '<video autoplay playsinline preload="auto" aria-hidden="true" ' +
         'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
         '<source src="/app/images/santo-gol.webm" type="video/webm"></video>') +
       '</div>' +
@@ -1256,9 +1255,43 @@
     }
     overlay.addEventListener('click', done);
     document.body.appendChild(overlay);
-    playGoalSound();
+    /* Som embutido no vídeo: voz do Santo Paulo na frente, guitarra +
+       grito da torcida um pouco abaixo, os três em sintonia. Se o
+       navegador bloquear som sem gesto, toca mudo e usa o som
+       sintetizado como reserva. */
+    var gv = overlay.querySelector('video');
+    if (gv) {
+      gv.volume = 1;
+      var p = gv.play();
+      if (p && p.catch) p.catch(function () {
+        gv.muted = true; gv.play(); playGoalSound();
+      });
+    } else if (!reduced) playGoalSound();
     App.announce('Gol do São Paulo!');
-    setTimeout(done, reduced ? 2400 : 4700);
+    setTimeout(done, reduced ? 2400 : 6400);
+  };
+
+
+  /* Alerta de gol em texto (notificação na tela) com a opção de
+     ver a comemoração do Santo Paulo. */
+  App.goalAlert = function (text) {
+    var old = document.querySelector('.goal-alert');
+    if (old) old.remove();
+    var box = document.createElement('div');
+    box.className = 'goal-alert';
+    box.setAttribute('role', 'alert');
+    box.innerHTML =
+      '<div class="goal-alert-text">⚽ <strong>GOOOL DO SÃO PAULO!</strong>' +
+      (text ? '<span>' + String(text).replace(/[<>&]/g, '') + '</span>' : '') + '</div>' +
+      '<button type="button" class="goal-alert-btn">VER A COMEMORAÇÃO DO SANTO PAULO</button>' +
+      '<button type="button" class="goal-alert-close" aria-label="Fechar alerta">×</button>';
+    box.querySelector('.goal-alert-btn').addEventListener('click', function () {
+      box.remove(); App.celebrateGoal();
+    });
+    box.querySelector('.goal-alert-close').addEventListener('click', function () { box.remove(); });
+    document.body.appendChild(box);
+    App.announce('Gol do São Paulo!');
+    setTimeout(function () { if (box.parentNode) box.remove(); }, 30000);
   };
 
   /* ---------- 11. Boot ---------- */
