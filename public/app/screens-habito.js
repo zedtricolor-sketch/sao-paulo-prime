@@ -177,7 +177,7 @@
       html += '<section class="hab-card" id="hab-checkin"><h3>🏅 Check-in do jogo</h3>';
       if (next) {
         html += '<p class="hab-note">Onde você vai viver ' + esc(next.homeTeam) + ' x ' + esc(next.awayTeam) + '?</p>' +
-          '<div class="hab-places">' + [['morumbi', '🏟️ Morumbi'], ['casa', '🏠 Casa'], ['bar', '🍻 Bar'], ['outro', '📍 Outro lugar']].map(function (p) {
+          '<div class="hab-places">' + [['morumbi', '🏟️ Morumbi'], ['casa', '🛋️ Sofá de casa'], ['bar', '🍻 Bar'], ['outro', '📍 Outro lugar']].map(function (p) {
             return '<button class="hab-place' + (checkin === p[0] ? ' active' : '') + '" data-hab-place="' + p[0] + '">' + p[1] + '</button>';
           }).join('') + '</div>';
       } else {
@@ -189,7 +189,7 @@
             return '<div class="hab-medal"><span>🏅</span><b>' + esc(m.match) + '</b><small>' + esc(m.placeLabel) + ' · ' + esc(m.date) + '</small></div>';
           }).join('') + '</div>';
       }
-      html += '</section>';
+      html += '<p class="hab-note">Cada check-in fica registrado no seu histórico e vira medalha no seu perfil.</p><div class="hab-actions"><a class="hab-btn" href="#/perfil">Ver meu perfil e medalhas</a></div></section>';
 
       /* ---- Avaliação pós-jogo ---- */
       html += '<section class="hab-card" id="hab-notas"><h3>⭐ Notas da torcida</h3>';
@@ -346,7 +346,7 @@
       el.querySelectorAll('[data-hab-place]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var place = btn.getAttribute('data-hab-place');
-          var labels = { morumbi: 'Morumbi', casa: 'Casa', bar: 'Bar', outro: 'Outro lugar' };
+          var labels = { morumbi: 'Morumbi', casa: 'Sofá de casa', bar: 'Bar', outro: 'Outro lugar' };
           var s = load(); s.checkins = s.checkins || {}; s.medals = s.medals || [];
           var first = !s.checkins[mk];
           s.checkins[mk] = place;
