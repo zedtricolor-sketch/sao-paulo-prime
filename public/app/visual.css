@@ -341,3 +341,29 @@
   border: 1px solid rgba(20, 20, 24, .07);
   box-shadow: var(--elev-1);
 }
+
+/* ==========================================================
+   5) DESKTOP SEM VÃO AO LADO DAS NOTÍCIAS (Zed, 2026-12-14)
+   Últimas Notícias é alta; ao lado dela empilham Hábito,
+   Escalação e Jogos (coluna direita), preenchendo a grade
+   sem buraco. Vídeos vêm depois, em largura total.
+   ========================================================== */
+@media (min-width: 1101px) {
+  #screen-home:not([hidden]) { grid-auto-flow: dense; align-items: stretch; }
+  #screen-home > .home-next { order: 1; }
+  #screen-home > .home-section[aria-label="Últimas notícias"] {
+    order: 2; grid-column: span 8; grid-row: span 3;
+  }
+  #screen-home > .home-section[aria-label="Hábito Tricolor"] { order: 3; grid-column: span 4; }
+  #screen-home > .home-section[aria-label="Escalação"] { order: 4; grid-column: span 4; }
+  #screen-home > .home-section[aria-label="Jogos"] { order: 5; grid-column: span 4; }
+  #screen-home > .video-carousel-wrap { order: 6; grid-column: 1 / -1; }
+  #screen-home > .home-section[aria-label="Fórum da Torcida"] { order: 7; grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Comunidade"] { order: 8; grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Crias de Cotia"] { order: 9; }
+  #screen-home > .home-section[aria-label="São Paulo Feminino"] { order: 10; }
+  #screen-home > .home-section[aria-label="Política Tricolor"] { order: 11; }
+  #screen-home > .home-section[aria-label="Elenco"] { order: 12; }
+  #screen-home > .home-section[aria-label="Ingressos"] { order: 13; }
+  #screen-home > .home-section[aria-label="São Paulo — História"] { order: 14; }
+}
