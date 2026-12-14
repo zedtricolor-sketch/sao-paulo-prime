@@ -645,29 +645,35 @@
     items.sort(function (a, b) {
       return new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime();
     });
-    var item = items[0];
+    var route = icon; /* cotia | feminino | politica */
     var body;
-    if (!item) {
-      body = calloutHtml({ gotoName: 'mais', variant: 'plain', icon: 'SP', title: title, text: subtitle });
+    if (!items.length) {
+      body = calloutHtml({ gotoName: route, variant: 'plain', icon: 'SP', title: title, text: subtitle });
     } else {
-      var img = pick(item, 'imageUrl', 'image_url');
-      var media = '<span class="home-universe-media' + (isUsableImg(img) ? '' : ' show-fallback') +
-        '" style="--fb:' + gradientFor(item.headline || title) + '">' +
-        (isUsableImg(img)
-          ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="192" height="144" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
-          : '') +
-        illustrationCreditHtml(item) +
-        '<span class="news-fallback" aria-hidden="true">SPFC</span></span>';
-      var meta = [item.sourceName, item.publishedAt ? relTime(item.publishedAt) : '']
-        .filter(Boolean).join(' · ');
-      body = '<a class="home-universe-card reveal pressable" href="#/mais" data-goto="mais">' + media +
-        '<span class="home-universe-text"><small>' + esc(subtitle) + '</small>' +
-        '<strong class="clamp-2">' + esc(item.headline || 'Sem título') + '</strong>' +
-        (meta ? '<span>' + esc(meta) + '</span>' : '') + '</span>' +
-        '<span class="home-callout-chev" aria-hidden="true">›</span></a>';
+      body = '<div class="home-preview-grid">' + items.slice(0, 4).map(function (item) {
+        var img = pick(item, 'imageUrl', 'image_url');
+        var url = pick(item, 'sourceUrl', 'source_url');
+        var media = '<span class="home-preview-media' + (isUsableImg(img) ? '' : ' show-fallback') +
+          '" style="--fb:' + gradientFor(item.headline || title) + '">' +
+          (isUsableImg(img)
+            ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" width="320" height="200" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
+            : '') +
+          illustrationCreditHtml(item) +
+          '<span class="news-fallback" aria-hidden="true">SPFC</span></span>';
+        var meta = [item.sourceName, item.publishedAt ? relTime(item.publishedAt) : '']
+          .filter(Boolean).join(' · ');
+        var inner = media + '<span class="home-preview-text">' +
+          '<strong class="clamp-3">' + esc(item.headline || 'Sem título') + '</strong>' +
+          (meta ? '<small>' + esc(meta) + '</small>' : '') + '</span>';
+        return (typeof url === 'string' && /^https?:\/\//i.test(url))
+          ? '<a class="home-preview-card news-card reveal pressable" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+          : '<a class="home-preview-card reveal pressable" href="#/' + esc(route) + '" data-goto="' + esc(route) + '">' + inner + '</a>';
+      }).join('') + '</div>' +
+      '<p class="home-inline-link"><a href="#/' + esc(route) + '" data-goto="' + esc(route) + '">' +
+      'Ver todas as notícias de ' + esc(title) + ' ›</a></p>';
     }
     return '<section class="home-section" aria-label="' + esc(title) + '">' +
-      sectionHeadHtml(title, 'mais', 'Ver tudo', icon) + body + '</section>';
+      sectionHeadHtml(title, route, 'Ver tudo', icon) + body + '</section>';
   }
 
   var FORUM_CATEGORIES = {
@@ -1362,30 +1368,62 @@
        História. (Assinatura saiu da Home: quem está dentro já é
        assinante; "Minha assinatura" fica no menu hambúrguer.) */
     var players = (seed && Array.isArray(seed.players)) ? seed.players : [];
+    var posLabel = { GOL: 'Goleiro', DEF: 'Defensor', MEI: 'Meio-campo', ATA: 'Atacante' };
+    var posCount = {};
+    players.forEach(function (p) { posCount[p.positionGroup] = (posCount[p.positionGroup] || 0) + 1; });
+    var featured = players.filter(function (p) { return p.photoUrl; });
+    var picks = [];
+    ['ATA', 'MEI', 'DEF', 'GOL'].forEach(function (g) {
+      featured.filter(function (p) { return p.positionGroup === g; }).slice(0, 2)
+        .forEach(function (p) { picks.push(p); });
+    });
+    var elencoBody = '<a class="home-squad-preview reveal pressable" href="#/elenco" data-goto="elenco">' +
+      '<span class="home-squad-faces">' + picks.slice(0, 8).map(function (p) {
+        return '<span class="home-squad-player"><img src="' + esc(p.photoUrl) + '" alt="" loading="lazy" ' +
+          'decoding="async" width="96" height="96" onerror="this.remove()">' +
+          '<strong>' + esc(p.name) + '</strong><small>' + esc(posLabel[p.positionGroup] || '') +
+          (p.jersey ? ' · ' + esc(p.jersey) : '') + '</small></span>';
+      }).join('') + '</span>' +
+      '<span class="home-squad-meta">' + players.length + ' jogadores · ' +
+      (posCount.GOL || 0) + ' goleiros · ' + (posCount.DEF || 0) + ' defensores · ' +
+      (posCount.MEI || 0) + ' meio-campistas · ' + (posCount.ATA || 0) + ' atacantes</span>' +
+      '<span class="home-squad-cta">Ver elenco completo ›</span></a>';
     sectionBlocks.push('<section class="home-section" aria-label="Elenco">' +
-      sectionHeadHtml('Elenco', 'elenco', 'Ver tudo', 'elenco') +
-      calloutHtml({
-        gotoName: 'elenco', variant: 'squad', icon: 'SP',
-        title: 'Elenco tricolor',
-        text: 'Jogadores, posições e números da temporada.',
-        meta: players.length ? players.length + ' jogadores no elenco' : ''
-      }) + '</section>');
+      sectionHeadHtml('Elenco', 'elenco', 'Ver tudo', 'elenco') + elencoBody + '</section>');
+
+    var ingBody = '<div class="home-tickets-preview reveal">' +
+      (next
+        ? '<p class="home-tickets-match"><small>PRÓXIMO JOGO EM CASA</small><strong>' +
+          esc(pick(next, 'homeTeam', 'home_team') || '') + ' × ' +
+          esc(pick(next, 'awayTeam', 'away_team') || '') + '</strong><span>' +
+          esc([pick(next, 'competition', 'competition'),
+               pick(next, 'startsAt', 'starts_at') ? fmtDateTimeBRT(pick(next, 'startsAt', 'starts_at')) : '',
+               pick(next, 'venue', 'venue')].filter(Boolean).join(' · ')) + '</span></p>'
+        : '') +
+      '<p class="home-tickets-status">🎟 Venda oficial somente online, pelo canal do clube. ' +
+      'Sócios-torcedores compram primeiro e o acesso ao estádio usa <strong>cadastro facial</strong> — ' +
+      'faça o seu antes do jogo. A abertura de vendas de cada jogo é anunciada no canal oficial; ' +
+      'confirme datas e setores por lá.</p>' +
+      '<p class="home-tickets-actions"><a class="home-tickets-cta pressable" href="https://spfcticket.net" ' +
+      'target="_blank" rel="noopener noreferrer">Comprar em spfcticket.net ↗</a>' +
+      '<a class="home-tickets-more" href="#/ingressos" data-goto="ingressos">Como funciona ›</a></p></div>';
     sectionBlocks.push('<section class="home-section" aria-label="Ingressos">' +
-      sectionHeadHtml('Ingressos', 'ingressos', 'Ver tudo', 'ingressos') +
-      calloutHtml({
-        gotoName: 'ingressos', variant: 'tickets', icon: '🎟',
-        title: 'Garanta seu lugar no MorumBIS',
-        text: 'Venda oficial de ingressos dos jogos do Tricolor.',
-        meta: 'Canal oficial: spfcticket.net'
-      }) + '</section>');
+      sectionHeadHtml('Ingressos', 'ingressos', 'Ver tudo', 'ingressos') + ingBody + '</section>');
+
+    var histCards = [
+      ['1930', 'Fundação', 'O São Paulo Futebol Clube nasce em 25 de janeiro de 1930.'],
+      ['3×', 'Campeão mundial', '1992, 1993 e 2005: três títulos mundiais.'],
+      ['3×', 'Libertadores', '1992, 1993 e 2005, a América pintada de tricolor.'],
+      ['★', 'MorumBIS', 'A casa tricolor, o maior estádio particular do Brasil.'],
+      ['6×', 'Brasileirão', 'Seis títulos brasileiros, incluindo o tricampeonato 2006–2008.']
+    ];
+    var histBody = '<div class="home-history-grid">' + histCards.map(function (c) {
+      return '<a class="home-history-card reveal pressable" href="#/historia" data-goto="historia">' +
+        '<b>' + esc(c[0]) + '</b><strong>' + esc(c[1]) + '</strong><span>' + esc(c[2]) + '</span></a>';
+    }).join('') + '</div>' +
+    '<p class="home-inline-link"><a href="#/historia" data-goto="historia">Conhecer a história completa ›</a></p>';
     sectionBlocks.push('<section class="home-section" aria-label="São Paulo — História">' +
-      sectionHeadHtml('São Paulo — História', 'historia', 'Ver tudo', 'historia') +
-      calloutHtml({
-        gotoName: 'historia', variant: 'history', icon: '★',
-        title: 'Desde 1930, o Mais Querido',
-        text: 'Fundação, títulos e a casa tricolor: o MorumBIS.',
-        meta: '3× campeão mundial'
-      }) + '</section>');
+      sectionHeadHtml('São Paulo — História', 'historia', 'Ver tudo', 'historia') + histBody + '</section>');
 
     html += sectionBlocks.join('');
 
