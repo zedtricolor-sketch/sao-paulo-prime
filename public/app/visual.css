@@ -1,0 +1,289 @@
+/* ============================================================
+   São Paulo Prime — visual.css (diretrizes do Zed, 2026-12-14)
+   Carregado POR ÚLTIMO no index.html do app.
+
+   1) 3D num nível só: o card EXTERNO tem profundidade; o
+      conteúdo interno é plano (sem sombra/elevação própria
+      competindo — fim da "pirâmide" card-dentro-de-card).
+      Liquid Glass continua só em nav/drawer/chips.
+   2) Desktop de verdade: página em largura total aproveitada
+      (sem coluna central estreita), grade de 12 colunas na
+      Home com ordem de leitura pensada para PC, notícias em
+      4 colunas, jogos em 2, escalação campo + painel largos.
+      Tablet coerente com o desktop (mesma lógica, 6 colunas).
+   3) Mobile (<768px): só a planificação interna do item 1;
+      layout, ordem e tamanhos intactos (aprovado pelo Zed).
+   Tema claro como padrão inicial fica no script inline do
+   index.html + initTheme do app.js (escolha salva manda).
+   ============================================================ */
+
+/* ==========================================================
+   1) PROFUNDIDADE NUM NÍVEL SÓ (todas as larguras)
+   Elevação externa mais contida e única; interno plano.
+   ========================================================== */
+:root {
+  --elev-1: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .28);
+  --elev-2: 0 2px 4px rgba(0, 0, 0, .38), 0 14px 36px rgba(0, 0, 0, .34);
+  --elev-3: 0 4px 10px rgba(0, 0, 0, .42), 0 24px 56px rgba(0, 0, 0, .40);
+}
+:root[data-theme="light"] {
+  --elev-1: 0 1px 2px rgba(74, 58, 32, .10), 0 8px 24px rgba(74, 58, 32, .12);
+  --elev-2: 0 2px 4px rgba(74, 58, 32, .12), 0 14px 36px rgba(74, 58, 32, .15);
+  --elev-3: 0 4px 10px rgba(74, 58, 32, .14), 0 24px 56px rgba(74, 58, 32, .18);
+}
+
+/* Hover/toque: sobe sem ganhar um segundo nível de sombra */
+.lift:hover, .lift:active { box-shadow: var(--elev-1); }
+.home-next.lift:hover, .home-callout-lineup.lift:hover { box-shadow: var(--elev-2); }
+
+/* Interno plano: nada dentro de um card projeta sombra própria.
+   Botões, células, chips, fotos, linhas e sub-cards viram
+   superfície plana (cor/borda), sem elevação. */
+.card :is(.card, .btn, .chip, .badge, .icon-btn),
+.news-card :is(.btn, .chip, .badge), .news-card img,
+.news-hero :is(.btn, .chip, .badge), .news-hero .news-media,
+.news-row :is(.btn, .chip, .badge), .news-row .news-thumb,
+.home-next :is(.cd-cell, .home-broadcast-chip, .home-share-btn,
+  .home-upcoming-panel, .home-upcoming-row, .btn, .chip, .badge),
+.home-section :is(.home-match-row, .last-result, .home-standing) :is(.chip, .badge, .btn),
+.home-callout :is(.home-callout-ic, .chip, .badge),
+.video-card :is(.video-thumb, .chip, .badge),
+.jogos-row :is(.chip, .badge, .jogos-crest, .spp-crest-fallback),
+.jogos-standings-wrap :is(.jogos-crest--table, .chip, .badge),
+.jogos-stats-card :is(.jogos-stat, .btn, .chip),
+.jogos-sheet :is(.btn, .chip, .jogos-crest),
+.esc-pitch :is(.esc-slot-photo, .esc-slot-circle),
+.esc-formations button, .esc-bench-row .esc-avatar,
+.esc-share-card :is(.btn, .chip), .esc-sheet :is(.btn, .chip, .esc-avatar),
+.elenco-row .esc-avatar,
+.spp-channel-card :is(.spp-channel-avatar, .chip, .badge),
+.spp-video :is(.spp-video-thumb, .chip, .badge),
+.mais-titles > span, .mais-tricolor-card :is(.mais-club-crest, .chip, .badge),
+.hab-card :is(.hab-option, .hab-btn, .hab-medal, .btn, .chip, .badge),
+.forum-topic :is(.chip, .badge, .btn), .forum-post :is(.chip, .badge, .btn),
+.empty-state :is(.btn, .chip),
+.spp-reader-summary :is(.btn, .chip), .spp-reader-photo {
+  box-shadow: none;
+}
+
+/* Sub-superfícies internas: sem gradiente de elevação, só cor
+   plana do tema (a profundidade fica no card de fora). */
+.home-next .cd-cell,
+.home-next .home-upcoming-panel,
+.jogos-stats-card .jogos-stat,
+.hab-card .hab-option {
+  background-image: none;
+}
+
+/* Segmentados (Jogos/Escalação): o trilho é o nível externo;
+   o botão ativo é plano, sem sombra. */
+.jogos-seg button[aria-selected="true"],
+.esc-formations .esc-formation--active { box-shadow: none; }
+
+/* Botão primário solto mantém presença, sem halo de elevação */
+.btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+
+/* ==========================================================
+   2) TABLET (768–1100px): largura total, mesma lógica do
+   desktop em grade de 6 colunas.
+   ========================================================== */
+@media (min-width: 768px) {
+  #app {
+    max-width: none;
+    width: 100%;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+  #screens { padding: 20px 28px calc(var(--nav-h) + var(--sab) + 28px); }
+  .app-header { padding-left: 28px; padding-right: 28px; }
+  .app-drawer { right: 0; }
+
+  /* Home: ordem de leitura em pares coerentes */
+  #screen-home:not([hidden]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 4px;
+  }
+  #screen-home > .home-next,
+  #screen-home > .home-section[aria-label="Últimas notícias"],
+  #screen-home > .video-carousel-wrap,
+  #screen-home > .empty-state { grid-column: 1 / -1; }
+  #screen-home > .home-section[aria-label="Hábito Tricolor"],
+  #screen-home > .home-section[aria-label="Jogos"],
+  #screen-home > .home-section[aria-label="Fórum da Torcida"] { grid-column: span 3; }
+  #screen-home > .home-section[aria-label="Escalação"],
+  #screen-home > .home-section[aria-label="Comunidade"] { grid-column: span 3; }
+  #screen-home > .home-section[aria-label="Crias de Cotia"],
+  #screen-home > .home-section[aria-label="São Paulo Feminino"],
+  #screen-home > .home-section[aria-label="Política Tricolor"],
+  #screen-home > .home-section[aria-label="Elenco"],
+  #screen-home > .home-section[aria-label="Ingressos"],
+  #screen-home > .home-section[aria-label="São Paulo — História"] { grid-column: span 2; }
+
+  /* Hero do próximo jogo: foto e conteúdo lado a lado (PC/tablet),
+     sem faixa de imagem dentro de card */
+  #screen-home > .home-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    padding: 0;
+    overflow: hidden;
+  }
+  .home-next-bg { height: 100%; min-height: 340px; border-radius: 0; object-fit: cover; }
+  .home-next-content { padding: 28px 30px 24px; align-self: center; }
+  .home-next-teams { font-size: clamp(28px, 4.2vw, 40px); }
+  #screen-home .video-carousel { margin: 0 -28px; padding-left: 28px; padding-right: 28px; scroll-padding-inline: 28px; }
+
+  /* Notícias: 3 colunas no tablet largo, destaque em 2 */
+  .news-feed, #screen-noticias .noticias-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    grid-auto-flow: dense;
+  }
+  .news-feed > .news-hero,
+  #screen-noticias .noticias-list > .news-hero { grid-column: span 2; }
+
+  /* Jogos: linhas em largura total com o conteúdo distribuído
+     (times | campeonato/local | selos), leitura de PC */
+  .jogos-row { grid-template-columns: 110px minmax(0, 1fr); padding: 18px 22px; }
+  .jogos-row-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+    column-gap: 24px;
+    align-items: center;
+  }
+  .jogos-row-teams { font-size: 17px; margin: 0; }
+  .jogos-row-meta { margin: 0; font-size: 13px; }
+  .jogos-row-badges { justify-content: flex-end; }
+  .jogos-row-countdown, .jogos-row-main .jogos-stats-btn { grid-column: 1 / -1; margin-top: 10px; justify-self: start; }
+  .jogos-seg { max-width: 560px; }
+  .jogos-stats-card { max-width: 760px; }
+
+  /* Escalação: campo + painel também no tablet */
+  #screen-escalacao:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  #screen-escalacao > h2,
+  #screen-escalacao > [data-notice],
+  #screen-escalacao > [data-pills],
+  #screen-escalacao > .esc-counter-row { grid-column: 1 / -1; }
+  #screen-escalacao > [data-pitch] { grid-column: 1; grid-row: 5 / span 6; }
+  #screen-escalacao > [data-bench],
+  #screen-escalacao > .esc-share-card,
+  #screen-escalacao > .esc-elenco-link,
+  #screen-escalacao > .esc-save-form,
+  #screen-escalacao > [data-my-lineups] { grid-column: 2; min-width: 0; }
+  #screen-escalacao > [data-sheet] { grid-column: 1 / -1; }
+  #screen-escalacao .esc-pitch { max-width: 480px; margin-left: 0; margin-right: 0; }
+  #screen-escalacao .esc-bench-list { grid-template-columns: minmax(0, 1fr); }
+
+  .elenco-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spp-channel-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mais-news { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mais-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #screen-historia, #screen-ingressos { max-width: 860px; margin: 0 auto; }
+}
+
+/* Tablet estreito (retrato ~768–900): notícias em 2 colunas */
+@media (min-width: 768px) and (max-width: 900px) {
+  .news-feed, #screen-noticias .noticias-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .elenco-list, .spp-channel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==========================================================
+   3) DESKTOP (>1100px): página inteira aproveitada.
+   Sem teto de largura: o conteúdo usa a tela toda, com
+   respiro lateral proporcional.
+   ========================================================== */
+@media (min-width: 1101px) {
+  #screens {
+    padding: 28px clamp(32px, 4vw, 72px) calc(var(--nav-h) + var(--sab) + 36px);
+  }
+  .app-header { padding-left: clamp(32px, 4vw, 72px); padding-right: clamp(32px, 4vw, 72px); }
+  .screen > h2 { font-size: 30px; }
+
+  /* Home em 12 colunas, ordem pensada para PC:
+     hero total → notícias (8) + hábito (4) → vídeos total →
+     jogos (7) + escalação (5) → fórum (6) + comunidade (6) →
+     cotia/feminino/política (4+4+4) → elenco/ingressos/história */
+  #screen-home:not([hidden]) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+  #screen-home > .home-next { grid-column: 1 / -1; }
+  #screen-home > .home-section[aria-label="Últimas notícias"] { grid-column: span 8; }
+  #screen-home > .home-section[aria-label="Hábito Tricolor"] { grid-column: span 4; }
+  #screen-home > .video-carousel-wrap { grid-column: 1 / -1; }
+  #screen-home > .home-section[aria-label="Jogos"] { grid-column: span 7; }
+  #screen-home > .home-section[aria-label="Escalação"] { grid-column: span 5; }
+  #screen-home > .home-section[aria-label="Fórum da Torcida"],
+  #screen-home > .home-section[aria-label="Comunidade"] { grid-column: span 6; }
+  #screen-home > .home-section[aria-label="Crias de Cotia"],
+  #screen-home > .home-section[aria-label="São Paulo Feminino"],
+  #screen-home > .home-section[aria-label="Política Tricolor"],
+  #screen-home > .home-section[aria-label="Elenco"],
+  #screen-home > .home-section[aria-label="Ingressos"],
+  #screen-home > .home-section[aria-label="São Paulo — História"] { grid-column: span 4; }
+  #screen-home .video-carousel {
+    margin: 0 calc(-1 * clamp(32px, 4vw, 72px));
+    padding-left: clamp(32px, 4vw, 72px);
+    padding-right: clamp(32px, 4vw, 72px);
+    scroll-padding-inline: clamp(32px, 4vw, 72px);
+  }
+
+  /* Hero proporcional: times grandes, conteúdo respirando */
+  .home-next { border-radius: 28px; }
+  .home-next-bg { min-height: 400px; }
+  .home-next-content { padding: 36px 40px 30px; }
+  .home-next-teams { font-size: clamp(38px, 3.6vw, 54px); }
+  .home-next-meta { font-size: 16px; }
+
+  /* Notícias da Home (coluna de 8): 2 colunas, destaque total */
+  #screen-home .news-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #screen-home .news-feed > .news-hero { grid-column: 1 / -1; }
+  #screen-home .news-hero .news-media { aspect-ratio: 21 / 9; }
+
+  /* Aba Notícias: 4 colunas em largura total, destaque em 2 */
+  #screen-noticias .noticias-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #screen-noticias .noticias-list > .news-hero { grid-column: span 2; }
+  #screen-noticias .news-hero .news-media { aspect-ratio: 16 / 9; }
+
+  /* Jogos: tabela em largura total */
+  .jogos-standings { font-size: 15px; }
+  .jogos-standings th, .jogos-standings td { padding: 13px 14px; }
+
+  /* Escalação: campo maior + painel largo com banco em 2 */
+  #screen-escalacao:not([hidden]) {
+    grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+  #screen-escalacao .esc-pitch { max-width: 620px; }
+  #screen-escalacao .esc-bench-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .elenco-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spp-channel-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mais-news { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mais-menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mais-fixtures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* Leitor interno: texto com medida de leitura, foto larga */
+  .spp-reader-summary-inner { max-width: 860px; margin: 0 auto; }
+}
+
+/* Telas muito largas: notícias ganham a 5ª coluna em vez de
+   esticar cards; a Home mantém as proporções de 12 colunas. */
+@media (min-width: 1800px) {
+  #screen-noticias .noticias-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .elenco-list, .spp-channel-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
