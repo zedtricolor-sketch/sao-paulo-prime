@@ -52,3 +52,16 @@
   .spp-video:active,
   .spp-channel-card:active { transform: none; }
 }
+
+/* ---------- Prévia YOUTUBE da Home: duas linhas roláveis ----------
+   Cada linha é um carrossel lateral próprio (spp-carousel), as
+   duas alternando os canais em round-robin (screens-setoristas.js,
+   opts.rows=2). A seção YOUTUBE completa segue com uma linha. */
+.spp-yt-rows { display: grid; gap: 0; min-width: 0; }
+.spp-yt--2rows .spp-yt-carousel { padding-bottom: 10px; }
+.spp-yt--2rows .spp-yt-carousel--row2 { margin-top: 2px; }
+/* Player dentro da linha: não estoura a largura no mobile. */
+.spp-yt--2rows .spp-video-player { flex-basis: min(320px, 86vw); }
+@media (min-width: 768px) {
+  .spp-yt--2rows .spp-video-player { flex-basis: 420px; }
+}
