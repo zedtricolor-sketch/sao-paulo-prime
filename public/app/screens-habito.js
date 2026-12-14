@@ -64,7 +64,7 @@
     x.fillStyle = '#111111'; x.fillRect(0, 28, 1080, 10);
     x.textAlign = 'center';
     x.fillStyle = '#ffffff'; x.font = '800 54px Archivo, sans-serif';
-    x.fillText('SÃO PAULO PRIME', 540, 150);
+    x.fillText('FanHub - São Paulo FC', 540, 150);
     x.fillStyle = '#ff6b61'; x.font = '700 34px Archivo, sans-serif';
     x.fillText(title.toUpperCase(), 540, 215);
     x.fillStyle = '#ffffff';
@@ -127,7 +127,7 @@
         '<span class="hab-sync" data-hab-sync>Seus dados ficam neste aparelho por enquanto; o ranking entre torcedores liga quando a sincronização for ativada.</span></header>';
 
       /* ---- Bolão ---- */
-      html += '<section class="hab-card" id="hab-bolao"><h3>🎯 Bolão Prime</h3>';
+      html += '<section class="hab-card" id="hab-bolao"><h3>🎯 Bolão FanHub</h3>';
       if (next) {
         html += '<p class="hab-match"><b>' + esc(next.homeTeam) + ' x ' + esc(next.awayTeam) + '</b><br>' +
           esc(next.competition || '') + ' · ' + esc(fmtDate(next.startsAt)) + (next.venue ? ' · ' + esc(next.venue) : '') + '</p>';
@@ -241,7 +241,7 @@
           shareCard('Escalação que pontua', [
             { t: 'Acertei', red: true }, { t: hits + '/11', big: true },
             { t: 'da escalação oficial do Tricolor' }
-          ], 'escalacao-prime.png', 'Acertei ' + hits + '/11 da escalação oficial no São Paulo Prime!');
+          ], 'fanhub-escalacao.png', 'Acertei ' + hits + '/11 da escalação oficial no FanHub - São Paulo FC!' );
         });
       }
 
@@ -314,11 +314,11 @@
       if (shareBolao) shareBolao.addEventListener('click', function () {
         var s = load(); var p = (s.bolao && s.bolao[mk]) || {};
         if (p.home == null) { toast('Salve seu palpite antes de compartilhar.'); return; }
-        shareCard('Bolão Prime', [
+        shareCard('Bolão FanHub', [
           { t: next.homeTeam + ' x ' + next.awayTeam },
           { t: p.home + ' × ' + p.away, big: true, red: true },
-          p.scorer ? { t: 'Primeiro gol: ' + p.scorer } : { t: 'Meu palpite no Bolão Prime' }
-        ], 'bolao-prime.png', 'Meu palpite: ' + next.homeTeam + ' ' + p.home + 'x' + p.away + ' ' + next.awayTeam + ' no Bolão Prime!');
+          p.scorer ? { t: 'Primeiro gol: ' + p.scorer } : { t: 'Meu palpite no Bolão FanHub' }
+        ], 'fanhub-bolao.png', 'Meu palpite: ' + next.homeTeam + ' ' + p.home + 'x' + p.away + ' ' + next.awayTeam + ' no Bolão FanHub!');
       });
       var createLeague = el.querySelector('[data-hab-create-league]');
       if (createLeague) createLeague.addEventListener('click', function () {
@@ -394,7 +394,7 @@
         if (!top.length) { toast('Salve suas notas antes de compartilhar.'); return; }
         shareCard('Time da Torcida', [{ t: last.homeTeam + ' ' + last.homeScore + ' × ' + last.awayScore + ' ' + last.awayTeam }]
           .concat(top.map(function (n) { return { t: n + ' — ' + Number(mine[n]).toFixed(1) }; })),
-          'notas-prime.png', 'Minhas notas da torcida no São Paulo Prime!');
+          'fanhub-notas.png', 'Minhas notas da torcida no FanHub - São Paulo FC!');
       });
 
       var startQuiz = el.querySelector('[data-hab-start-quiz]');
@@ -411,7 +411,7 @@
       { t: 'Fiz', red: true }, { t: q.score + '/5', big: true },
       { t: 'no Quiz Tricolor de hoje' },
       { t: 'Sequência: ' + (s.streak || 0) + ' dias' }
-    ], 'quiz-prime.png', 'Fiz ' + q.score + '/5 no Quiz Tricolor do São Paulo Prime! Consegue mais?');
+    ], 'fanhub-quiz.png', 'Fiz ' + q.score + '/5 no Quiz Tricolor do FanHub - São Paulo FC! Consegue mais?');
   }
 
   function runQuiz(el) {
