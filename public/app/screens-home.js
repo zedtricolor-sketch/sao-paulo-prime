@@ -371,7 +371,7 @@
     var box = el.querySelector('[data-home-youtube]');
     if (!box) return;
     if (typeof App.renderYoutubeSection === 'function') {
-      App.renderYoutubeSection(box, media, { showTitle: false, limit: 12 })
+      App.renderYoutubeSection(box, media, { showTitle: false, limit: 24, rows: 2 })
         .catch(function () {
           box.innerHTML = '<div class="empty-state"><b>Vídeos indisponíveis</b>' +
             'Não foi possível carregar os vídeos agora.</div>';
@@ -1156,7 +1156,7 @@
       '<a href="#/habito" data-goto="habito" style="display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:14px;background:var(--red-cta);color:#fff;font-weight:800;text-decoration:none">Entrar no Hábito ›</a>' +
       '</div></section>');
 
-    /* 2 — YouTube (carrossel round-robin + rail de canais) */
+    /* 2 — YouTube (duas linhas roláveis round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
     if (videosBlock) sectionBlocks.push(videosBlock);
 
@@ -1260,7 +1260,7 @@
 
     el.innerHTML = html;
 
-    // YouTube: carrossel round-robin + rail de canais (worker B).
+    // YouTube: duas linhas roláveis round-robin + rail de canais.
     mountYoutubeSection(el, media);
 
     // Efeitos de entrada e parallax do hero.
