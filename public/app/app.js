@@ -532,8 +532,8 @@
   App.registerScreen('ingressos', App.renderIngressos);
   App.registerScreen('historia', App.renderHistoria);
 
-  /* ---------- 9. Splash (~2s, toque para pular) ---------- */
-  var SPLASH_MS = 2000;
+  /* ---------- 9. Splash (Santo Paulo animado, ~3,4s, toque pula) ---------- */
+  var SPLASH_MS = 3000;
   var splashDone = false;
 
   function hideSplash() {
@@ -557,9 +557,14 @@
       });
       splash.setAttribute('tabindex', '0');
     }
-    // Versão rápida para quem prefere menos movimento.
+    // Versão rápida para quem prefere menos movimento: sem video,
+    // so o poster do Santo Paulo.
     var quick = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (quick && splash) {
+      var v = splash.querySelector('video');
+      if (v) v.remove();
+    }
     setTimeout(hideSplash, quick ? 600 : SPLASH_MS);
   }
 
@@ -1234,12 +1239,12 @@
     overlay.innerHTML =
       '<div class="goal-inner">' +
       '<div class="goal-santo" aria-hidden="true">' +
-      '<img src="/app/images/santo-splash-poster.webp" alt="" ' +
+      '<img src="/app/images/santo-gol-poster.webp" alt="" ' +
       'onerror="this.onerror=null;this.src=\'/images/santo-paulo.jpg\';this.classList.add(\'goal-santo-photo\')">' +
       (reduced ? '' :
-        '<video autoplay muted loop playsinline aria-hidden="true" ' +
+        '<video autoplay muted playsinline preload="auto" aria-hidden="true" ' +
         'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
-        '<source src="/app/images/santo-splash.webm" type="video/webm"></video>') +
+        '<source src="/app/images/santo-gol.webm" type="video/webm"></video>') +
       '</div>' +
       '<div class="goal-word">GOOOL!</div>' +
       '<div class="goal-sub">DO SÃO PAULO!</div>' +
@@ -1253,7 +1258,7 @@
     document.body.appendChild(overlay);
     playGoalSound();
     App.announce('Gol do São Paulo!');
-    setTimeout(done, reduced ? 2400 : 4200);
+    setTimeout(done, reduced ? 2400 : 4700);
   };
 
   /* ---------- 11. Boot ---------- */
