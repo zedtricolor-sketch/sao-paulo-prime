@@ -297,81 +297,90 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   }
 }
 
-/* ---------------- Splash ---------------- */
+/* ---------------- Splash (clara neumorfismo, 2026-12-14) ---------------- */
 #splash {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #101014;
-  color: #f5f2ea;
+  background: #eef0f3;
+  color: #17171c;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  animation: splash-in .4s ease-out;
+  animation: splash-in .35s ease-out;
+  padding: 24px;
 }
-#splash.splash-out { opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+#splash.splash-out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 @keyframes splash-in { from { opacity: 0; } to { opacity: 1; } }
 
-.splash-inner {
+.splash-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0 24px;
-}
-.splash-star { animation: star-pop .6s ease-out .2s both; }
-@keyframes star-pop {
-  from { transform: scale(.4) rotate(-20deg); opacity: 0; }
-  to { transform: scale(1) rotate(0deg); opacity: 1; }
-}
-.splash-logo {
-  width: 160px;
-  height: 160px;
+  width: min(92vw, 420px);
+  padding: 44px 32px 34px;
   border-radius: 36px;
-  background: #fff;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .7);
-  margin-top: -8px;
-  animation: logo-pop .6s ease-out .35s both;
+  background: #eef0f3;
+  box-shadow: 18px 18px 38px rgba(163, 168, 182, .55),
+              -18px -18px 38px rgba(255, 255, 255, .95);
+  animation: splash-card-in .55s cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
-@keyframes logo-pop {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@keyframes splash-card-in {
+  from { transform: translateY(16px) scale(.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.splash-logo-wrap {
+  width: 148px; height: 148px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: #eef0f3;
+  box-shadow: 12px 12px 26px rgba(163, 168, 182, .6),
+              -12px -12px 26px rgba(255, 255, 255, .95),
+              inset 2px 2px 6px rgba(255, 255, 255, .8);
+}
+.splash-logo-img {
+  width: 124px; height: 124px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 10px 24px rgba(120, 10, 20, .28);
 }
 .splash-wordmark {
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   font-weight: 800;
-  letter-spacing: .04em;
-  margin: 20px 0 0;
-  line-height: 1.1;
+  letter-spacing: .02em;
+  margin: 26px 0 0;
+  line-height: 1.12;
+  color: #17171c;
 }
-.splash-wordmark span { color: #e8112d; }
-.splash-slogan { color: #bbb; font-size: 1.05rem; margin: 6px 0 0; }
+.splash-wordmark span { color: #d5001c; }
+.splash-slogan { color: #5b5f6b; font-size: 1.05rem; margin: 8px 0 0; }
 .splash-bar {
-  width: 180px;
-  height: 6px;
+  width: 190px;
+  height: 8px;
   border-radius: 999px;
-  background: #2c2c2c;
-  margin-top: 28px;
+  background: #e2e5eb;
+  box-shadow: inset 3px 3px 7px rgba(163, 168, 182, .65),
+              inset -3px -3px 7px rgba(255, 255, 255, .95);
+  margin-top: 30px;
   overflow: hidden;
 }
 .splash-bar-fill {
   height: 100%;
-  width: 40%;
+  width: 8%;
   border-radius: 999px;
-  background: #e8112d;
-  animation: splash-load 2.6s ease-in-out forwards;
+  background: linear-gradient(90deg, #d5001c 0 38%, #f5f5f5 38% 62%, #17171c 62% 100%);
+  animation: splash-load 1.9s ease-in-out forwards;
 }
 @keyframes splash-load { from { width: 8%; } to { width: 100%; } }
-.splash-skip { color: #999; font-size: .85rem; margin-top: 18px; }
-.splash-stripe {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-}
+.splash-skip { color: #8a8f9c; font-size: .85rem; margin: 18px 0 0; }
+.splash-stripe { position: absolute; left: 0; right: 0; bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
-  .splash-star, .splash-logo { animation: none; }
-  .splash-bar-fill { animation-duration: .6s; }
+  #splash, .splash-card { animation: none; }
+  .splash-bar-fill { animation-duration: .5s; }
   .santo-avatar, .marquee-track { animation: none !important; }
 }
 
@@ -956,57 +965,6 @@ html.spp-theme-anim .app-drawer * {
   color: #fff; background: linear-gradient(150deg, #d5001c, #7a0d08);
 }
 .header-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-/* ---------- splash: Santo Paulo de capa vermelha se movimentando ---------- */
-.splash-santo {
-  position: relative; width: min(78vw, 330px); aspect-ratio: 1;
-  animation: splash-santo-in .7s cubic-bezier(0.05, 0.7, 0.1, 1) both;
-}
-@keyframes splash-santo-in {
-  from { transform: translateY(34px) scale(.86); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
-}
-.splash-glow {
-  position: absolute; inset: 8% 4% 0;
-  background: radial-gradient(50% 50% at 50% 55%, rgba(213, 0, 28, .45), transparent 70%);
-  filter: blur(18px);
-  animation: splash-glow-pulse 2.2s ease-in-out infinite;
-}
-@keyframes splash-glow-pulse {
-  0%, 100% { opacity: .65; transform: scale(.96); }
-  50% { opacity: 1; transform: scale(1.05); }
-}
-.splash-santo-img, .splash-santo-video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .65));
-  animation: splash-santo-float 2.6s ease-in-out infinite;
-}
-.splash-santo-video { opacity: 0; transition: opacity .35s ease; }
-.splash-santo-video.is-ready { opacity: 1; }
-.splash-santo-photo { border-radius: 50%; object-fit: cover; object-position: center 14%; }
-@keyframes splash-santo-float {
-  0%, 100% { transform: translateY(0) rotate(-1.1deg); }
-  50% { transform: translateY(-11px) rotate(1.1deg); }
-}
-.splash-spark {
-  position: absolute; width: 7px; height: 7px; border-radius: 50%;
-  background: #ffd21f; box-shadow: 0 0 12px 3px rgba(255, 210, 31, .55);
-  animation: splash-spark 1.8s ease-in-out infinite;
-}
-.splash-spark.s1 { top: 12%; left: 6%; }
-.splash-spark.s2 { top: 6%; right: 10%; animation-delay: .45s; background: #fff; box-shadow: 0 0 12px 3px rgba(255,255,255,.5); }
-.splash-spark.s3 { bottom: 22%; left: 0; animation-delay: .9s; }
-.splash-spark.s4 { bottom: 30%; right: 2%; animation-delay: 1.3s; background: #ff6b61; box-shadow: 0 0 12px 3px rgba(255,107,97,.55); }
-@keyframes splash-spark {
-  0%, 100% { opacity: .15; transform: translateY(4px) scale(.7); }
-  50% { opacity: 1; transform: translateY(-7px) scale(1.15); }
-}
-.splash-wordmark { margin-top: 10px; }
-@media (prefers-reduced-motion: reduce) {
-  .splash-santo, .splash-santo-img, .splash-santo-video,
-  .splash-glow, .splash-spark { animation: none !important; }
-}
 
 /* ---------- profundidade: cards flutuando mais alto ---------- */
 .card, .news-card, .empty-state {
