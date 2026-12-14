@@ -1,0 +1,23 @@
+.pf-wrap{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.pf-head{display:flex;gap:16px;align-items:center;background:var(--surface,#fff);border:1px solid var(--border,#e5e5ea);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.pf-head h2{margin:0;font-size:26px}.pf-head p{margin:4px 0 0;opacity:.75}
+.pf-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none}
+.pf-initials{display:grid;place-items:center;background:#d5001c;color:#fff;font-weight:800;font-size:28px}
+.pf-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e5ea);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.pf-card h3{margin:0 0 14px}.pf-card h4{margin:16px 0 8px}
+.pf-medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pf-medal{display:grid;gap:2px;padding:14px;border-radius:16px;border:1px solid var(--border,#e5e5ea);opacity:.45;filter:grayscale(1)}
+.pf-medal.got{opacity:1;filter:none;border-color:#f2c94c;background:linear-gradient(160deg,rgba(242,201,76,.18),transparent)}
+.pf-medal span{font-size:28px}.pf-medal small{opacity:.75}
+.pf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.pf-stat{display:grid;gap:2px;padding:14px;border-radius:16px;background:var(--surface-muted,#f4f4f6);text-align:center}
+.pf-stat b{font-size:26px}.pf-stat span{opacity:.75;font-size:13px}
+.pf-history{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pf-history li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface-muted,#f4f4f6)}
+.pf-history small{display:block;opacity:.65}.pf-history a{color:inherit;font-weight:600}
+.pf-note{opacity:.8;line-height:1.5}
+.pf-btn{display:inline-block;margin-top:12px;background:#128c4a;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none}
+.pf-toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border,#e5e5ea);cursor:pointer}
+.pf-toggle small{display:block;opacity:.7;margin-top:2px}
+.pf-toggle input{width:26px;height:26px;accent-color:#128c4a;flex:none}
+@media(min-width:1100px){.pf-wrap{max-width:1100px;grid-template-columns:1fr 1fr}.pf-head{grid-column:1/-1}}
