@@ -1025,6 +1025,9 @@
         (notice ? '<p class="spp-live-notice" role="status">' + esc(notice) + '</p>' : '') +
         liveTimelineHtml(events) +
         '<div class="home-next-actions">' +
+        ((events || []).some(function (ev) { return ev.is_goal_spfc && !ev.corrected; })
+          ? '<button type="button" class="home-share-btn goal-celebrate-btn pressable" data-celebrate-goal>' +
+            'VER A COMEMORAÇÃO DO SANTO PAULO</button>' : '') +
         '<button type="button" class="home-share-btn pressable" data-share-live>' +
         'Compartilhar placar</button></div>';
     }
@@ -1115,7 +1118,8 @@
         }
       });
       liveFirstLoadFor = m.id;
-      if (celebrate && App.celebrateGoal) App.celebrateGoal();
+      if (celebrate && App.goalAlert) App.goalAlert('');
+      else if (celebrate && App.celebrateGoal) App.celebrateGoal();
     }
 
     function renderLive(m, events) {
@@ -1127,6 +1131,10 @@
       showingLive = true;
       var btn = el.querySelector('[data-share-live]');
       if (btn) btn.addEventListener('click', function () { shareLiveCard(m, btn); });
+      var cbtn = el.querySelector('[data-celebrate-goal]');
+      if (cbtn) cbtn.addEventListener('click', function () {
+        if (App.celebrateGoal) App.celebrateGoal();
+      });
     }
 
     async function tick() {
