@@ -391,7 +391,7 @@
     var posts = (media && media.instagramPosts) || [];
     var cards = posts.map(function (p) {
       return '<a class="social-card ig-card pressable" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
-        '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" decoding="async">' +
+        '<img src="' + esc(p.imageUrl) + '" alt="" decoding="async">' +
         '<span class="social-author">' + esc(p.author) + ' <i>' + esc(p.handle) + '</i></span>' +
         '<span class="social-caption">' + esc(p.caption) + '</span>' +
         '<span class="social-date">' + esc(fmtResultDate(p.publishedAt)) + '</span></a>';
