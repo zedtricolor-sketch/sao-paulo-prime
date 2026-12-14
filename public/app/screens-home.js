@@ -676,20 +676,40 @@
   };
   var forumRenderToken = 0;
 
+  /* Link da comunidade FECHADA do WhatsApp: ainda NÃO passado
+     pelo Zed (2026-12-14). Quando ele passar, colar aqui (e no
+     slot de screens-mais.js). Vazio = botão leva ao slot da
+     comunidade, que verifica assinatura; NUNCA usar o link do
+     grupo gratuito como se fosse o fechado. */
+  var WHATSAPP_CLOSED_INVITE_URL = '';
+
+  function forumEmptyHtml() {
+    return '<a class="home-topic home-topic--empty pressable" href="#/forum">' +
+      '<strong>Abra o primeiro assunto da torcida</strong>' +
+      '<span>Nenhum assunto aberto ainda — jogos, escalações, mercado e ' +
+      'política tricolor esperam a sua resenha. Toque para começar ›</span></a>';
+  }
+
   async function loadForumPreview(el, token) {
     var box = el.querySelector('[data-home-forum-preview]');
     if (!box) return;
+    box.innerHTML = '<div class="home-topic home-topic--loading" aria-hidden="true">' +
+      '<strong>Carregando assuntos do fórum…</strong></div>';
     try {
       var client = App.data.supa();
       var res = await client.from('forum_topics')
-        .select('id,title,category,body,is_pinned,is_closed,created_at')
+        .select('id,author_id,title,category,body,is_pinned,is_closed,created_at')
         .eq('is_deleted', false)
         .order('is_pinned', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(3);
       if (token !== forumRenderToken || !box.isConnected) return;
-      if (res.error || !Array.isArray(res.data) || !res.data.length) return;
+      if (res.error || !Array.isArray(res.data) || !res.data.length) {
+        box.innerHTML = forumEmptyHtml();
+        return;
+      }
       var counts = {};
+      var authors = {};
       try {
         var posts = await client.from('forum_posts')
           .select('topic_id').eq('is_deleted', false).limit(1000);
@@ -699,19 +719,72 @@
           });
         }
       } catch (e) { /* contagem é opcional */ }
+      try {
+        var ids = res.data.map(function (t) { return t.author_id; }).filter(Boolean);
+        if (ids.length) {
+          var profs = await client.from('profiles')
+            .select('id,display_name').in('id', ids);
+          if (!profs.error && Array.isArray(profs.data)) {
+            profs.data.forEach(function (p) {
+              if (p.display_name) authors[p.id] = p.display_name;
+            });
+          }
+        }
+      } catch (e) { /* autor é opcional */ }
       if (token !== forumRenderToken || !box.isConnected) return;
       box.innerHTML = res.data.map(function (topic) {
         var replies = counts[topic.id] || 0;
-        var meta = [FORUM_CATEGORIES[topic.category] || 'Geral',
+        var author = authors[topic.author_id] || 'Torcedor tricolor';
+        var meta = ['por ' + author,
           topic.created_at ? relTime(topic.created_at) : '',
           replies + (replies === 1 ? ' resposta' : ' respostas')].filter(Boolean).join(' · ');
-        return '<a class="home-topic pressable" href="#/forum" data-goto="forum">' +
-          '<strong class="clamp-2">' + esc(topic.title || 'Tópico sem título') + '</strong>' +
-          '<span>' + esc(meta) + (topic.is_pinned ? ' · Fixado' : '') +
-          (topic.is_closed ? ' · Fechado' : '') + '</span></a>';
+        var excerpt = (topic.body || '').trim();
+        if (excerpt.length > 110) excerpt = excerpt.slice(0, 110) + '…';
+        return '<a class="home-topic pressable" href="#/forum/' + esc(topic.id) + '">' +
+          '<span class="home-topic-top"><span class="home-topic-cat">' +
+          esc(FORUM_CATEGORIES[topic.category] || 'Geral') + '</span>' +
+          (topic.is_pinned ? '<span class="home-topic-flag">Fixado</span>' : '') +
+          (topic.is_closed ? '<span class="home-topic-flag">Fechado</span>' : '') +
+          '<span class="home-topic-chev" aria-hidden="true">›</span></span>' +
+          '<strong class="clamp-2">' + esc(topic.title || 'Assunto sem título') + '</strong>' +
+          (excerpt ? '<span class="home-topic-excerpt clamp-2">' + esc(excerpt) + '</span>' : '') +
+          '<span class="home-topic-meta">' + esc(meta) + '</span></a>';
       }).join('');
     } catch (e) {
-      /* Sem sessão/tabela: a chamada estática do fórum permanece. */
+      if (token === forumRenderToken && box.isConnected) box.innerHTML = forumEmptyHtml();
+    }
+  }
+
+  /* Comunidade fechada (Home): o CTA verde só abre o WhatsApp
+     para assinante ativo/admin E com o link já configurado;
+     sem link ou sem assinatura, leva ao slot da comunidade
+     (verificação de assinatura em screens-mais.js). */
+  async function wireCommunityCta(el) {
+    var cta = el.querySelector('[data-home-community-cta]');
+    var note = el.querySelector('[data-home-community-note]');
+    if (!cta) return;
+    var eligible = false;
+    try { eligible = !!(App.data.isAdmin && App.data.isAdmin()); } catch (e) {}
+    if (!eligible) {
+      try {
+        var user = App.data.getUser && App.data.getUser();
+        if (user) {
+          var res = await App.data.supa().from('subscriptions')
+            .select('status').eq('user_id', user.id)
+            .order('created_at', { ascending: false }).limit(1);
+          var row = res && !res.error && res.data && res.data[0];
+          eligible = !!(row && row.status === 'active');
+        }
+      } catch (e) { /* segue para o slot */ }
+    }
+    if (!cta.isConnected) return;
+    if (eligible && WHATSAPP_CLOSED_INVITE_URL) {
+      cta.setAttribute('href', WHATSAPP_CLOSED_INVITE_URL);
+      cta.setAttribute('target', '_blank');
+      cta.setAttribute('rel', 'noopener');
+      if (note) note.textContent = 'Convite liberado para você, assinante ativo.';
+    } else if (eligible) {
+      if (note) note.textContent = 'Você tem acesso: o link de convite aparece aqui assim que a comunidade abrir.';
     }
   }
 
@@ -1260,21 +1333,25 @@
     /* 5 — Fórum */
     sectionBlocks.push('<section class="home-section" aria-label="Fórum da Torcida">' +
       sectionHeadHtml('Fórum da Torcida', 'forum', 'Ver tudo', 'forum') +
-      calloutHtml({
-        gotoName: 'forum', variant: 'forum', icon: '💬',
-        title: 'Resenha organizada por assunto',
-        text: 'Jogos, escalações, mercado e política tricolor.'
-      }) + '<div class="home-forum-preview" data-home-forum-preview></div></section>');
+      '<div class="home-forum-card">' +
+      '<p class="home-forum-intro">Resenha organizada por assunto — toque num ' +
+      'assunto para entrar direto na conversa.</p>' +
+      '<div class="home-forum-preview" data-home-forum-preview></div>' +
+      '<p class="home-inline-link"><a href="#/forum">Abrir o fórum e criar um assunto ›</a></p>' +
+      '</div></section>');
 
-    /* 6 — Comunidade */
-    sectionBlocks.push('<section class="home-section" aria-label="Comunidade">' +
-      sectionHeadHtml('Comunidade', 'mais', 'Ver tudo', 'comunidade') +
-      calloutHtml({
-        gotoName: 'mais', variant: 'community', icon: '☎',
-        title: 'Comunidade fechada no WhatsApp',
-        text: 'A conversa em tempo real da torcida, só para assinantes.',
-        meta: 'Convite liberado dentro do app para assinantes ativos'
-      }) + '</section>');
+    /* 6 — Comunidade fechada */
+    sectionBlocks.push('<section class="home-section" aria-label="Comunidade fechada">' +
+      sectionHeadHtml('Comunidade fechada', 'mais', 'Ver tudo', 'comunidade') +
+      '<div class="home-community-card">' +
+      '<p class="home-community-badge"><span aria-hidden="true">●</span> Comunidade fechada no WhatsApp</p>' +
+      '<p class="home-community-text">A conversa em tempo real da torcida, só para ' +
+      'assinantes: comentários durante os jogos, bastidores e avisos, direto no seu WhatsApp.</p>' +
+      '<a class="home-community-cta pressable" data-home-community-cta href="#/mais/comunidade">' +
+      'Ir para a comunidade</a>' +
+      '<p class="home-community-note" data-home-community-note>' +
+      'Convite liberado dentro do app para assinantes ativos.</p>' +
+      '</div></section>');
 
     /* 7–9 — Menor repercussão, nesta ordem */
     sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia, 'cotia'));
@@ -1327,6 +1404,7 @@
       });
     }
     loadForumPreview(el, myForumToken);
+    wireCommunityCta(el);
     startLiveMatch(el, seed, next);
     setupHeroParallax(el);
 
