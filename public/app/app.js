@@ -244,7 +244,7 @@
   // também são rotas ocultas. Nenhum item de navegação fica ativo
   // numa rota oculta.
   var NAV_TABS = ['home', 'noticias', 'jogos', 'escalacao', 'forum'];
-  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'mais', 'ingressos', 'historia', 'habito']);
+  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'mais', 'ingressos', 'historia', 'habito', 'perfil']);
   // Intenção de navegação para telas com subvisões (ex.: abrir o
   // hub "mais" já na subvisão admin). Quem renderiza pode ler
   // App.intent e limpar depois de usar.
@@ -368,7 +368,7 @@
       home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
       elenco: 'Elenco', escalacao: 'Escalação',
       setoristas: 'YouTube', mais: 'Mais', forum: 'Fórum da Torcida',
-      ingressos: 'Ingressos', historia: 'São Paulo — História', habito: 'Hábito Tricolor'
+      ingressos: 'Ingressos', historia: 'São Paulo — História', habito: 'Hábito Tricolor', perfil: 'Meu perfil'
     };
     return labels[name] || 'Início';
   }
@@ -1058,8 +1058,8 @@
     var profileBtn = document.getElementById('btn-profile');
     if (profileBtn) {
       profileBtn.addEventListener('click', function () {
-        openDrawer();
-        renderDrawer('perfil');
+        window.location.hash = '#/perfil';
+        App.showScreen('perfil');
       });
     }
     var backdrop = document.getElementById('drawer-backdrop');
