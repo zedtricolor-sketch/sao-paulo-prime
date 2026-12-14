@@ -1,96 +1,114 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Entrar — FanHub - São Paulo FC</title>
-  <meta name="description" content="Entre no FanHub - São Paulo FC com a sua conta Google ou com o login de administrador.">
-  <meta name="theme-color" content="#c8102e">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
-  <style>
-    :root { --red:#c8102e; --red-dark:#9c0c24; --black:#111; --card:#1e1e1e; --grey:#bbb; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--black); color:#fff; line-height:1.6; }
-    .stripe { background: linear-gradient(90deg, #c8102e 0 33%, #fff 33% 66%, #111 66%); height: 8px; }
-    .wrap { max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; text-align:center; }
-    img.logo { width:96px; height:96px; border-radius:22px; background:#fff; }
-    h1 { font-size:1.8rem; margin:.4em 0 .1em; }
-    h1 span { color: var(--red); }
-    .sub { color:var(--grey); margin-top:0; }
-    .card { background:var(--card); border:1px solid #2c2c2c; border-radius:16px; padding:24px 20px; margin-top:20px; text-align:left; }
-    .card h2 { font-size:1.1rem; margin:0 0 12px; }
-    .btn { display:block; width:100%; background:var(--red); color:#fff; font-weight:700; font-size:1.05rem; border:0; border-radius:999px; padding:14px; cursor:pointer; text-align:center; text-decoration:none; }
-    .btn:hover { background:var(--red-dark); }
-    .btn:disabled { background:#555; cursor:not-allowed; }
-    .btn.google { background:#fff; color:#111; }
-    .btn.google:disabled { background:#666; color:#ccc; }
-    label { display:block; font-size:.9rem; color:var(--grey); margin:12px 0 4px; }
-    input { width:100%; padding:12px; border-radius:10px; border:1px solid #444; background:#111; color:#fff; font-size:1rem; }
-    .status { margin-top:14px; padding:12px; border-radius:10px; font-size:.95rem; display:none; }
-    .status.warn { display:block; background:#3a2f00; color:#ffe08a; }
-    .status.error { display:block; background:#3a0d0d; color:#ffb3b3; }
-    .status.ok { display:block; background:#0d3a1a; color:#9fe8b4; }
-    .divider { text-align:center; color:#777; margin:20px 0 0; font-size:.9rem; }
-    .divider:before, .divider:after { content:" — "; }
-    .back { display:inline-block; margin-top:24px; color:#ddd; }
-    footer { color:#999; font-size:.85rem; margin-top:28px; text-align:center; }
-  </style>
-  <script src="/js/supabase.min.js"></script>
-  <!-- Biblioteca Supabase hospedada no próprio site: carrega de forma síncrona
-       ANTES do script de login, então window.supabase já existe quando o código roda. -->
-</head>
-<body>
-  <div class="stripe"></div>
-  <div class="wrap">
-    <a href="/"><img class="logo" src="/icons/icon-512.jpg" alt="Logomarca FanHub - São Paulo FC" width="96" height="96"></a>
-    <h1>FanHub <span>- São Paulo FC</span></h1>
-    <p class="sub">Entre para acessar o app.</p>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — FanHub - São Paulo FC</title>
+<meta name="description" content="Entre no FanHub - São Paulo FC com a sua conta Google ou com seu e-mail e senha.">
+<meta name="theme-color" content="#eef0f3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-512.jpg" type="image/jpeg">
+<style>
+:root{--bg:#eef0f3;--card:#eef0f3;--ink:#191b1f;--muted:#5b6068;--red:#c8102e;--red2:#9c0c24;--green:#128a43;--green2:#0b6b31;
+--sh-d:rgba(163,177,198,.55);--sh-l:rgba(255,255,255,.95)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.stripe{height:8px;background:linear-gradient(90deg,#c8102e 0 33%,#fff 33% 66%,#111 66%)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 56px}
+.neu{background:var(--card);border-radius:28px;box-shadow:10px 10px 24px var(--sh-d),-10px -10px 24px var(--sh-l)}
+.neu-in{background:var(--card);border-radius:20px;box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(--sh-l)}
+header.top{text-align:center;padding:44px 24px 36px;margin-top:28px}
+header.top img{width:118px;height:118px;border-radius:50%;box-shadow:8px 8px 20px var(--sh-d),-8px -8px 20px var(--sh-l)}
+h1{font-size:2.6rem;margin:.35em 0 .05em;line-height:1.08;letter-spacing:-.02em}h1 span{color:var(--red)}
+.slogan{font-size:1.15rem;color:var(--muted);margin:.1em 0}
+.bigidea{font-size:1.65rem;font-weight:800;line-height:1.3;margin:.7em auto .4em;max-width:680px}
+.bigidea span{color:var(--red)}
+.lead{max-width:720px;margin:0 auto;color:#33373e;font-size:1.06rem}
+.btn{display:inline-block;background:linear-gradient(145deg,#17a34a,#0b6b31);color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:16px 32px;font-size:1.05rem;border:0;cursor:pointer;box-shadow:7px 7px 16px var(--sh-d),-7px -7px 16px var(--sh-l)}
+.btn:active{box-shadow:inset 5px 5px 12px rgba(0,0,0,.25)}
+.btn.ghost{background:var(--card);color:var(--green2)}
+.btn-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:26px 0 12px}
+.note{font-size:.9rem;color:var(--muted);text-align:center}
+section{margin-top:34px;padding:34px 30px}
+h2{font-size:1.7rem;margin:.1em 0 .35em;letter-spacing:-.01em}h2 span{color:var(--red)}
+.sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ben{padding:24px;border-radius:24px}
+.ben .ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;margin-bottom:12px}
+.ben b{display:block;font-size:1.12rem;margin-bottom:6px}
+.ben p{margin:0;color:#3c414a;font-size:.98rem}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;padding:0;margin:0}
+.more li{padding:14px 18px;border-radius:18px;font-weight:600;font-size:.96rem}
+.more li::before{content:"✓ ";color:var(--red);font-weight:900}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.plan{padding:30px 24px;text-align:center;border-radius:28px;position:relative}
+.plan.best{outline:3px solid var(--red);outline-offset:-3px}
+.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:.82rem;font-weight:800;border-radius:999px;padding:5px 16px;white-space:nowrap;box-shadow:5px 5px 12px var(--sh-d)}
+.price{font-size:2.5rem;font-weight:900;margin:.15em 0}.price small{font-size:1rem;font-weight:500;color:var(--muted)}
+.plan p{color:var(--muted)}.save{color:#157347;font-weight:800}
+.howto ol{padding-left:22px}.howto li{margin-bottom:10px}
+footer{color:var(--muted);font-size:.87rem;padding:30px 10px 0;text-align:center}
+footer a{color:var(--ink);font-weight:700}
+@media(max-width:700px){h1{font-size:2rem}.bigidea{font-size:1.3rem}.benefits,.plans{grid-template-columns:1fr}.more{grid-template-columns:1fr 1fr}section{padding:26px 20px}}
 
-    <div class="card">
-      <h2>Entrar com Google</h2>
-      <button id="googleBtn" class="btn google" type="button">Entrar com Google</button>
-      <div id="googleStatus" class="status warn">Login com Google em breve — em configuração.</div>
-      <div id="sessionBox" class="status ok" style="display:none"></div>
-      <button id="logoutBtn" class="btn" type="button" style="display:none; margin-top:12px; background:#333;">Sair da conta</button>
-    </div>
-
-    <p class="divider">ou</p>
-
-    <div class="card">
-      <h2>Login do administrador</h2>
-      <form id="adminForm" method="post" onsubmit="return false;">
-        <label for="email">E-mail</label>
-        <input id="email" name="admin-email" type="email" placeholder="seu@email.com" autocomplete="off" required>
-        <label for="password">Senha</label>
-        <input id="password" name="password" type="password" placeholder="Sua senha de administrador" autocomplete="current-password" required>
-        <div style="height:12px"></div>
-        <button class="btn" type="submit">Entrar como admin</button>
-      </form>
-      <div id="adminStatus" class="status"></div>
-      <p style="font-size:.85rem; color:#999; margin-bottom:0;">A senha nunca é guardada neste site: ela é enviada
-      apenas para o Supabase Auth no momento do login. O acesso de administrador
-      só é liberado se a conta tiver <code>is_admin</code> no perfil.</p>
-    </div>
-
-    <div class="card" id="setPasswordCard" style="display:none">
-      <h2>Criar sua senha</h2>
-      <p style="font-size:.9rem; color:#bbb; margin-top:0;">Você chegou pelo link do convite. Crie aqui a sua senha de administrador.</p>
-      <form id="setPasswordForm" method="post" onsubmit="return false;">
-        <label for="newPassword">Nova senha</label>
-        <input id="newPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
-        <label for="newPassword2">Repetir a senha</label>
-        <input id="newPassword2" type="password" placeholder="Digite a senha novamente" autocomplete="new-password" required minlength="6">
-        <div style="height:12px"></div>
-        <button class="btn" type="submit">Salvar senha</button>
-      </form>
-      <div id="setPasswordStatus" class="status"></div>
-    </div>
-
-    <a class="back" href="/">← Voltar para a página inicial</a>
-    <footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
-  </div>
-
+.wrap{max-width:460px;padding-top:28px}
+.card{padding:28px 26px;margin-top:24px;text-align:left}
+.card h2{font-size:1.15rem;margin:0 0 14px}
+.btn{display:block;width:100%;text-align:center}
+.btn.google{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+label{display:block;font-size:.92rem;color:var(--muted);font-weight:600;margin:16px 0 6px}
+input{width:100%;padding:15px 18px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font-size:1rem;outline:none;box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(--sh-l)}
+input:focus{box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(--sh-l),0 0 0 3px rgba(200,16,46,.35)}
+.status{margin-top:16px;padding:14px 18px;border-radius:18px;font-size:.95rem;display:none}
+.status.warn{display:block;background:#fff4d6;color:#6b5200}
+.status.error{display:block;background:#ffe1e1;color:#7a0d0d}
+.status.ok{display:block;background:#dcf5e3;color:#0d5a2a}
+.divider{text-align:center;color:var(--muted);margin:24px 0 0;font-size:.92rem}
+.back{display:inline-block;margin-top:26px;color:var(--ink);font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px}
+.small{font-size:.85rem;color:var(--muted)}
+</style>
+<script src="/js/supabase.min.js"></script>
+</head><body>
+<div class="stripe"></div><div class="wrap">
+<header class="top neu" style="padding:32px 24px 28px;margin-top:0">
+<a href="/"><img src="/icons/icon-512.jpg" alt="Logomarca FanHub - São Paulo FC" width="96" height="96" style="width:96px;height:96px"></a>
+<h1 style="font-size:1.9rem">FanHub <span>- São Paulo FC</span></h1>
+<p class="slogan">A casa da torcida tricolor.</p>
+<p class="lead" style="font-size:.98rem">Entre para viver o São Paulo dentro da torcida: notícias o dia todo, fórum, comunidade fechada e seu ritual tricolor.</p>
+</header>
+<div class="card neu"><h2>Entrar com Google</h2>
+<button id="googleBtn" class="btn google" type="button">Entrar com Google</button>
+<div id="googleStatus" class="status warn">Login com Google em breve — em configuração.</div>
+<div id="sessionBox" class="status ok" style="display:none"></div>
+<button id="logoutBtn" class="btn ghost" type="button" style="display:none; margin-top:12px;">Sair da conta</button>
+</div>
+<p class="divider">— ou —</p>
+<div class="card neu"><h2>Entrar com e-mail e senha</h2>
+<form id="loginForm" method="post" onsubmit="return false;">
+<label for="email">E-mail</label>
+<input id="email" name="email" autocomplete="email" type="email" placeholder="seu@email.com" required>
+<label for="password">Senha</label>
+<input id="password" name="password" type="password" placeholder="Sua senha" autocomplete="current-password" required>
+<div style="height:16px"></div>
+<button class="btn" type="submit">Entrar</button>
+</form>
+<div id="loginStatus" class="status"></div>
+<p class="small">A senha nunca é guardada neste site: ela é enviada apenas para o Supabase Auth no momento do login.</p>
+</div>
+<div class="card neu" id="setPasswordCard" style="display:none"><h2>Criar sua senha</h2>
+<p class="small" style="margin-top:0">Você chegou pelo link do convite. Crie aqui a sua senha.</p>
+<form id="setPasswordForm" method="post" onsubmit="return false;">
+<label for="newPassword">Nova senha</label>
+<input id="newPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
+<label for="newPassword2">Repetir a senha</label>
+<input id="newPassword2" type="password" placeholder="Digite a senha novamente" autocomplete="new-password" required minlength="6">
+<div style="height:16px"></div>
+<button class="btn" type="submit">Salvar senha</button>
+</form>
+<div id="setPasswordStatus" class="status"></div>
+</div>
+<div style="text-align:center"><a class="back neu" href="/">← Voltar para a página inicial</a></div>
+<footer>App de torcedores, não oficial. Não afiliado ao São Paulo Futebol Clube.</footer>
+</div>
 
   <script>
     // ============ Configuração pública do Supabase ============
@@ -103,9 +121,6 @@
       supabaseUrl: "https://sldwwwbghyalxukpsqms.supabase.co",
       supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsZHd3d2JnaHlhbHh1a3BzcW1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTQzNTEsImV4cCI6MjExMjQ5MDM1MX0.mRRQchYOeWsGR361KBRmOm46ocT6DkNtLqRAuWKPOMw"
     };
-    // E-mails com direito a admin (a checagem que vale é profiles.is_admin
-    // no banco — ver supabase/schema.sql; esta lista só rotula a tela).
-    const ADMIN_EMAILS = ["zedtricolor@gmail.com"];
 
     const cfg = window.SPP_CONFIG;
     const configured = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
@@ -113,8 +128,8 @@
     const googleStatus = document.getElementById('googleStatus');
     const sessionBox = document.getElementById('sessionBox');
     const logoutBtn = document.getElementById('logoutBtn');
-    const adminStatus = document.getElementById('adminStatus');
-    const adminForm = document.getElementById('adminForm');
+    const loginStatus = document.getElementById('loginStatus');
+    const loginForm = document.getElementById('loginForm');
     let sbClient = null;
 
     // Cria o cliente Supabase carregando a biblioteca hospedada no site sob demanda (uma vez só).
@@ -188,9 +203,8 @@
       const { data } = await sbClient.auth.getSession();
       const user = data.session && data.session.user;
       if (!user) return;
-      const isAdmin = ADMIN_EMAILS.includes(user.email || '');
       sessionBox.style.display = 'block';
-      sessionBox.textContent = 'Você já está logado como ' + user.email + (isAdmin ? ' (admin)' : '') + '.';
+      sessionBox.textContent = 'Você já está logado como ' + user.email + '.';
       document.getElementById('setPasswordCard').style.display = 'block';
       logoutBtn.style.display = 'block';
       googleBtn.textContent = 'Continuar para o app';
@@ -207,66 +221,37 @@ document.getElementById('setPasswordForm').addEventListener('submit', async (e) 
       if (!sbClient) { show(st, 'warn', 'Autenticação ainda em configuração.'); return; }
       const { error } = await sbClient.auth.updateUser({ password: p1 });
       if (error) { show(st, 'error', 'Não foi possível salvar a senha: ' + error.message); return; }
-      show(st, 'ok', 'Senha criada! Agora você já pode entrar com e-mail e senha no formulário de admin.');
+      show(st, 'ok', 'Senha criada! Agora você já pode entrar com e-mail e senha.');
     });
 
-    document.getElementById('adminForm').addEventListener('submit', async (e) => {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
       if (!configured) {
-        show(adminStatus, 'warn', 'Autenticação ainda em configuração — o login será liberado assim que o Supabase for conectado. Nenhuma senha foi enviada.');
+        show(loginStatus, 'warn', 'Autenticação ainda em configuração — o login será liberado assim que o Supabase for conectado. Nenhuma senha foi enviada.');
         return;
       }
-      const btn = adminForm.querySelector('button[type="submit"]');
+      const btn = loginForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = 'Entrando...';
-      show(adminStatus, 'ok', 'Entrando...');
+      show(loginStatus, 'ok', 'Entrando...');
       try {
         sbClient = await withTimeout(ensureClient(), 15000, 'carregar o login');
-        if (!sbClient) { show(adminStatus, 'error', 'Não foi possível carregar o login. Recarregue a página e tente de novo.'); return; }
+        if (!sbClient) { show(loginStatus, 'error', 'Não foi possível carregar o login. Recarregue a página e tente de novo.'); return; }
         const { data, error } = await withTimeout(
           sbClient.auth.signInWithPassword({ email, password }), 15000, 'falar com o servidor de login');
-        if (error) { show(adminStatus, 'error', 'Login inválido: ' + error.message); return; }
+        if (error) { show(loginStatus, 'error', 'Login inválido: ' + error.message); return; }
         // A senha só existe nesta chamada; não é guardada em lugar nenhum.
-        // O token do login é passado explicitamente na consulta do perfil:
-        // assim a leitura não depende do momento em que o cliente atualiza
-        // o cabeçalho de autorização depois do login (sem ele, o banco via
-        // o pedido como anônimo e negava com "permission denied").
-        const session = data.session;
-        let queryClient = sbClient;
-        if (session && session.access_token && window.supabase && window.supabase.createClient) {
-          try {
-            queryClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-              global: { headers: { Authorization: 'Bearer ' + session.access_token } }
-            });
-          } catch (e) { queryClient = sbClient; }
-        }
-        let profile = null;
-        let profileError = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const res = await withTimeout(
-            queryClient.from('profiles').select('is_admin').eq('id', data.user.id).single(), 15000, 'verificar o perfil');
-          profile = res.data;
-          profileError = res.error;
-          if (profile || !profileError) break;
-          await new Promise((r) => setTimeout(r, 1000));
-        }
-        if (profileError) {
-          show(adminStatus, 'error', 'Não foi possível verificar o perfil de admin: ' + (profileError.message || 'erro desconhecido') + '. Tente entrar de novo.');
-          return;
-        }
-        if (profile && profile.is_admin) {
-          show(adminStatus, 'ok', 'Bem-vindo, admin. Você já está logado como ' + email + '.');
-        } else {
-          show(adminStatus, 'error', 'Esta conta não tem acesso de administrador (is_admin). Faça login com Google como torcedor ou peça a liberação do admin.');
-          await sbClient.auth.signOut();
-        }
+        // Login normal para todos: quem tiver permissão especial no perfil
+        // acessa as áreas correspondentes dentro do app.
+        show(loginStatus, 'ok', 'Bem-vindo! Você já está logado como ' + email + '.');
+        location.href = '/app/';
       } catch (err) {
-        show(adminStatus, 'error', 'O login não respondeu: ' + (err && err.message ? err.message : 'erro desconhecido') + '. Verifique a conexão e tente de novo.');
+        show(loginStatus, 'error', 'O login não respondeu: ' + (err && err.message ? err.message : 'erro desconhecido') + '. Verifique a conexão e tente de novo.');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Entrar como admin';
+        btn.textContent = 'Entrar';
       }
     });
 
