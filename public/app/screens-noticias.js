@@ -134,7 +134,9 @@
     var kind = pick(item, 'imageKind', 'image_kind');
     if (!item || kind !== 'illustration') return '';
     var credit = pick(item, 'imageCredit', 'image_credit') ||
-      'Ilustração: São Paulo Prime';
+      'Ilustração: FanHub - São Paulo FC';
+    /* Seed antigo pode trazer o nome anterior: exibe o novo. */
+    credit = String(credit).replace(/São Paulo Prime/g, 'FanHub - São Paulo FC');
     return '<span class="spp-illus-credit">' + esc(credit) + '</span>';
   }
 
