@@ -173,7 +173,9 @@
     var kind = pick(item, 'imageKind', 'image_kind');
     if (!item || kind !== 'illustration') return '';
     var credit = pick(item, 'imageCredit', 'image_credit') ||
-      'Ilustração: São Paulo Prime';
+      'Ilustração: FanHub - São Paulo FC';
+    /* Seed antigo pode trazer o nome anterior: exibe o novo. */
+    credit = String(credit).replace(/São Paulo Prime/g, 'FanHub - São Paulo FC');
     return '<span class="spp-illus-credit">' + esc(credit) + '</span>';
   }
 
@@ -764,13 +766,13 @@
     var text = homeTeam + ' × ' + awayTeam +
       (when ? ' — ' + when : '') + (venue ? ', ' + venue : '') +
       '. Onde assistir: ' + broadcast +
-      '. Acompanhe no São Paulo Prime: https://saopauloprime.pages.dev';
+      '. Acompanhe no FanHub - São Paulo FC: https://saopauloprime.pages.dev';
     var engine = window.SPPShareImage;
     if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
         typeof engine.shareCanvas !== 'function') {
       // Motor de imagem indisponível: compartilha só o texto/link.
       if (navigator.share) {
-        navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
+        navigator.share({ title: 'FanHub - São Paulo FC', text: text }).catch(function () {});
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(function () {});
       }
@@ -789,7 +791,7 @@
       // Web Share imagem+texto com link; sem suporte, o motor
       // baixa a imagem e copia o texto (fallback download).
       engine.shareCanvas(canvas, 'sao-paulo-prime-jogo.png',
-        'São Paulo Prime', text)
+        'FanHub - São Paulo FC', text)
         .catch(function () { /* usuário cancelou: silêncio */ })
         .then(function () { if (btn) btn.disabled = false; });
     } catch (e) {
@@ -908,11 +910,11 @@
       (m.away_score == null ? '–' : m.away_score);
     var text = (m.home_team || '') + ' ' + score + ' ' + (m.away_team || '') +
       ' — ' + liveStatusLabel(m) +
-      '. Acompanhe no São Paulo Prime: https://saopauloprime.pages.dev';
+      '. Acompanhe no FanHub - São Paulo FC: https://saopauloprime.pages.dev';
     var engine = window.SPPShareImage;
     if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
         typeof engine.shareCanvas !== 'function') {
-      if (navigator.share) navigator.share({ title: 'São Paulo Prime', text: text }).catch(function () {});
+      if (navigator.share) navigator.share({ title: 'FanHub - São Paulo FC', text: text }).catch(function () {});
       else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(function () {});
       }
@@ -928,7 +930,7 @@
         dateLabel: score, timeLabel: liveStatusLabel(m),
         stadium: m.venue || '', broadcast: liveUpdatedLabel(m.source_updated_at || m.updated_at)
       });
-      engine.shareCanvas(canvas, 'sao-paulo-prime-placar.png', 'São Paulo Prime', text)
+      engine.shareCanvas(canvas, 'fanhub-placar.png', 'FanHub - São Paulo FC', text)
         .catch(function () {})
         .then(function () { if (btn) btn.disabled = false; });
     } catch (e) { if (btn) btn.disabled = false; }
