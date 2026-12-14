@@ -140,11 +140,20 @@
     for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
     return FALLBACK_GRADIENTS[h % FALLBACK_GRADIENTS.length];
   }
+
+  // Crédito de ilustração (2026-12-14): arte gerada nunca passa por foto.
+  function illustrationCreditHtml(item) {
+    if (!item || item.imageKind !== 'illustration') return '';
+    return '<span class="spp-illus-credit">' +
+      esc(item.imageCredit || 'Ilustração: São Paulo Prime') + '</span>';
+  }
+
   function newsCard(item) {
     var media = '<div class="mais-news-media" style="--fb:' + fallbackGradient(item.headline) + '">' +
       (item.imageUrl
         ? '<img src="' + esc(item.imageUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
         : '') +
+      illustrationCreditHtml(item) +
       '<span class="mais-news-fallback" aria-hidden="true">SPFC</span></div>';
     return '<article class="news-card">' + media +
       '<h3>' + esc(item.headline) + '</h3>' +
