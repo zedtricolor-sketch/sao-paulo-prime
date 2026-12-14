@@ -74,6 +74,7 @@ input:focus{box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(-
 <h1 style="font-size:1.9rem">FanHub <span>- São Paulo FC</span></h1>
 <p class="slogan">A casa da torcida tricolor.</p>
 <p class="lead" style="font-size:.98rem">Entre para viver o São Paulo dentro da torcida: notícias o dia todo, fórum, comunidade fechada e seu ritual tricolor.</p>
+<p class="lead" style="font-size:.98rem;margin-top:10px"><strong>O acesso é liberado após a assinatura.</strong> Quem já assinou entra abaixo com Google ou com o e-mail e a senha do cadastro.</p>
 </header>
 <div class="card neu"><h2>Entrar com Google</h2>
 <button id="googleBtn" class="btn google" type="button">Entrar com Google</button>
@@ -94,8 +95,12 @@ input:focus{box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(-
 <div id="loginStatus" class="status"></div>
 <p class="small">A senha nunca é guardada neste site: ela é enviada apenas para o Supabase Auth no momento do login.</p>
 </div>
-<div class="card neu" id="setPasswordCard" style="display:none"><h2>Criar sua senha</h2>
-<p class="small" style="margin-top:0">Você chegou pelo link do convite. Crie aqui a sua senha.</p>
+<div class="card neu" style="text-align:center"><h2>Ainda não é assinante?</h2>
+<p class="small" style="margin-top:0">Não há cadastro livre: seu acesso ao FanHub é liberado depois da assinatura, e você recebe as instruções de entrada no seu e-mail.</p>
+<a class="btn" href="/#planos">Ver planos e assinar</a>
+</div>
+<div class="card neu" id="setPasswordCard" style="display:none"><h2>Definir sua senha</h2>
+<p class="small" style="margin-top:0">Você chegou pelo link enviado após a assinatura. Defina aqui a senha do seu acesso.</p>
 <form id="setPasswordForm" method="post" onsubmit="return false;">
 <label for="newPassword">Nova senha</label>
 <input id="newPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" required minlength="6">
@@ -130,6 +135,9 @@ input:focus{box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(-
     const logoutBtn = document.getElementById('logoutBtn');
     const loginStatus = document.getElementById('loginStatus');
     const loginForm = document.getElementById('loginForm');
+    // Definir senha só aparece para quem chega pelo link pós-assinatura
+    // (convite/recuperação do Supabase), nunca como cadastro livre.
+    const inviteFlow = /type=(invite|recovery)/.test(location.hash + location.search);
     let sbClient = null;
 
     // Cria o cliente Supabase carregando a biblioteca hospedada no site sob demanda (uma vez só).
@@ -205,7 +213,7 @@ input:focus{box-shadow:inset 6px 6px 14px var(--sh-d),inset -6px -6px 14px var(-
       if (!user) return;
       sessionBox.style.display = 'block';
       sessionBox.textContent = 'Você já está logado como ' + user.email + '.';
-      document.getElementById('setPasswordCard').style.display = 'block';
+      if (inviteFlow) document.getElementById('setPasswordCard').style.display = 'block';
       logoutBtn.style.display = 'block';
       googleBtn.textContent = 'Continuar para o app';
       googleBtn.addEventListener('click', () => { location.href = '/app/'; });
@@ -221,7 +229,7 @@ document.getElementById('setPasswordForm').addEventListener('submit', async (e) 
       if (!sbClient) { show(st, 'warn', 'Autenticação ainda em configuração.'); return; }
       const { error } = await sbClient.auth.updateUser({ password: p1 });
       if (error) { show(st, 'error', 'Não foi possível salvar a senha: ' + error.message); return; }
-      show(st, 'ok', 'Senha criada! Agora você já pode entrar com e-mail e senha.');
+      show(st, 'ok', 'Senha definida! Agora você já pode entrar com e-mail e senha.');
     });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
