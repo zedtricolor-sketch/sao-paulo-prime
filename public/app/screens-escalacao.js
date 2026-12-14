@@ -275,16 +275,16 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '800 40px ' + SHARE_FONT;
-    ctx.fillText('SPP', 104, 110);
+    ctx.fillText('FH', 104, 110);
 
     /* Marca + kicker */
     ctx.textAlign = 'left';
     ctx.font = '800 56px ' + SHARE_FONT;
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('SÃO PAULO ', 184, 96);
-    var w1 = ctx.measureText('SÃO PAULO ').width;
+    ctx.fillText('FanHub ', 184, 96);
+    var w1 = ctx.measureText('FanHub ').width;
     ctx.fillStyle = '#ff4d42';
-    ctx.fillText('PRIME', 184 + w1, 96);
+    ctx.fillText('- São Paulo FC', 184 + w1, 96);
     ctx.font = '600 31px ' + SHARE_FONT;
     ctx.fillStyle = '#c9c9cf';
     ctx.fillText(opts.kicker || '', 186, 146);
@@ -628,7 +628,7 @@
     return canvasToBlob(canvas).then(function (blob) {
       var file = null;
       try { file = new File([blob], filename || 'sao-paulo-prime.png', { type: 'image/png' }); } catch (e) { file = null; }
-      var payload = { title: title || 'São Paulo Prime', text: text || SHARE_URL };
+      var payload = { title: title || 'FanHub - São Paulo FC', text: text || SHARE_URL };
       if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
         payload.files = [file];
         return navigator.share(payload).then(function () { return 'shared'; });
@@ -975,7 +975,7 @@
 
     /* ---- Compartilhar como imagem (rodada visual 2) ---- */
     function shareText() {
-      var lines = ['Minha escalação — São Paulo Prime (' + formation + ')'];
+      var lines = ['Minha escalação — FanHub - São Paulo FC (' + formation + ')'];
       buildSlots(formation).forEach(function (s) {
         var p = playerInSlot(s.key);
         if (p) lines.push(GROUP_LABEL[s.group] + ' — ' + p.name);
@@ -1046,7 +1046,7 @@
     function shareLineup() {
       if (pickedCount() !== 11) return;
       var text = shareText();
-      var title = 'Minha escalação — São Paulo Prime';
+      var title = 'Minha escalação — FanHub - São Paulo FC';
       /* Caminho principal: arquivo já pronto, share síncrono no toque. */
       if (readyFile && readyKey === lineupKey() && navigator.share &&
           navigator.canShare && navigator.canShare({ files: [readyFile] })) {
