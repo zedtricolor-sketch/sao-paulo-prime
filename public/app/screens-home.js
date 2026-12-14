@@ -367,6 +367,54 @@
       '<div data-home-youtube><div class="loading">Carregando vídeos…</div></div></div>';
   }
 
+
+  /* ---------- Instagram + X (Zed, 2026-12-14) ----------
+     Prévias reais capturadas no seed (media.instagramPosts /
+     media.xPosts), dois carrosséis por seção como o YouTube.
+     Sem posts no seed, degrada para cartões de perfil. */
+  function socialRows(cards) {
+    var rows = [[], []];
+    cards.forEach(function (c, i) { rows[i % 2].push(c); });
+    return rows.filter(function (r) { return r.length; }).map(function (r) {
+      return '<div class="social-carousel">' + r.join('') + '</div>';
+    }).join('');
+  }
+  function profileCards(media, platform) {
+    return (media.channels || []).filter(function (c) { return c.platform === platform; })
+      .map(function (c) {
+        return '<a class="social-card social-profile pressable" href="' + esc(c.profileUrl) +
+          '" target="_blank" rel="noopener"><strong>' + esc(c.name) + '</strong><span>' +
+          esc(c.handle) + '</span><em>Ver perfil ›</em></a>';
+      });
+  }
+  function instagramHtml(media) {
+    var posts = (media && media.instagramPosts) || [];
+    var cards = posts.map(function (p) {
+      return '<a class="social-card ig-card pressable" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+        '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy" decoding="async">' +
+        '<span class="social-author">' + esc(p.author) + ' <i>' + esc(p.handle) + '</i></span>' +
+        '<span class="social-caption">' + esc(p.caption) + '</span>' +
+        '<span class="social-date">' + esc(fmtResultDate(p.publishedAt)) + '</span></a>';
+    });
+    if (!cards.length) cards = profileCards(media, 'instagram');
+    if (!cards.length) return '';
+    return '<section class="home-section social-section" aria-label="Instagram">' +
+      sectionHeadHtml('INSTAGRAM', 'setoristas', 'Ver tudo', 'instagram') + socialRows(cards) + '</section>';
+  }
+  function xHtml(media) {
+    var posts = (media && media.xPosts) || [];
+    var cards = posts.map(function (p) {
+      return '<a class="social-card x-card pressable" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+        '<span class="social-author">' + esc(p.author) + ' <i>' + esc(p.handle) + '</i></span>' +
+        '<span class="social-text">' + esc(p.text) + '</span>' +
+        '<span class="social-date">' + esc(fmtResultDate(p.publishedAt)) + ' · ver no X ›</span></a>';
+    });
+    cards = cards.concat(profileCards(media, 'x'));
+    if (!cards.length) return '';
+    return '<section class="home-section social-section" aria-label="X">' +
+      sectionHeadHtml('X · SETORISTAS', 'setoristas', 'Ver tudo', 'x') + socialRows(cards) + '</section>';
+  }
+
   function mountYoutubeSection(el, media) {
     var box = el.querySelector('[data-home-youtube]');
     if (!box) return;
@@ -543,6 +591,8 @@
     politica: '<path d="M4 21h16M5 21V10M9.5 21V10M14.5 21V10M19 21V10M3 10l9-6 9 6z"/>',
     elenco: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.9M17.8 14.9c2 .7 3.2 2.5 3.2 5.1"/>',
     ingressos: '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>',
+    x: '<path d="M4 4l16 16M20 4L4 20"/>',
     historia: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M12 7l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 9.3 11 9z"/>'
   };
   function sectionHeadHtml(title, gotoName, label, icon) {
@@ -1159,6 +1209,10 @@
     /* 2 — YouTube (duas linhas roláveis round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
     if (videosBlock) sectionBlocks.push(videosBlock);
+    var igBlock = instagramHtml(media);
+    if (igBlock) sectionBlocks.push(igBlock);
+    var xBlock = xHtml(media);
+    if (xBlock) sectionBlocks.push(xBlock);
 
     /* 3 — Jogos */
     var gamesBlock = '<section class="home-section" aria-label="Jogos">' +
