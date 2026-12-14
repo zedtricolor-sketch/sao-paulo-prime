@@ -547,7 +547,10 @@
       }
       if (view.name === 'forum') {
         el.innerHTML = forumViewHtml();
-        loadForum();
+        var parts = (window.location.hash || '').replace(/^#\/?/, '').split('/');
+        var topicId = (parts[0] === 'forum' && parts[1]) ? decodeURIComponent(parts[1]) : null;
+        if (topicId) { loadForum(); openTopic(topicId); }
+        else loadForum();
         return;
       }
       if (view.name === 'youtube') {
@@ -822,13 +825,14 @@
           // Mercado Pago via webhook). 'authorized'/'pending' ainda não
           // é assinatura ativa; 'paused'/'cancelled'/'expired' não é.
           if (row && row.status === 'active') {
-            box.innerHTML = '<div class="card"><p><strong>Comunidade fechada no WhatsApp</strong> ' +
+            box.innerHTML = '<div class="card"><p><strong style="color:#128c4a">Comunidade fechada no WhatsApp</strong> ' +
               '<span class="badge green">assinante ativo</span></p>' +
               '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
               'na comunidade fechada do WhatsApp para assinantes — é lá que rolam os ' +
               'comentários durante os jogos, os bastidores e os avisos.</p>' +
               '<p class="small"><strong>Link de convite em breve.</strong> O grupo fechado ' +
-              'ainda está sendo criado — o link vai aparecer aqui assim que estiver pronto.</p>' +
+              'ainda está sendo criado — o botão verde \'Ir para a comunidade\' vai abrir ' +
+              'o WhatsApp aqui assim que o link estiver pronto.</p>' +
               '<p class="muted small">O grupo gratuito FanHub - São Paulo FC continua existindo ' +
               'como porta de entrada; este aqui é o espaço fechado de quem assina.</p></div>';
           } else {
@@ -838,7 +842,7 @@
     }
 
     function communityLockedHtml(note) {
-      return '<div class="card"><p><strong>Comunidade fechada no WhatsApp</strong> ' +
+      return '<div class="card"><p><strong style="color:#128c4a">Comunidade fechada no WhatsApp</strong> ' +
         '<span class="badge grey">só para assinantes</span></p>' +
         '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
         'na comunidade fechada do WhatsApp para assinantes. O convite só aparece ' +
