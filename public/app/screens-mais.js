@@ -874,9 +874,7 @@
               '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
               'na comunidade fechada do WhatsApp para assinantes — é lá que rolam os ' +
               'comentários durante os jogos, os bastidores e os avisos.</p>' +
-              '<p class="small"><strong>Link de convite em breve.</strong> O grupo fechado ' +
-              'ainda está sendo criado — o botão verde \'Ir para a comunidade\' vai abrir ' +
-              'o WhatsApp aqui assim que o link estiver pronto.</p>' +
+              '<p><a class="btn" style="background:#128c4a;color:#fff" target="_blank" rel="noopener" href=https://chat.whatsapp.com/DOL3XSIVjU7Kks6Dd0w30u?s=cl&p=a&iam=2">Ir para a comunidade</a></p>' +
               '<p class="muted small">O grupo gratuito FanHub - São Paulo FC continua existindo ' +
               'como porta de entrada; este aqui é o espaço fechado de quem assina.</p></div>';
           } else {
