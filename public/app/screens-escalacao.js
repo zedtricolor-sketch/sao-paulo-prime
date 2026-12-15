@@ -152,8 +152,8 @@
      ============================================================ */
   var SHARE_W = 1080;
   var SHARE_H = 1350;
-  var SHARE_URL = 'https://saopauloprime.pages.dev';
-  var SHARE_HOST = 'saopauloprime.pages.dev';
+  var SHARE_URL = 'https://fanhubsaopaulo.pages.dev';
+  var SHARE_HOST = 'fanhubsaopaulo.pages.dev';
   var SHARE_FONT = '-apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var QR_MATRIX = [
     '11111110000011000111001111111',
