@@ -12,7 +12,7 @@
 
   /* ---------- 1. Configuração ---------- */
   // A anon key é pública por design (mesma chave já publicada em
-  // /login.html). Extraída de https://saopauloprime.pages.dev/login.html
+  // /login.html). Extraída de https://fanhubsaopaulo.pages.dev/login.html
   // em 2026-12-10. Nunca colocar service_role ou senhas aqui.
   window.SPP_CONFIG = {
     supabaseUrl: 'https://sldwwwbghyalxukpsqms.supabase.co',
