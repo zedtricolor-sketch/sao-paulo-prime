@@ -895,7 +895,7 @@
     var text = homeTeam + ' × ' + awayTeam +
       (when ? ' — ' + when : '') + (venue ? ', ' + venue : '') +
       '. Onde assistir: ' + broadcast +
-      '. Acompanhe no FanHub - São Paulo FC: https://saopauloprime.pages.dev';
+      '. Acompanhe no FanHub - São Paulo FC: https://fanhubsaopaulo.pages.dev';
     var engine = window.SPPShareImage;
     if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
         typeof engine.shareCanvas !== 'function') {
@@ -1042,7 +1042,7 @@
       (m.away_score == null ? '–' : m.away_score);
     var text = (m.home_team || '') + ' ' + score + ' ' + (m.away_team || '') +
       ' — ' + liveStatusLabel(m) +
-      '. Acompanhe no FanHub - São Paulo FC: https://saopauloprime.pages.dev';
+      '. Acompanhe no FanHub - São Paulo FC: https://fanhubsaopaulo.pages.dev';
     var engine = window.SPPShareImage;
     if (!engine || typeof engine.buildMatchCanvas !== 'function' ||
         typeof engine.shareCanvas !== 'function') {
