@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v27'; // v27: Santo Paulo v2 abertura 5s sem fala/desfile + gol transparente com som mixado e alerta (2026-12-14).
+const CACHE = 'sp-prime-v28'; // v28: abertura Santo transparente sem desfile, velocidade natural, sem drop-shadow (2026-12-14).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
