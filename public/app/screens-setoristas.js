@@ -33,7 +33,7 @@
      título normalizado.
    - X: perfis do seed; card limpo "ver no X" com link.
    - Instagram: perfis do seed, São Paulo Prime primeiro
-     (@saopauloprime.app).
+     (@fanhubsaopaulo).
    - Exposto como App.renderSetoristas / App.renderYoutube /
      window.renderSetoristas para a tela Mais embutir.
    ============================================================ */
@@ -80,8 +80,8 @@
         key: ch.key,
         platform: ch.platform,
         name: 'FanHub - São Paulo FC',
-        handle: '@saopauloprime.app',
-        profileUrl: 'https://www.instagram.com/saopauloprime.app/',
+        handle: '@fanhubsaopaulo',
+        profileUrl: 'https://www.instagram.com/fanhubsaopaulo/',
         avatarUrl: ch.avatarUrl || null,
         blurb: ch.blurb || null
       };
