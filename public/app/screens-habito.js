@@ -75,7 +75,7 @@
       x.fillText(ln.t, 540, y); y += ln.big ? 130 : 72;
     });
     x.fillStyle = '#a8a8b3'; x.font = '600 36px Archivo, sans-serif';
-    x.fillText('saopauloprime.pages.dev', 540, 1240);
+    x.fillText('fanhubsaopaulo.pages.dev', 540, 1240);
     x.font = '500 28px Archivo, sans-serif';
     x.fillText('App de torcedores, não oficial', 540, 1295);
     return new Promise(function (resolve) {
