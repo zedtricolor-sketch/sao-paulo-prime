@@ -1164,3 +1164,7 @@ html.spp-theme-anim .app-drawer * {
   color: #fff; font-size: 19px; line-height: 1; cursor: pointer;
 }
 .goal-celebrate-btn { background: linear-gradient(150deg, #16a34a, #15803d) !important; }
+
+/* Logo definitiva FanHUB (2026-12-15): simbolo preto em circulo, sem o zoom da logo antiga */
+.app-logo { transform: none; clip-path: none; background: #000; object-fit: cover; }
+.splash-mini-logo { background: #000; }
