@@ -533,7 +533,7 @@
   App.registerScreen('historia', App.renderHistoria);
 
   /* ---------- 9. Splash (Santo Paulo animado, ~3,4s, toque pula) ---------- */
-  var SPLASH_MS = 5000;
+  var SPLASH_MS = 7200;
   var splashDone = false;
 
   function hideSplash() {
