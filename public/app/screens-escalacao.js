@@ -271,11 +271,20 @@
     ctx.lineWidth = 2;
     rrPath(ctx, 48, 52, 112, 112, 28);
     ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '800 40px ' + SHARE_FONT;
-    ctx.fillText('FH', 104, 110);
+    var logoImg = document.querySelector('.app-logo');
+    if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+      ctx.save();
+      rrPath(ctx, 48, 52, 112, 112, 28);
+      ctx.clip();
+      ctx.drawImage(logoImg, 48, 52, 112, 112);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 40px ' + SHARE_FONT;
+      ctx.fillText('FH', 104, 110);
+    }
 
     /* Marca + kicker */
     ctx.textAlign = 'left';
