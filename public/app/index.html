@@ -26,14 +26,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261221-v17bjogos">
+  <link rel="stylesheet" href="./app.css?v=20261221-v20social">
   <!-- Base das telas Setoristas/Mais (rodada 1): define .spp-channel-*,
        .spp-carousel, .spp-video-*, .forum-* e .mais-* usados por
        screens-setoristas.js e screens-mais.js. A rodada 2 só trouxe
        acréscimos (screens-setoristas.css / screens-mais.css), por isso
        esta base vem ANTES: onde houver conflito, a regra da rodada 2 vence. -->
-  <link rel="stylesheet" href="./screens-setoristas-mais.css">
-  <link rel="stylesheet" href="./screens-home.css?v=20261221-v17bjogos">
+  <link rel="stylesheet" href="./screens-setoristas-mais.css?v=20261221-v20social">
+  <link rel="stylesheet" href="./screens-home.css?v=20261221-v20social">
   <link rel="stylesheet" href="./screens-noticias.css">
   <link rel="stylesheet" href="./screens-elenco.css">
   <link rel="stylesheet" href="./screens-escalacao.css?v=20261221-v18escalacao">
@@ -45,14 +45,14 @@
        ele só amplia o layout em telas maiores. -->
   <link rel="stylesheet" href="./reader.css?v=20261212-leitor">
   <link rel="stylesheet" href="./responsive.css?v=20261212-leitor">
-  <link rel="stylesheet" href="./screens-ritual.css?v=20261221-v19ritual">
+  <link rel="stylesheet" href="./screens-habito.css?v=20261212-habito">
   <link rel="stylesheet" href="./screens-perfil.css?v=20261214-perfil">
     <link rel="stylesheet" href="./screens-comunidade.css?v=20261221-chatv12">
   <!-- supabase-js 2.120.0 auto-hospedado (mesmo arquivo do login) -->
   <script src="/js/supabase.min.js"></script>
   <!-- Diretrizes visuais 2026-12-14: 3D num nivel so + desktop/tablet largura total. Por ultimo de proposito. -->
   <link rel="stylesheet" href="./visual.css?v=20261214-previas">
-<link rel="stylesheet" href="./screens-social.css?v=20261214-social">
+<link rel="stylesheet" href="./screens-social.css?v=20261221-v20social">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-1170x2532.jpg?v=20261221-v13" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-828x1792.jpg?v=20261221-v13" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-1080x1920.jpg?v=20261221-v13">
@@ -126,8 +126,17 @@
       <section id="screen-escalacao" class="screen" data-screen="escalacao" aria-label="Escalação" hidden>
         <div class="loading" data-loading>Carregando escalação…</div>
       </section>
-      <section id="screen-setoristas" class="screen" data-screen="setoristas" aria-label="Setoristas" hidden>
-        <div class="loading" data-loading>Carregando setoristas…</div>
+      <section id="screen-setoristas" class="screen" data-screen="setoristas" aria-label="YouTube" hidden>
+        <div class="loading" data-loading>Carregando vídeos…</div>
+      </section>
+      <section id="screen-youtube" class="screen" data-screen="youtube" aria-label="YouTube" hidden>
+        <div class="loading" data-loading>Carregando vídeos…</div>
+      </section>
+      <section id="screen-x" class="screen" data-screen="x" aria-label="X · Setoristas" hidden>
+        <div class="loading" data-loading>Carregando posts…</div>
+      </section>
+      <section id="screen-instagram" class="screen" data-screen="instagram" aria-label="Instagram" hidden>
+        <div class="loading" data-loading>Carregando posts…</div>
       </section>
       <section id="screen-mais" class="screen" data-screen="mais" aria-label="Mais" hidden>
         <div class="loading" data-loading>Carregando…</div>
@@ -137,6 +146,8 @@
       </section>
       <section id="screen-ingressos" class="screen" data-screen="ingressos" aria-label="Ingressos" hidden>
         <div class="loading" data-loading>Carregando ingressos…</div>
+      </section>
+      <section id="screen-habito" class="screen" data-screen="habito" aria-label="Hábito Tricolor" hidden>
       </section>
       <section id="screen-perfil" class="screen" data-screen="perfil" aria-label="Meu perfil" hidden>
         <div class="loading" data-loading>Carregando perfil…</div>
@@ -198,18 +209,18 @@
     <p style="padding:24px;text-align:center">O FanHub - São Paulo FC precisa de JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <script src="./app.js?v=20261221-v17bjogos"></script>
-  <script src="./screens-home.js?v=20261221-v19ritual" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
+  <script src="./app.js?v=20261221-v20social"></script>
+  <script src="./screens-home.js?v=20261221-v20social" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
   <script src="./screens-noticias.js" onerror="window.__sppScreenError && window.__sppScreenError('noticias')"></script>
   <script src="./screens-elenco.js" onerror="window.__sppScreenError && window.__sppScreenError('elenco')"></script>
   <script src="./screens-escalacao.js?v=20261221-v18escalacao" onerror="window.__sppScreenError && window.__sppScreenError('escalacao')"></script>
   <script src="./screens-jogos.js?v=20261221-v17bjogos" onerror="window.__sppScreenError && window.__sppScreenError('jogos')"></script>
-  <script src="./screens-setoristas.js" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
+  <script src="./screens-setoristas.js?v=20261221-v20social" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
   <script src="./screens-mais.js?v=20261221-v17bjogos" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
   <script src="./screens-reader.js?v=20261212-leitor"></script>
-    <script src="./screens-ritual.js?v=20261221-v19ritual"></script>
+    <script src="./screens-habito.js?v=20261221-v17bjogos"></script>
     <script src="./screens-perfil.js?v=20261214-perfil"></script>
-    <script src="./screens-comunidade.js?v=20261221-v19ritual"></script>
+    <script src="./screens-comunidade.js?v=20261221-v18escalacao"></script>
   <script>
     // Registra o service worker também dentro do app (antes só a
     // página de vendas registrava) e força a checagem de update na
