@@ -1,6 +1,6 @@
 /* Instagram + X na Home (2026-12-14): dois carrosséis por seção,
    mesmo padrão do YouTube; card branco, sombra em volta. */
-.social-carousel{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.social-carousel{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .social-carousel::-webkit-scrollbar{display:none}
 .social-card{flex:0 0 240px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;background:var(--surface,#fff);color:var(--text,#141418);text-decoration:none;border:1px solid rgba(20,20,24,.07);box-shadow:0 1px 2px rgba(20,20,24,.06),0 10px 28px rgba(20,20,24,.10)}
 .ig-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:#eee}
@@ -13,3 +13,18 @@
 .social-profile span{opacity:.6;font-size:13px}
 .social-profile em{font-style:normal;font-weight:800;color:var(--red-cta,#d5001c);font-size:13px}
 @media(min-width:1101px){.social-card{flex-basis:270px}.x-card{flex-basis:320px}}
+
+/* v20: páginas separadas por rede + rolagem sem patinar */
+.social-page-head{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+.social-page-head h2{margin:0}
+.social-page-head p{margin:2px 0 0}
+.social-back{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(20,20,24,.1);background:var(--surface,#fff);color:var(--text,#141418);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(20,20,24,.1)}
+.social-video-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
+.social-video-grid .spp-video{flex:none;width:auto}
+.social-video-player{flex:none;width:100%}
+.social-post-list{display:grid;gap:14px;margin-bottom:8px}
+.social-post-card{flex:none;width:auto}
+.social-text--full{-webkit-line-clamp:unset;display:block}
+.social-ig-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
+.social-ig-grid .ig-card{flex:none;width:auto}
+@media(max-width:430px){.social-video-grid,.social-ig-grid{grid-template-columns:1fr 1fr;gap:10px}}
