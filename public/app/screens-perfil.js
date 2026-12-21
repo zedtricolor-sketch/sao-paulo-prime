@@ -3,7 +3,7 @@
    palpites semanal/mensal + histórico, notificações.
    Pública (#/perfil/<id>): só o público (nome, foto, atividade no
    fórum; medalhas/check-ins contados quando a view pública existir).
-   Dados: localStorage (spp-habito-v1, mesmo do Hábito Tricolor) +
+   Dados: localStorage (spp-habito-v1, mesmo do Ritual da Comunidade) +
    Supabase habit (checkins, bolao_predictions, quiz_results). */
 (function () {
   'use strict';
@@ -87,10 +87,10 @@
         '<div class="pf-stats"><div class="pf-stat"><b>' + c.morumbi + '</b><span>🏟️ Morumbi</span></div><div class="pf-stat"><b>' + c.casa + '</b><span>🛋️ Sofá</span></div><div class="pf-stat"><b>' + c.bar + '</b><span>🍻 Bar</span></div><div class="pf-stat"><b>' + (st.streak || 0) + '</b><span>🔥 dias de quiz seguidos</span></div></div>' +
         (c.history.length ? '<ul class="pf-history">' + c.history.slice(0, 20).map(function (h) { return '<li><span>' + esc(h.match) + '<small>' + esc(h.date.split('-').reverse().join('/')) + '</small></span><b>' + esc(PLACES[h.place] || h.place) + '</b></li>'; }).join('') + '</ul>'
           : '<p class="pf-note">Nenhum check-in ainda. No próximo jogo, marque onde você vai viver a partida — estádio, sofá ou bar — e comece sua coleção.</p>') +
-        '<a class="pf-btn" href="#/habito">Fazer check-in do próximo jogo</a></section>' +
+        '<a class="pf-btn" href="#/comunidade">Fazer check-in do próximo jogo</a></section>' +
         '<section class="pf-card"><h3>🎯 Palpites · sua posição</h3><div class="pf-stats">' + rankLine('Ranking semanal', rk.week) + rankLine('Ranking mensal', rk.month) + '</div>' +
         (monthRows ? '<h4>Pontos por mês</h4><ul class="pf-history">' + monthRows + '</ul>' : '<p class="pf-note">As posições aparecem quando os palpites forem apurados depois dos jogos. Continue palpitando no Bolão FanHub.</p>') +
-        '<a class="pf-btn" href="#/habito">Ir para o bolão</a></section>' +
+        '<a class="pf-btn" href="#/comunidade">Ir para o bolão</a></section>' +
         '<section class="pf-card"><h3>🔔 Notificações</h3>' +
         [['jogos', '⚽ Jogos', 'Aviso antes de cada jogo do Tricolor'], ['gols', '🥅 Gols', 'Comemoração quando o São Paulo balançar a rede'], ['noticias', '📰 Notícias quentes', 'Só o que realmente importa, sem spam']].map(function (o) {
           return '<label class="pf-toggle"><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span><input type="checkbox" data-pf-notif="' + o[0] + '"' + (pf[o[0]] ? ' checked' : '') + '></label>';
