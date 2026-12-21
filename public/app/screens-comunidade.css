@@ -243,3 +243,11 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-composer,.chat-rec,.chat-locked{flex:0 0 auto;margin-top:auto}
 .chat-composer{padding:5px 7px max(6px,env(safe-area-inset-bottom))}
 .chat-rec{padding:5px 7px max(6px,env(safe-area-inset-bottom))}
+
+/* v3c (2026-12-21, Zed): próprias coladas à DIREITA, outros à
+   esquerda (row-reverse + flex-end empurrava pro meio/esquerda). */
+.chat-msg-row{width:100%;box-sizing:border-box}
+.chat-msg-row.theirs{flex-direction:row;justify-content:flex-start;padding-right:44px}
+.chat-msg-row.mine{flex-direction:row-reverse;justify-content:flex-start;padding-left:44px}
+.chat-msg-row .chat-bubble{flex:0 1 auto;min-width:0}
+.chat-msg-menu{flex:0 0 auto}
