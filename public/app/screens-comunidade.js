@@ -267,10 +267,24 @@ function paintChat(el){
      +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
     :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
   +'</div>';
- bindChat(el,r,canPost);
+ bindChat(el,r,canPost);fitRoomViewport(el);
  var sc=el.querySelector('[data-scroll]');if(sc)sc.scrollTop=sc.scrollHeight;
  hydrateAudio(el);
  cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
+}
+
+var vvHandler=null;
+function fitRoomViewport(el){
+ var wrap=el.querySelector('.chat-wrap--room');if(!wrap||!window.visualViewport)return;
+ function apply(){var vv=window.visualViewport;
+  wrap.style.height=vv.height+'px';wrap.style.top=vv.offsetTop+'px';wrap.style.bottom='auto';
+  var sc=wrap.querySelector('[data-scroll]');if(sc)sc.scrollTop=sc.scrollHeight;}
+ if(vvHandler){window.visualViewport.removeEventListener('resize',vvHandler);
+  window.visualViewport.removeEventListener('scroll',vvHandler);}
+ vvHandler=apply;
+ window.visualViewport.addEventListener('resize',apply);
+ window.visualViewport.addEventListener('scroll',apply);
+ apply();
 }
 function bindChat(el,r,canPost){
  function rerender(){paint(el);}
