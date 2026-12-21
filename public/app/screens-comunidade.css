@@ -315,3 +315,10 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-emoji-grid>button{border:0;background:transparent;font-size:1.55rem;line-height:1.25;padding:7px 0;cursor:pointer;border-radius:10px}
 .chat-emoji-grid>button:active{background:rgba(200,16,46,.12)}
 .chat-emoji-empty{grid-column:1/-1;text-align:center;color:var(--muted,#777);font-size:.9rem;padding:18px 0}
+
+/* v7: salas fixadas e trancadas (2026-12-21) */
+.chat-pin{font-size:.72rem;opacity:.65;flex:0 0 auto;transform:rotate(35deg)}
+.chat-row--locked{opacity:.55;cursor:default}
+.chat-row--locked .chat-avatar{filter:grayscale(1);background:#9aa0a6;box-shadow:none}
+.chat-row--locked .chat-row-top strong,.chat-row--locked .chat-row-prev{color:#8a9299}
+.chat-row--locked:active{background:transparent}
