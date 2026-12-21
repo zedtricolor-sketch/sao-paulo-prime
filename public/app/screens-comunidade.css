@@ -221,3 +221,16 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 
 .chat-linkprev-img{height:150px;overflow:hidden}
 .chat-linkprev-img img{height:150px}
+
+/* v3 (2026-12-21, Zed): balão próprio CINZA clarinho (nada de rosa);
+   outros um tom mais claro, distinção sutil; fundo branco. */
+.chat-msg-row.theirs .chat-bubble{background:#f4f4f6}
+.chat-msg-row.theirs .chat-bubble::before{background:#f4f4f6}
+.chat-msg-row.mine .chat-bubble{background:#e7e7eb;border:1px solid rgba(0,0,0,.05);color:#1c1c1e}
+.chat-msg-row.mine .chat-bubble::before{background:#e7e7eb}
+:root:not([data-theme="light"]) .chat-msg-row.theirs .chat-bubble{background:#1f2c34;color:#e9edef}
+:root:not([data-theme="light"]) .chat-msg-row.theirs .chat-bubble::before{background:#1f2c34}
+:root:not([data-theme="light"]) .chat-msg-row.mine .chat-bubble{background:#313d45;border-color:rgba(255,255,255,.06);color:#f2f4f5}
+:root:not([data-theme="light"]) .chat-msg-row.mine .chat-bubble::before{background:#313d45}
+.chat-send svg{width:25px;height:25px;fill:#fff;display:block;margin:0 auto}
+.chat-send{display:grid;place-items:center}
