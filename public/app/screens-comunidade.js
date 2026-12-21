@@ -639,7 +639,12 @@ function bindChat(el,r,canPost){
   lastSend=Date.now();
   pushMsg(r.id,{text:text,quote:view.quote});view.quote=null;view.panel=null;view.drafts[r.id]='';view.cursors[r.id]=0;rerender();});
  el.querySelector('[data-emoji-toggle]').addEventListener('click',function(){
-  saveDraft();var opening=view.panel!=='emoji';view.panel=opening?'emoji':null;rerender();
+  saveDraft();var opening=view.panel!=='emoji';view.panel=opening?'emoji':null;
+  /* v29: abrir emojis fecha o teclado (igual WhatsApp) — senao o
+     visualViewport encolhido espremia o painel. O texto e o cursor
+     ficam salvos no rascunho e voltam ao fechar o painel. */
+  if(opening&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  rerender();
   if(!opening){var i=el.querySelector('[data-input]');if(i){i.focus();var c=view.cursors[r.id];if(c!=null)try{i.setSelectionRange(c,c);}catch(e){}}}});
  el.querySelector('[data-attach]').addEventListener('click',function(){view.panel=view.panel==='attach'?null:'attach';rerender();});
  el.querySelector('[data-camera]').addEventListener('click',function(){view.panel='attach';rerender();});
@@ -662,7 +667,8 @@ function bindChat(el,r,canPost){
     requestAnimationFrame(function(){ticking=false;var cur='recentes';
      esc2.querySelectorAll('[data-emoji-section]').forEach(function(sec){if(sec.offsetTop<=esc2.scrollTop+24)cur=sec.getAttribute('data-emoji-section');});
      if(cur!==view.emojiCat){view.emojiCat=cur;
-      el.querySelectorAll('[data-emoji-cat]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-emoji-cat')===cur);});}});},{passive:true});}
+      el.querySelectorAll('[data-emoji-cat]').forEach(function(x){var on=x.getAttribute('data-emoji-cat')===cur;x.classList.toggle('on',on);
+       if(on&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});}catch(e){}});}});},{passive:true});}
   var es=el.querySelector('[data-emoji-search]');
   if(es)es.addEventListener('input',function(){view.emojiSearch=es.value;saveDraft();rerender();
    var n=el.querySelector('[data-emoji-search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}});
