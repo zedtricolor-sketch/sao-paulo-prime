@@ -662,7 +662,7 @@
     });
   }
 
-  /* Compartilha o arquivo (WhatsApp/redes) quando o navegador
+  /* Compartilha o arquivo (redes sociais) quando o navegador
      suporta; senão baixa a imagem e copia o texto com o link. */
   function shareCanvas(canvas, filename, title, text) {
     return canvasToBlob(canvas).then(function (blob) {
@@ -1189,7 +1189,7 @@
         names: names, coach: COACH.fullName
       };
       /* v25 (Zed): imagem do campinho junto + escolher o chat
-         (estilo WhatsApp), em vez de cair direto na Resenha. */
+         em vez de cair direto na Resenha. */
       var entries = l ? savedEntries(l) : lineupEntries();
       preloadFaces(entries).then(function (list) {
         try {
