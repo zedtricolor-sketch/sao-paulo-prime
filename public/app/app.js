@@ -41,6 +41,83 @@
   };
   App.state = state;
 
+  /* ============================================================
+     REGRA DOS ESCUDOS (Zed, 2026-12-21): sempre que citar times
+     em TABELAS e CONFRONTOS (não em texto corrido), mostrar o
+     ESCUDO ORIGINAL dos dois times. Arquivos locais otimizados
+     em /app/images/crests/<slug>.webp (sem hotlink). Time sem
+     escudo mapeado cai em iniciais elegantes — nunca desenhar
+     escudo inventado. Ao entrar time novo no seed, baixar o
+     escudo original, salvar na pasta e mapear aqui.
+     ============================================================ */
+  var CREST_FILES = {
+    'athletico paranaense': 'athletico-paranaense',
+    'atletico mg': 'atletico-mg', 'atletico mineiro': 'atletico-mg',
+    'bahia': 'bahia', 'botafogo': 'botafogo',
+    'chapecoense': 'chapecoense', 'corinthians': 'corinthians',
+    'coritiba': 'coritiba', 'cruzeiro': 'cruzeiro',
+    'flamengo': 'flamengo', 'fluminense': 'fluminense',
+    'gremio': 'gremio', 'internacional': 'internacional',
+    'mirassol': 'mirassol', 'palmeiras': 'palmeiras',
+    'red bull bragantino': 'red-bull-bragantino',
+    'bragantino': 'red-bull-bragantino', 'remo': 'remo',
+    'santos': 'santos', 'sao paulo': 'sao-paulo',
+    'vasco da gama': 'vasco-da-gama', 'vasco': 'vasco-da-gama',
+    'vitoria': 'vitoria'
+  };
+  function crestKey(name) {
+    return String(name || '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/\s+(fc|ec|sc|fr)$/, '');
+  }
+  function crestEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function crestInitials(name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+  }
+  App.crests = {
+    url: function (name) {
+      var slug = CREST_FILES[crestKey(name)];
+      return slug ? '/app/images/crests/' + slug + '.webp' : null;
+    },
+    html: function (name, cls) {
+      cls = cls || 'fh-crest';
+      var url = App.crests.url(name);
+      var ini = crestEsc(crestInitials(name));
+      if (!url) {
+        return '<span class="' + cls + ' fh-crest-fallback" aria-hidden="true">' + ini + '</span>';
+      }
+      return '<img class="' + cls + '" src="' + url + '" alt="Escudo do ' +
+        crestEsc(name) + '" loading="lazy" decoding="async" ' +
+        'onerror="this.outerHTML=\'<span class=&quot;' + cls +
+        ' fh-crest-fallback&quot; aria-hidden=&quot;true&quot;>' + ini + '</span>\'">';
+    },
+    teamHtml: function (name, cls) {
+      return '<span class="fh-team">' + App.crests.html(name, cls) +
+        '<span>' + crestEsc(name) + '</span></span>';
+    },
+    matchHtml: function (home, away, sep, cls) {
+      return App.crests.teamHtml(home, cls) +
+        ' <span class="fh-vs" aria-hidden="true">' + crestEsc(sep || '×') + '</span> ' +
+        App.crests.teamHtml(away, cls);
+    },
+    loadImage: function (name) {
+      var url = App.crests.url(name);
+      if (!url) return Promise.resolve(null);
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = url;
+      });
+    }
+  };
+
   /* ---------- 3. Cliente Supabase ---------- */
   function baseClient() {
     if (!window.supabase || !window.supabase.createClient) {
@@ -493,8 +570,8 @@
         : '';
       el.innerHTML = '<h2>Ingressos</h2>' +
         (next
-          ? '<div class="card"><h3>Próximo jogo</h3><p><strong>' +
-            escHtml(next.homeTeam || '') + ' × ' + escHtml(next.awayTeam || '') +
+          ? '<div class="card"><h3>Próximo jogo</h3><p class="fh-match"><strong>' +
+            App.crests.matchHtml(next.homeTeam || '', next.awayTeam || '') +
             '</strong></p><p class="small">' +
             escHtml([next.competition, when, next.venue].filter(Boolean).join(' · ')) +
             '</p></div>'
