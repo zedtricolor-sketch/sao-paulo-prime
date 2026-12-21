@@ -721,7 +721,7 @@ function shareLineup(el,r){
  var names=picks.map(function(id){
   var p=players.filter(function(x){return String(x.id)===String(id);})[0];
   return p?p.name:'Jogador '+id;});
- pushMsg(r.id,{kind:'lineup',text:(draft.formation||'')+' · '+names.join(', ')});
+ pushMsg(r.id,{kind:'lineup',text:'Minha escalação · '+(draft.formation||'')+' · '+names.join(', ')+' · Técnico: Rafael Guanaes'});
  paint(el);}
 function compressImage(file){
  return new Promise(function(resolve,reject){
@@ -742,6 +742,15 @@ function openPhoto(src){
  document.body.appendChild(ov);}
 window.addEventListener('hashchange',function(){
  if(location.hash.indexOf('comunidade')<0)document.body.classList.remove('chat-open');});
+/* Ponte da tela Escalacao (v18): posta o card na Resenha e
+   devolve a sala; quem chama navega para a conversa. */
+App.communityPostLineup=function(payload){
+ payload=payload||{};
+ var text=(payload.title||'Minha escalação')+' · '+(payload.formation||'')+' · '+
+  (payload.names||[]).join(', ')+
+  (payload.coach?' · Técnico: '+payload.coach:'');
+ pushMsg('resenha',{kind:'lineup',text:text});
+ return 'resenha';};
 App.registerScreen('comunidade',render);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',App.communityUnread.refresh);
 else App.communityUnread.refresh();
