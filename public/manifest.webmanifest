@@ -1,5 +1,5 @@
 {
-  "background_color": "#f4f1ea",
+  "background_color": "#8f0a1e",
   "description": "App de torcedores do São Paulo Futebol Clube (não oficial). Notícias, jogos, escalação e fórum.",
   "display": "standalone",
   "icons": [
@@ -14,6 +14,18 @@
       "sizes": "512x512",
       "src": "/icons/icon-512.jpg",
       "type": "image/jpeg"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "192x192",
+      "src": "/icons/icon-192-maskable.jpg",
+      "type": "image/jpeg"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icons/icon-512-maskable.jpg",
+      "type": "image/jpeg"
     }
   ],
   "lang": "pt-BR",
@@ -22,5 +34,5 @@
   "scope": "/",
   "short_name": "FanHub SPFC",
   "start_url": "/app/",
-  "theme_color": "#c8102e"
+  "theme_color": "#8f0a1e"
 }
