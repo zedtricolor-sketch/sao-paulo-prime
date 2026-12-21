@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v52'; // v52: emojis lista unica gigante 1927, sem correr de lado (2026-12-21). // v44: chat bolinha voltar ao fim + divisor de nao lidas (2026-12-21). // v35: chat da Comunidade (esqueleto completo, prévia local) 2026-12-21. // v34: barra Início/Notícias/COMUNIDADE vermelha/Jogos/Escalação + tela das salas (2026-12-21). // v29: abertura Santo opaca composta no fundo do cartao, sem alpha/fantasma, 7s velocidade natural (2026-12-14).
+const CACHE = 'sp-prime-v53'; // v53: abertura branca + logo FH recortada sem preto (2026-12-21). // v52: emojis lista unica gigante 1927, sem correr de lado (2026-12-21). // v44: chat bolinha voltar ao fim + divisor de nao lidas (2026-12-21). // v35: chat da Comunidade (esqueleto completo, prévia local) 2026-12-21. // v34: barra Início/Notícias/COMUNIDADE vermelha/Jogos/Escalação + tela das salas (2026-12-21). // v29: abertura Santo opaca composta no fundo do cartao, sem alpha/fantasma, 7s velocidade natural (2026-12-14).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
