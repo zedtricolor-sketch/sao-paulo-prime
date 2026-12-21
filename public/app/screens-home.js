@@ -1286,15 +1286,7 @@
     /* 3 — Jogos */
     var gamesBlock = '<section class="home-section" aria-label="Jogos">' +
       sectionHeadHtml('Jogos', 'jogos', 'Ver tudo', 'jogos');
-    if (next) {
-      gamesBlock += '<a class="home-match-row reveal pressable" href="#/jogos" data-goto="jogos">' +
-        '<span class="home-match-when">' + esc(fmtScoreDate(pick(next, 'startsAt', 'starts_at'))) + '</span>' +
-        '<span class="home-match-main"><strong class="fh-match">' + App.crests.matchHtml(pick(next, 'homeTeam', 'home_team') || '', pick(next, 'awayTeam', 'away_team') || '') + '</strong>' +
-        '<span>' + esc(pick(next, 'competition', 'competition') || '') +
-        (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
-        '<span class="home-match-side">Próximo</span></a>';
-    }
-    if (last) {
+    if (last) { gamesBlock += '<h3 class="home-jogos-sub">Último jogo</h3>'; }    if (last) {
       var lHome = pick(last, 'homeTeam', 'home_team') || '';
       var lAway = pick(last, 'awayTeam', 'away_team') || '';
       var lVenue = pick(last, 'venue', 'venue') || '';
@@ -1302,12 +1294,21 @@
       var outcome = spfcOutcome(last);
       var badge = outcome === 'V' ? 'Vitória' : (outcome === 'D' ? 'Derrota' : 'Empate');
       gamesBlock += '<section class="last-result reveal" aria-label="Último resultado">' +
-        '<div class="last-result-head"><h3>Último resultado</h3>' +
+        '<div class="last-result-head">' +
         '<span class="result-badge">' + esc(badge.toUpperCase()) + '</span></div>' +
         '<p class="last-result-score"><span>' + App.crests.teamHtml(lHome) + '</span> <strong>' +
         esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + App.crests.teamHtml(lAway) + '</span></p>' +
         '<p class="last-result-meta">' + (lDate ? esc(fmtResultDate(lDate)) : '') +
         (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' + formDotsHtml(results) + '</section>';
+    }
+    if (next) { gamesBlock += '<h3 class="home-jogos-sub">Próximo jogo</h3>'; }
+    if (next) {
+      gamesBlock += '<a class="home-match-row reveal pressable" href="#/jogos" data-goto="jogos">' +
+        '<span class="home-match-when">' + esc(fmtScoreDate(pick(next, 'startsAt', 'starts_at'))) + '</span>' +
+        '<span class="home-match-main"><strong class="fh-match">' + App.crests.matchHtml(pick(next, 'homeTeam', 'home_team') || '', pick(next, 'awayTeam', 'away_team') || '') + '</strong>' +
+        '<span>' + esc(pick(next, 'competition', 'competition') || '') +
+        (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
+        '</a>';
     }
     gamesBlock += standingsHtml(seed);
     gamesBlock += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
