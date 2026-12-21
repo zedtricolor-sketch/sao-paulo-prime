@@ -376,63 +376,136 @@
     bindYoutubeSection(container, media, opts);
   }
 
-  async function renderSetoristas(el, ctx) {
+  /* ---------- v20: páginas SEPARADAS por rede ----------
+     "Ver tudo" do YouTube abre SÓ YouTube; idem X e Instagram.
+     Nada de misturar as três numa página só (pedido do Zed). */
+  function backHead(title, subtitle) {
+    return '<div class="social-page-head">' +
+      '<button type="button" class="social-back" data-social-back aria-label="Voltar">‹</button>' +
+      '<div><h2>' + esc(title) + '</h2>' +
+      (subtitle ? '<p class="muted small">' + esc(subtitle) + '</p>' : '') +
+      '</div></div>';
+  }
+  function bindBack(el) {
+    var b = el.querySelector('[data-social-back]');
+    if (b) b.addEventListener('click', function () {
+      if (window.history.length > 1) window.history.back();
+      else if (window.App && App.goTo) App.goTo('home');
+    });
+  }
+  function bindVideoClicks(el) {
+    el.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-video-id]') : null;
+      if (!btn || !el.contains(btn)) return;
+      var id = btn.getAttribute('data-video-id');
+      if (!id) return;
+      var frame = document.createElement('div');
+      frame.className = 'spp-video-player social-video-player';
+      frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' +
+        encodeURIComponent(id) + '?rel=0" title="' +
+        esc(btn.getAttribute('data-video-title') || 'Vídeo do YouTube') +
+        '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; ' +
+        'gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
+      btn.replaceWith(frame);
+    });
+  }
+  async function loadMedia(el, title) {
     ensureStylesheet();
-    if (!el) return;
-    el.innerHTML = '<h2>YouTube</h2><div class="loading">Carregando vídeos…</div>';
-    var seed;
-    try {
-      seed = await App.data.loadSeed();
-    } catch (err) {
-      el.innerHTML = '<h2>YouTube</h2><div class="notice error">Não foi possível carregar os dados. Verifique a conexão e tente novamente.</div>';
-      return;
+    el.innerHTML = backHead(title) + '<div class="loading">Carregando…</div>';
+    bindBack(el);
+    var seed = await App.data.loadSeed();
+    return (seed && seed.media) || {};
+  }
+  function channelsOf(media, platform) {
+    return (Array.isArray(media.channels) ? media.channels : [])
+      .map(fixChannel).filter(function (c) { return c.platform === platform; });
+  }
+
+  async function renderYoutubePage(el) {
+    var media;
+    try { media = await loadMedia(el, 'YouTube'); }
+    catch (e) { el.innerHTML = backHead('YouTube') + '<div class="notice error">Não foi possível carregar os vídeos.</div>'; bindBack(el); return; }
+    var data = ytData(media);
+    var html = backHead('YouTube', 'Todos os vídeos dos canais que cobrem o Tricolor.');
+    if (!data.videos.length) {
+      html += '<div class="empty-state"><b>Nenhum vídeo no momento</b>Volte em breve.</div>';
+    } else {
+      var recent = data.videos.slice().sort(byNewest);
+      html += '<h3 class="spp-social-title">Mais recentes</h3>' +
+        '<div class="social-video-grid">' + recent.map(videoThumb).join('') + '</div>';
+      data.channels.forEach(function (ch) {
+        var mine = data.videos.filter(function (v) { return v.channelKey === ch.key; }).sort(byNewest);
+        if (!mine.length) return;
+        html += '<h3 class="spp-social-title">' + esc(ch.name) + '</h3>' +
+          '<div class="spp-carousel spp-yt-carousel" role="list" aria-label="Vídeos de ' + esc(ch.name) + '">' +
+          mine.map(videoThumb).join('') + '</div>' +
+          (ch.profileUrl ? '<p class="muted small"><a href="' + esc(ch.profileUrl) +
+            '" target="_blank" rel="noopener noreferrer">Abrir canal no YouTube ↗</a></p>' : '');
+      });
     }
-    var media = (seed && seed.media) || {};
-    var channels = (Array.isArray(media.channels) ? media.channels : []).map(fixChannel);
-    var x = channels.filter(function (c) { return c.platform === 'x'; });
-    var ig = channels.filter(function (c) { return c.platform === 'instagram'; });
-    ig.sort(function (a, b) {
-      if (a.name === 'FanHub - São Paulo FC' || a.name === 'São Paulo Prime') return -1;
-      if (b.name === 'FanHub - São Paulo FC' || b.name === 'São Paulo Prime') return 1;
+    html += '<p class="muted small spp-yt-footnote">Vídeos podem estar desatualizados até a próxima atualização.</p>';
+    el.innerHTML = html; bindBack(el); bindVideoClicks(el);
+  }
+
+  async function renderXPage(el) {
+    var media;
+    try { media = await loadMedia(el, 'X · Setoristas'); }
+    catch (e) { el.innerHTML = backHead('X · Setoristas') + '<div class="notice error">Não foi possível carregar.</div>'; bindBack(el); return; }
+    var posts = (Array.isArray(media.xPosts) ? media.xPosts : []).slice()
+      .sort(function (a, b) { return String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')); });
+    var profiles = channelsOf(media, 'x');
+    var html = backHead('X · Setoristas', 'Quem cobre o Tricolor no X.');
+    if (posts.length) {
+      html += '<h3 class="spp-social-title">Posts recentes</h3><div class="social-post-list">' +
+        posts.map(function (p) {
+          return '<a class="social-card x-card social-post-card pressable" href="' + esc(p.url) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            '<span class="social-author">' + esc(p.author) + ' <i>' + esc(p.handle) + '</i></span>' +
+            '<span class="social-text social-text--full">' + esc(p.text) + '</span>' +
+            '<span class="social-date">' + esc(fmtDate(p.publishedAt)) + ' · ver no X ›</span></a>';
+        }).join('') + '</div>';
+    }
+    html += '<h3 class="spp-social-title">Perfis</h3>';
+    html += profiles.length
+      ? '<div class="spp-channel-list">' + profiles.map(function (ch) {
+          return channelCard(ch, { openLabel: 'Ver no X' }); }).join('') + '</div>'
+      : '<div class="empty-state"><b>Nenhum perfil de X disponível</b></div>';
+    el.innerHTML = html; bindBack(el);
+  }
+
+  async function renderInstagramPage(el) {
+    var media;
+    try { media = await loadMedia(el, 'Instagram'); }
+    catch (e) { el.innerHTML = backHead('Instagram') + '<div class="notice error">Não foi possível carregar.</div>'; bindBack(el); return; }
+    var posts = (Array.isArray(media.instagramPosts) ? media.instagramPosts : []).slice()
+      .sort(function (a, b) { return String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')); });
+    var profiles = channelsOf(media, 'instagram').sort(function (a, b) {
+      if (a.name === 'FanHub - São Paulo FC') return -1;
+      if (b.name === 'FanHub - São Paulo FC') return 1;
       return String(a.name).localeCompare(String(b.name), 'pt-BR');
     });
-
-    var html = '<h2>YouTube</h2>' +
-      '<p class="muted small spp-yt-subtitle">Vídeos dos canais que cobrem o Tricolor, alternando entre eles. Toque num canal para filtrar.</p>';
-
-    var ytHtml = youtubeSectionHtml(media, { showTitle: false });
-    html += ytHtml ||
-      '<div class="empty-state"><b>Nenhum canal de YouTube disponível</b>' +
-      'Nenhum canal disponível no momento.</div>';
-
-    /* ---- X: card limpo, sem prévia embutida ---- */
-    html += '<h3 class="spp-social-title">X (Twitter)</h3>' +
-      '<p class="muted small spp-social-subtitle">Acompanhe no X quem cobre o Tricolor.</p>';
-    if (!x.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de X disponível</b>' +
-        'Nenhum perfil disponível no momento.</div>';
-    } else {
-      html += '<div class="spp-channel-list">' +
-        x.map(function (ch) { return channelCard(ch, { openLabel: 'Ver no X' }); }).join('') +
-        '</div>';
+    var html = backHead('Instagram', 'O Tricolor no Instagram.');
+    if (posts.length) {
+      html += '<h3 class="spp-social-title">Posts recentes</h3><div class="social-ig-grid">' +
+        posts.map(function (p) {
+          return '<a class="social-card ig-card social-post-card pressable" href="' + esc(p.url) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            (p.imageUrl ? '<img src="' + esc(p.imageUrl) + '" alt="" loading="lazy">' : '') +
+            '<span class="social-author">' + esc(p.author) + ' <i>' + esc(p.handle) + '</i></span>' +
+            '<span class="social-caption">' + esc(p.caption) + '</span>' +
+            '<span class="social-date">' + esc(fmtDate(p.publishedAt)) + ' · ver no Instagram ›</span></a>';
+        }).join('') + '</div>';
     }
-
-    /* ---- Instagram ---- */
-    html += '<h3 class="spp-social-title">Instagram</h3>';
-    if (!ig.length) {
-      html += '<div class="empty-state"><b>Nenhum perfil de Instagram disponível</b>' +
-        'Nenhum perfil disponível no momento.</div>';
-    } else {
-      html += '<div class="spp-channel-list">' +
-        ig.map(function (ch) { return channelCard(ch, { openLabel: 'Abrir no Instagram' }); }).join('') +
-        '</div>';
-    }
-
-    html += '<p class="muted small spp-yt-footnote">Canais e vídeos podem estar desatualizados até a próxima atualização.</p>';
-
-    el.innerHTML = html;
-    bindYoutubeSection(el, media);
+    html += '<h3 class="spp-social-title">Perfis</h3>';
+    html += profiles.length
+      ? '<div class="spp-channel-list">' + profiles.map(function (ch) {
+          return channelCard(ch, { openLabel: 'Abrir no Instagram' }); }).join('') + '</div>'
+      : '<div class="empty-state"><b>Nenhum perfil de Instagram disponível</b></div>';
+    el.innerHTML = html; bindBack(el);
   }
+
+  /* Rota legada 'setoristas' vira só YouTube (sem misturar redes). */
+  var renderSetoristas = renderYoutubePage;
 
   App.renderSetoristas = renderSetoristas;
   App.renderYoutube = renderSetoristas;
@@ -441,4 +514,7 @@
   App.youtubeSectionHtml = youtubeSectionHtml;
   App.bindYoutubeSection = bindYoutubeSection;
   App.registerScreen('setoristas', renderSetoristas);
+  App.registerScreen('youtube', renderYoutubePage);
+  App.registerScreen('x', renderXPage);
+  App.registerScreen('instagram', renderInstagramPage);
 })();
