@@ -172,3 +172,9 @@
 .rit-coach{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px}
 .rit-coach img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #f5c542;background:#111}
 .rit-coach small{color:#fff;font-weight:700;font-size:10px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+
+/* v25 (Zed): cartões encostados na linha de divisão, cor normal
+   mesmo fechados — só o cadeadinho indica que abre depois */
+.rit-strip-wrap{padding:10px 14px 10px}
+.rit-card--locked{opacity:1;filter:none}
+.rit-card--locked small{color:var(--muted,#8a8a93)}
