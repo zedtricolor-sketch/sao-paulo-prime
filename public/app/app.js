@@ -84,9 +84,10 @@
 
     // Conteúdo inicial / fallback offline.
     // Caminho relativo: public/app/data/seed.json no repo.
-    loadSeed: function () {
-      if (state.seedLoaded) return Promise.resolve(state.seed);
-      return fetch('data/seed.json', { cache: 'no-cache' })
+    loadSeed: function (force) {
+      if (state.seedLoaded && !force) return Promise.resolve(state.seed);
+      var url = force ? 'data/seed.json?t=' + Date.now() : 'data/seed.json';
+      return fetch(url, { cache: force ? 'no-store' : 'no-cache' })
         .then(function (res) {
           if (!res.ok) throw new Error('seed.json HTTP ' + res.status);
           return res.json();
@@ -98,6 +99,7 @@
         })
         .catch(function (err) {
           console.warn('[SPP] loadSeed falhou (segue sem conteúdo inicial):', err.message);
+          if (force && state.seed) return state.seed; // refresh falhou: mantém o conteúdo atual
           state.seed = { version: 1, news: [], fixtures: [], setoristas: { youtube: [], x: [] } };
           state.seedLoaded = true;
           return state.seed;
@@ -1297,12 +1299,105 @@
     setTimeout(function () { if (box.parentNode) box.remove(); }, 30000);
   };
 
+
+  /* ---------- Puxar para atualizar (pull-to-refresh) ----------
+     No topo das telas principais, puxar para baixo busca o
+     seed.json novo (sem cache), checa atualização do service
+     worker e re-renderiza a tela atual sem recarregar a página.
+     Fora da conversa do chat (lá rolar é ler conversa antiga) e
+     sem conflitar com carrosséis horizontais (trava de direção). */
+  function initPullToRefresh() {
+    var ALLOWED = { home: 1, noticias: 1, jogos: 1, escalacao: 1, comunidade: 1 };
+    var THRESHOLD = 64, MAX_PULL = 96;
+    var ind = document.createElement('div');
+    ind.className = 'ptr-indicator';
+    ind.setAttribute('aria-hidden', 'true');
+    ind.innerHTML = '<span class="ptr-spinner"></span>';
+    document.body.appendChild(ind);
+    var startX = 0, startY = 0, tracking = false, pulling = false, refreshing = false, pull = 0;
+
+    function eligible(target) {
+      if (refreshing || !ALLOWED[state.currentScreen]) return false;
+      // Comunidade: só na lista de salas, nunca dentro da conversa.
+      if (state.currentScreen === 'comunidade' &&
+          !/^#\/comunidade\/?$/.test(window.location.hash || '')) return false;
+      if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) return false;
+      if (target && target.closest &&
+          target.closest('.chat-wrap--room, .drawer, .reader-sheet, .modal, input, textarea, select')) return false;
+      return true;
+    }
+    function setPull(px) {
+      pull = px;
+      ind.style.transform = 'translate(-50%, ' + (px - 44) + 'px)';
+      ind.style.opacity = px > 6 ? '1' : '0';
+      ind.querySelector('.ptr-spinner').style.transform =
+        'rotate(' + Math.min(270, px * 3) + 'deg)';
+      ind.classList.toggle('ptr-ready', px >= THRESHOLD);
+    }
+    function reset() {
+      tracking = false; pulling = false;
+      ind.classList.add('ptr-settle');
+      setPull(0);
+      setTimeout(function () { ind.classList.remove('ptr-settle'); }, 260);
+    }
+    function doRefresh() {
+      refreshing = true;
+      ind.classList.add('ptr-refreshing', 'ptr-settle');
+      setPull(52);
+      var started = Date.now();
+      var swCheck = ('serviceWorker' in navigator)
+        ? navigator.serviceWorker.getRegistration()
+            .then(function (r) { return r && r.update(); }).catch(function () {})
+        : Promise.resolve();
+      Promise.all([App.data.loadSeed(true), swCheck]).then(function () {
+        var wait = Math.max(0, 650 - (Date.now() - started));
+        setTimeout(function () {
+          refreshing = false;
+          ind.classList.remove('ptr-refreshing');
+          doShowScreen(state.currentScreen); // re-renderiza preservando rota/tema
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          reset();
+          App.announce && App.announce('Conteúdo atualizado');
+        }, wait);
+      });
+    }
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || !eligible(e.target)) { tracking = false; return; }
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+      tracking = true; pulling = false; pull = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!tracking || refreshing) return;
+      var dx = e.touches[0].clientX - startX;
+      var dy = e.touches[0].clientY - startY;
+      if (!pulling) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) >= Math.abs(dy)) { tracking = false; return; } // carrossel horizontal
+        if (dy < 8) return;
+        if ((window.scrollY || 0) > 0) { tracking = false; return; }
+        pulling = true;
+      }
+      if (dy <= 0) { setPull(0); return; }
+      e.preventDefault(); // segura o overscroll nativo enquanto puxa
+      setPull(Math.min(MAX_PULL, dy * 0.45)); // resistência natural
+    }, { passive: false });
+    function end() {
+      if (!tracking) return;
+      var fire = pulling && pull >= THRESHOLD;
+      tracking = false; pulling = false;
+      if (fire) doRefresh(); else reset(); // soltou antes: cancela
+    }
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+    App.pullToRefresh = { refresh: doRefresh, eligible: eligible };
+  }
+
   /* ---------- 11. Boot ---------- */
   function boot() {
     initSplash();
     initReveals();
     initTheme();
     initMenu();
+    initPullToRefresh();
     window.addEventListener('hashchange', routeFromHash);
     // Re-toque na aba ativa volta ao topo (o hash não muda, então o
     // hashchange não dispara — tratado aqui). Respeita o movimento
