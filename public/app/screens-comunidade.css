@@ -325,3 +325,10 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 
 /* v9: ganchos 4-5 botoes (campeonato/sala do jogo) */
 .chat-hooks{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
+
+/* v10 (Zed): subtítulo da lista em linhas (Sala do jogo e
+   campeonatos), sem cortar o cronômetro em 360/390px. */
+.chat-row-prev{white-space:normal;overflow:visible;text-overflow:clip;min-width:0}
+.chat-row-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.chat-row-line--cd b{font-variant-numeric:tabular-nums}
+.chat-row-sub{align-items:center}
