@@ -178,3 +178,43 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-panel,.chat-quote-bar,.chat-roommenu,.chat-search--in{margin:8px 10px 0}
 .chat-locked{margin:8px 10px calc(10px + env(safe-area-inset-bottom));border:0;background:#f1f1f3;box-shadow:inset 3px 3px 8px rgba(0,0,0,.09),inset -3px -3px 8px rgba(255,255,255,.9)}
 :root:not([data-theme="light"]) .chat-locked{background:#1f2c34}
+
+/* ===== v3: régua dos prints do WhatsApp do Zed ===== */
+.chat-wrap{max-width:none;padding:0 0 90px;background:#fff}
+:root:not([data-theme="light"]) .chat-wrap{background:#0b141a}
+.chat-list-head{padding:14px 16px 8px}
+.chat-list-head h2{color:#c81e14;font-size:1.55rem;letter-spacing:-.02em}
+.chat-head-badge{display:none}
+.chat-search{margin:4px 14px 10px;background:#f0f2f5;box-shadow:none;padding:11px 16px}
+:root:not([data-theme="light"]) .chat-search{background:#1f2c34}
+.chat-rows{background:#fff;border-radius:0;box-shadow:none}
+:root:not([data-theme="light"]) .chat-rows{background:#0b141a;box-shadow:none}
+.chat-row{position:relative;padding:10px 14px;gap:13px;border-bottom:0}
+.chat-row::after{content:"";position:absolute;left:79px;right:14px;bottom:0;height:1px;background:rgba(0,0,0,.07)}
+:root:not([data-theme="light"]) .chat-row::after{background:rgba(255,255,255,.09)}
+.chat-row:last-child::after{display:none}
+.chat-avatar{width:52px;height:52px;box-shadow:none}
+.chat-row-top strong{font-size:1.02rem;font-weight:600}
+.chat-row-prev{font-size:.88rem;color:#667781}
+.chat-badge{background:#c81e14}
+/* topo da conversa igual print: voltar, foto, nome/sub, ⋮ */
+.chat-head{padding:7px 6px 7px 2px;gap:2px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.chat-back{font-size:1.5rem;padding:6px 4px 6px 8px;line-height:1}
+.chat-avatar--sm{width:40px;height:40px;font-size:1.05rem;margin-right:9px}
+.chat-head-main strong{font-size:1.05rem;font-weight:600;line-height:1.2}
+.chat-head-main small{display:block;font-size:.8rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-menu{font-size:1.45rem;padding:6px 12px;line-height:1}
+.chat-hooks button{box-shadow:3px 3px 8px rgba(0,0,0,.09),-3px -3px 8px rgba(255,255,255,.9)}
+.chat-msg-row{align-items:flex-start}
+.chat-msg-avatar{margin-top:1px;box-shadow:none}
+.chat-bubble{max-width:min(80%,520px)}
+.chat-linkprev{display:block;text-decoration:none;color:inherit;background:rgba(0,0,0,.05);border-radius:8px;overflow:hidden;margin-bottom:6px;min-width:230px}
+.chat-linkprev-img{display:grid;place-items:center;height:130px;background:#f0f2f5;font-size:2.2rem}
+.chat-linkprev-img img{width:100%;height:100%;object-fit:cover}
+.chat-linkprev-txt{display:grid;gap:2px;padding:8px 10px}
+.chat-linkprev-txt small{color:#667781}
+/* composer sem cortar: tudo encolhe, microfone inteiro no canto */
+.chat-composer,.chat-rec{width:100%;box-sizing:border-box}
+.chat-field{min-width:0}
+.chat-field textarea{min-width:0;width:100%}
+.chat-send{width:50px;height:50px}
