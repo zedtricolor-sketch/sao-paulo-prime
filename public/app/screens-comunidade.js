@@ -205,6 +205,7 @@ function countdownText(){
  var j=jogoState();if(!j.w)return'';
  return fmtCountdown(j.state==='locked'?j.w.open:j.w.close);}
 function matchName(){return match?match.homeTeam+' x '+match.awayTeam:'Próximo jogo';}
+function matchHtml(){return match?App.crests.matchHtml(match.homeTeam,match.awayTeam,'x','fh-crest fh-crest--sm'):esc(matchName());}
 
 /* ---------- ações ---------- */
 function pushMsg(roomId,msg){
@@ -314,7 +315,7 @@ function paintList(el){
      título / data em que o campeonato começa / cronômetro até
      a estreia/entrada do São Paulo. */
   if(r.jogo){
-   sub='<span class="chat-row-line">'+esc(matchName())+(match&&match.startsAt?' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')+'</span>'
+   sub='<span class="chat-row-line fh-match">'+matchHtml()+(match&&match.startsAt?' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')+'</span>'
     +'<span class="chat-row-line chat-row-line--cd">'+(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>'
       :j.state==='closed'?'🔒 Sala encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>')+'</span>';
   }else if(r.campeonato&&locked){
@@ -415,7 +416,7 @@ function paintInfo(el){
   +'<div class="chat-head-main"><strong>Informações do grupo</strong></div></div>'
   +'<div class="chat-info-scroll">'
   +'<div class="chat-info-hero"><span class="chat-info-avatar">'+r.avatar+'</span>'
-  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+(r.campeonato&&r.startsAt?' · '+(r.spLabel||'Começa em')+' '+new Date(r.startsAt).toLocaleDateString('pt-BR'):'')+' · Assinantes do FanHub</p></div>'
+  +'<h3>'+esc(name)+'</h3><p>'+(r.jogo?matchHtml():esc(r.desc))+(r.campeonato&&r.startsAt?' · '+(r.spLabel||'Começa em')+' '+new Date(r.startsAt).toLocaleDateString('pt-BR'):'')+' · Assinantes do FanHub</p></div>'
   +'<section class="chat-info-card"><h4>Descrição</h4><p>'+esc(r.about)+'</p></section>'
   +'<section class="chat-info-card"><h4>Regras do grupo</h4><ol>'
   +RULES.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></section>'
@@ -465,7 +466,7 @@ function paintChat(el){
   +'<button type="button" class="chat-head-info" data-room-info aria-label="Informações do grupo">'
   +'<span class="chat-avatar chat-avatar--sm">'+r.avatar+'</span>'
   +'<span class="chat-head-main"><strong>'+esc(r.name)+'</strong>'
-  +'<small>'+(r.jogo?esc(matchName())+(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?' · 🔒 Encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
+  +'<small>'+(r.jogo?matchHtml()+(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?' · 🔒 Encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
   +'</small></span></button>'
   +'<button type="button" class="chat-icon-btn chat-head-menu" data-room-menu aria-label="Menu da sala">⋮</button></div>'
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
