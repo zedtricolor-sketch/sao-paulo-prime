@@ -153,7 +153,7 @@
           return '<div class="hab-league"><b>' + esc(l.name) + '</b><span>código <code>' + esc(l.code) + '</code></span></div>';
         }).join('');
       } else {
-        html += '<p class="hab-note">Crie uma liga para a família, a firma ou o grupo do WhatsApp e compartilhe o código.</p>';
+        html += '<p class="hab-note">Crie uma liga para a família, a firma ou a turma e compartilhe o código.</p>';
       }
       html += '<div class="hab-inline"><input type="text" placeholder="Nome da liga" data-hab-league-name maxlength="40">' +
         '<button class="hab-btn" data-hab-create-league>Criar</button></div>';
@@ -213,7 +213,7 @@
 
       /* ---- Card de gol ---- */
       html += '<section class="hab-card" id="hab-gol"><h3>⚽ Card de gol</h3>' +
-        '<p class="hab-note">Quando o São Paulo marcar, gere o card do gol para zoar no WhatsApp e no Instagram. O aviso segue o ritmo do nosso placar ao vivo — pode levar um ou dois minutos depois do gol.</p>' +
+        '<p class="hab-note">Quando o São Paulo marcar, gere o card do gol para compartilhar com a torcida. O aviso segue o ritmo do nosso placar ao vivo — pode levar um ou dois minutos depois do gol.</p>' +
         '<div data-hab-goal><p class="hab-note">Nenhum gol ao vivo agora.</p></div></section>';
 
       html += '</div>';
