@@ -409,3 +409,54 @@
   margin-bottom: var(--s3, 12px);
 }
 .esc-save-form { display: grid; gap: var(--s3, 12px); margin-bottom: var(--s5, 20px); }
+
+/* ---------- v18: técnico fixo, prévias salvas, comunidade ---------- */
+.esc-coach {
+  position: absolute; left: 12%; top: 92%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 6px; z-index: 3;
+  background: rgba(0,0,0,.62); border: 1px solid rgba(255,217,77,.75);
+  border-radius: 999px; padding: 3px 10px 3px 3px; color: #fff;
+}
+.esc-coach-photo { width: 38px; height: 38px; border-radius: 50%; overflow: hidden;
+  border: 2px solid #ffd94d; flex: none; display: block; }
+.esc-coach-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.esc-coach-label { display: flex; flex-direction: column; line-height: 1.1;
+  font-weight: 800; font-size: .82rem; white-space: nowrap; }
+.esc-coach-label small { font-size: .6rem; letter-spacing: .08em;
+  text-transform: uppercase; color: #ffd94d; font-weight: 700; }
+.esc-community-main { background: var(--red, #d5001c); color: #fff; }
+.esc-lineup-preview {
+  display: flex; gap: 14px; align-items: center; width: 100%;
+  background: none; border: 0; padding: 0; font: inherit; color: inherit;
+  text-align: left; cursor: pointer;
+}
+.esc-mini-pitch {
+  position: relative; flex: none; width: 104px; aspect-ratio: 3 / 4.2;
+  border-radius: 12px; overflow: hidden;
+  background: linear-gradient(165deg, #2f9e44, #1e7a2e 60%, #176324);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+.esc-mini-pitch::before { content: ""; position: absolute; inset: 6px;
+  border: 1.5px solid rgba(255,255,255,.5); border-radius: 6px; }
+.esc-mini-pitch::after { content: ""; position: absolute; left: 6px; right: 6px;
+  top: 50%; border-top: 1.5px solid rgba(255,255,255,.5); }
+.esc-mini-dot {
+  position: absolute; width: 17px; height: 17px; border-radius: 50%;
+  transform: translate(-50%, -50%); overflow: hidden; z-index: 2;
+  background: var(--red, #d5001c); color: #fff; border: 1.5px solid #fff;
+  font-size: .5rem; font-weight: 800; display: flex;
+  align-items: center; justify-content: center;
+}
+.esc-mini-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.esc-mini-coach {
+  position: absolute; left: 14%; top: 92%; width: 19px; height: 19px;
+  border-radius: 50%; overflow: hidden; transform: translate(-50%,-50%);
+  border: 2px solid #ffd94d; z-index: 3; display: block;
+}
+.esc-mini-coach img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.esc-lineup-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.esc-lineup-meta strong { font-size: 1.02rem; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.esc-lineup-open-hint { font-size: .8rem; font-weight: 700; color: var(--red, #d5001c); }
+.esc-lineup-actions { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
