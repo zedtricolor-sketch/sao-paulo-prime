@@ -554,8 +554,7 @@ function renderRegras(el){
 
 /* fileira do ritual na lista da Comunidade */
 function stripHtml(){
- return '<div class="rit-strip-wrap"><div class="rit-strip-head rit-strip-head--sem-titulo">'
-  +'<button type="button" class="rit-rules-link" data-rit-regras>📜 Regras e pontuação</button></div>'
+ return '<div class="rit-strip-wrap">'
   +'<div class="rit-strip rit-strip--3">'
   +'<button type="button" class="rit-card" data-rit-go="bolao" data-rit-card="bolao"><span>🎯</span><b>Bolão</b><small data-rit-card-sub>Palpite</small></button>'
   +'<button type="button" class="rit-card" data-rit-sheet="checkin" data-rit-card="checkin"><span>🏅</span><b>Check-in</b><small data-rit-card-sub>Dia de jogo</small></button>'
