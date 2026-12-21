@@ -1176,31 +1176,41 @@ html.spp-theme-anim .app-drawer * {
    de conversas não lidas. Vale nos dois temas.
    ============================================================ */
 .nav-item { position: relative; }
+/* v3 (2026-12-21): Comunidade mais larga p/ a palavra caber no
+   vermelho com respiro; os outros 4 itens seguem legíveis. */
+.bottom-nav {
+  grid-template-columns: 1fr 1fr 1.42fr 1fr 1fr;
+  column-gap: 2px;
+  padding: 5px 6px;
+}
 .nav-item--comunidade {
-  margin: 1px 2px;
-  border-radius: 24px;
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 26px;
   color: #fff;
   background: linear-gradient(150deg, #e63329 0%, #c81e14 60%, #a81a10 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.35),
     0 6px 16px rgba(200,30,20,.45);
   font-weight: 800;
 }
-.nav-item--comunidade .nav-label { color: #fff; font-size: 10px; letter-spacing: -.02em; }
-.nav-item--comunidade .nav-pill { background: transparent; }
+.nav-item--comunidade .nav-label { color: #fff; font-size: 10.5px; letter-spacing: 0; padding: 0 2px; }
+.nav-item--comunidade .nav-pill { background: transparent; width: auto; height: 28px; }
 .nav-item--comunidade.active { color: #fff; }
-.nav-item--comunidade.active .nav-pill { background: rgba(255,255,255,.22); }
+.nav-item--comunidade.active .nav-pill { background: rgba(255,255,255,.22); border-radius: 14px; padding: 0 14px; }
 .nav-badge--comunidade {
-  top: 2px;
-  right: 2px;
+  top: 1px;
+  right: 1px;
   z-index: 3;
-  min-width: 19px; height: 19px; padding: 0 5px;
-  border-radius: 10px;
-  background: #fff; color: #c81e14;
-  border: 2px solid #c81e14;
-  font: 800 10.5px/15px system-ui, sans-serif;
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 11px;
+  background: #25d366; color: #fff;
+  border: 2px solid #fff;
+  font: 800 11px/16px system-ui, sans-serif;
   box-shadow: 0 2px 6px rgba(0,0,0,.30);
 }
 .nav-badge--comunidade[hidden] { display: none; }
 @media (max-width: 360px) {
-  .nav-item--comunidade .nav-label { font-size: 9.5px; }
+  .bottom-nav { grid-template-columns: 1fr 1fr 1.5fr 1fr 1fr; padding: 5px 4px; }
+  .nav-item { font-size: 10.5px; }
+  .nav-item--comunidade .nav-label { font-size: 10px; }
 }
