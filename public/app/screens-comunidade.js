@@ -24,13 +24,13 @@ var ROOMS=[
   about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui; todo assinante lê.'},
  {id:'resenha',name:'Resenha',desc:'A conversa geral da torcida',avatar:'😂',pinned:true,
   about:'A conversa geral da torcida, todo dia: São Paulo em pauta, papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'},
- {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,comp:'Campeonato Paulista',locked:true,startsAt:'2027-01-10T00:00:00-03:00',
+ {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,comp:'Campeonato Paulista',locked:true,startsAt:'2027-01-10T00:00:00-03:00',compStartsAt:'2027-01-10T00:00:00-03:00',spLabel:'São Paulo estreia em',
   about:'A sala do Campeonato Paulista: abre quando o campeonato começar, para acompanhar o Tricolor rodada a rodada.'},
- {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,comp:'Copa do Brasil',locked:true,startsAt:'2027-02-24T00:00:00-03:00',startsLabel:'São Paulo entra em',
+ {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,comp:'Copa do Brasil',locked:true,startsAt:'2027-02-24T00:00:00-03:00',compStartsAt:'2027-01-06T00:00:00-03:00',spLabel:'São Paulo entra em',
   about:'A sala da Copa do Brasil: abre quando o campeonato começar, jogo a jogo do mata-mata.'},
- {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,comp:'Copa Sul-Americana',locked:true,startsAt:'2027-03-03T00:00:00-03:00',
+ {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,comp:'Copa Sul-Americana',locked:true,startsAt:'2027-03-03T00:00:00-03:00',compStartsAt:'2027-03-03T00:00:00-03:00',spNote:'São Paulo entra na fase de grupos (abril)',
   about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
- {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,comp:'Brasileirão Série A',locked:true,startsAt:'2027-01-27T00:00:00-03:00',
+ {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,comp:'Brasileirão Série A',locked:true,startsAt:'2027-01-27T00:00:00-03:00',compStartsAt:'2027-01-27T00:00:00-03:00',spLabel:'São Paulo estreia em',
   about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
  {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
   about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'}];
@@ -298,18 +298,27 @@ function paint(el){
 function paintList(el){
  document.body.classList.remove('chat-open');
  var u=readUnread(),j=jogoState();
- var rows=ROOMS.filter(function(r){return !view.filter||r.name.toLowerCase().indexOf(view.filter.toLowerCase())>=0;}).map(function(r){
+ var rows=ROOMS.map(function(r){
   var m=lastMsg(r.id),n=roomLocked(r)?0:unreadCount(r.id);
   var locked=roomLocked(r);
   var name=r.name;
   var sub;
+  /* v10 (Zed): linhas separadas, sem cortar — Sala do jogo:
+     título / jogo · data / cadeado + cronômetro. Campeonato:
+     título / data em que o campeonato começa / cronômetro até
+     a estreia/entrada do São Paulo. */
   if(r.jogo){
-   sub=matchName()+(match&&match.startsAt?' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')
-    +(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>'
-      :j.state==='closed'?' · 🔒 Sala encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>');
+   sub='<span class="chat-row-line">'+esc(matchName())+(match&&match.startsAt?' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')+'</span>'
+    +'<span class="chat-row-line chat-row-line--cd">'+(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>'
+      :j.state==='closed'?'🔒 Sala encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>')+'</span>';
   }else if(r.campeonato&&locked){
    var t0=r.startsAt?new Date(r.startsAt).getTime():0;
-   sub='🔒 '+(r.startsLabel||'Começa em')+' <b data-cd-to="'+t0+'">'+fmtCountdown(t0)+'</b>';
+   var compDate=r.compStartsAt?new Date(r.compStartsAt).toLocaleDateString('pt-BR'):'';
+   sub='<span class="chat-row-line">Começa em '+compDate+'</span>'
+    +(r.spNote
+      ?'<span class="chat-row-line chat-row-line--cd">🔒 Início do torneio em <b data-cd-to="'+t0+'">'+fmtCountdown(t0)+'</b></span>'
+       +'<span class="chat-row-line">'+esc(r.spNote)+'</span>'
+      :'<span class="chat-row-line chat-row-line--cd">🔒 '+(r.spLabel||'São Paulo estreia em')+' <b data-cd-to="'+t0+'">'+fmtCountdown(t0)+'</b></span>');
   }else sub=esc(preview(m));
   return '<button type="button" class="chat-row'+(locked?' chat-row--locked':'')+'" data-open="'+r.id+'"'+(locked?' aria-disabled="true" title="Sala trancada"':'')+'>'
    +'<span class="chat-avatar">'+r.avatar+'</span>'
@@ -323,11 +332,8 @@ function paintList(el){
  el.innerHTML='<div class="chat-wrap">'
   +'<div class="chat-list-head"><div><h2>Comunidade</h2></div>'
   +'<span class="chat-head-badge">🇾🇪</span></div>'
-  +'<label class="chat-search">🔍<input type="search" placeholder="Buscar conversa" value="'+esc(view.filter)+'" data-filter></label>'
   +'<div class="chat-rows">'+rows+'</div>'
   +'</div>';
- el.querySelector('[data-filter]').addEventListener('input',function(e){view.filter=e.target.value;paintList(el);
-  var i=el.querySelector('[data-filter]');i.focus();i.setSelectionRange(i.value.length,i.value.length);});
  el.querySelectorAll('[data-open]').forEach(function(b){
   var id=b.getAttribute('data-open'),timer=null,long=false;
   /* Toque normal em sala trancada não entra. Admin: toque longo
@@ -403,7 +409,7 @@ function paintInfo(el){
   +'<div class="chat-head-main"><strong>Informações do grupo</strong></div></div>'
   +'<div class="chat-info-scroll">'
   +'<div class="chat-info-hero"><span class="chat-info-avatar">'+r.avatar+'</span>'
-  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+(r.campeonato&&r.startsAt?' · '+(r.startsLabel||'Começa em')+' '+new Date(r.startsAt).toLocaleDateString('pt-BR'):'')+' · Assinantes do FanHub</p></div>'
+  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+(r.campeonato&&r.startsAt?' · '+(r.spLabel||'Começa em')+' '+new Date(r.startsAt).toLocaleDateString('pt-BR'):'')+' · Assinantes do FanHub</p></div>'
   +'<section class="chat-info-card"><h4>Descrição</h4><p>'+esc(r.about)+'</p></section>'
   +'<section class="chat-info-card"><h4>Regras do grupo</h4><ol>'
   +RULES.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></section>'
@@ -484,7 +490,9 @@ function paintChat(el){
      +'<button type="button" class="chat-icon-btn" data-attach aria-label="Anexar">📎</button>'
      +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button></div>'
      +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
-    :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':r.campeonato?'🔒 Sala trancada · o campeonato ainda não começou.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
+    /* Avisos (Zed, v10): usuário comum entra só para ler —
+       sem barra de digitação nem faixa no lugar dela. */
+    :(r.adminOnly?'':'<div class="chat-locked">'+(r.campeonato?'🔒 Sala trancada · o campeonato ainda não começou.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>'))
   +'</div>';
  bindChat(el,r,canPost);fitRoomViewport(el);
  var sc=el.querySelector('[data-scroll]');
