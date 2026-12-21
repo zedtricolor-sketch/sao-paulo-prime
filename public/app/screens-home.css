@@ -1268,3 +1268,10 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 .hist-idols{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .hist-idols span{background:var(--surface,#fff);border:1px solid var(--border,rgba(0,0,0,.08));border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;box-shadow:var(--elev-1,0 4px 12px rgba(0,0,0,.07))}
 @media (min-width:1101px){.home-squad-faces{grid-template-columns:repeat(4,1fr)}}
+
+/* v16: próximo jogo numa linha só no celular, com escudos */
+.home-next-teams{flex-wrap:nowrap;gap:7px;font-size:clamp(19px,5.6vw,28px);white-space:nowrap}
+.home-next-teams strong{min-width:0}
+.home-next-teams .fh-team{gap:6px;min-width:0}
+.home-next-teams .fh-crest--lg{width:30px;height:30px;flex:none}
+@media (max-width:380px){.home-next-teams{font-size:18.5px;gap:5px}.home-next-teams .fh-crest--lg{width:26px;height:26px}}
