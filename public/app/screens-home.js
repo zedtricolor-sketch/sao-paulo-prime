@@ -495,38 +495,10 @@
 
   /* ---------- próximos jogos (accordion da faixa) ---------- */
 
-  var CRESTS = {
-    'Athletico Paranaense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3458.png',
-    'Atlético-MG': 'https://a.espncdn.com/i/teamlogos/soccer/500/7632.png',
-    'Bahia': 'https://a.espncdn.com/i/teamlogos/soccer/500/9967.png',
-    'Botafogo': 'https://a.espncdn.com/i/teamlogos/soccer/500/6086.png',
-    'Chapecoense': 'https://a.espncdn.com/i/teamlogos/soccer/500/9318.png',
-    'Corinthians': 'https://a.espncdn.com/i/teamlogos/soccer/500/874.png',
-    'Coritiba': 'https://a.espncdn.com/i/teamlogos/soccer/500/3456.png',
-    'Cruzeiro': 'https://a.espncdn.com/i/teamlogos/soccer/500/2022.png',
-    'Flamengo': 'https://a.espncdn.com/i/teamlogos/soccer/500/819.png',
-    'Fluminense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3445.png',
-    'Grêmio': 'https://a.espncdn.com/i/teamlogos/soccer/500/6273.png',
-    'Internacional': 'https://a.espncdn.com/i/teamlogos/soccer/500/1936.png',
-    'Mirassol': 'https://a.espncdn.com/i/teamlogos/soccer/500/9169.png',
-    'Palmeiras': 'https://a.espncdn.com/i/teamlogos/soccer/500/2029.png',
-    'Red Bull Bragantino': 'https://a.espncdn.com/i/teamlogos/soccer/500/6079.png',
-    'Remo': 'https://a.espncdn.com/i/teamlogos/soccer/500/4936.png',
-    'Santos': 'https://a.espncdn.com/i/teamlogos/soccer/500/2674.png',
-    'São Paulo': 'https://a.espncdn.com/i/teamlogos/soccer/500/2026.png',
-    'Vasco da Gama': 'https://a.espncdn.com/i/teamlogos/soccer/500/3454.png',
-    'Vitória': 'https://a.espncdn.com/i/teamlogos/soccer/500/3457.png'
-  };
-
+  /* Escudos originais locais via App.crests (regra do Zed,
+     2026-12-21: tabelas/confrontos sempre com os dois escudos). */
   function crestHtml(name) {
-    var url = CRESTS[name];
-    if (!url) {
-      return '<span class="home-upcoming-crest home-upcoming-crest-fallback" aria-hidden="true">' +
-        esc(teamCode(name)) + '</span>';
-    }
-    return '<img class="home-upcoming-crest" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" width="34" height="34" ' +
-      'onerror="this.outerHTML=\'<span class=&quot;home-upcoming-crest home-upcoming-crest-fallback&quot; aria-hidden=&quot;true&quot;>' +
-      esc(teamCode(name)) + '</span>\'">';
+    return App.crests.html(name, 'home-upcoming-crest');
   }
 
   function upcomingHtml(fixtures, next) {
@@ -633,7 +605,7 @@
     var competition = (seed.standings_meta && seed.standings_meta.competition) || 'Brasileirão Série A';
     return '<a class="home-standing reveal pressable" href="#/jogos" data-goto="jogos" aria-label="Ver tabela do ' + esc(competition) + '">' +
       '<span class="home-standing-pos"><b>' + esc(row.position) + 'º</b><small>posição</small></span>' +
-      '<span class="home-standing-main"><strong>São Paulo · ' + esc(row.points) + ' pontos</strong>' +
+      '<span class="home-standing-main"><strong>' + App.crests.teamHtml('São Paulo', 'fh-crest fh-crest--sm') + ' · ' + esc(row.points) + ' pontos</strong>' +
       '<span>' + esc(competition) + '</span>' +
       '<small>' + esc(row.played) + ' jogos · ' + esc(row.won) + 'V ' + esc(row.drawn) + 'E ' + esc(row.lost) + 'D · saldo ' +
       (Number(row.goalDiff) > 0 ? '+' : '') + esc(row.goalDiff) + '</small></span>' +
@@ -908,8 +880,11 @@
       return;
     }
     if (btn) { btn.disabled = true; }
+    Promise.all([App.crests.loadImage(homeTeam), App.crests.loadImage(awayTeam)])
+    .then(function (imgs) {
     try {
       var canvas = engine.buildMatchCanvas({
+        homeCrestImg: imgs[0], awayCrestImg: imgs[1],
         homeName: homeTeam, awayName: awayTeam,
         homeShort: teamCode(homeTeam), awayShort: teamCode(awayTeam),
         homeColors: teamColors(homeTeam), awayColors: teamColors(awayTeam),
@@ -926,6 +901,7 @@
     } catch (e) {
       if (btn) btn.disabled = false;
     }
+    });
   }
   App.shareMatchCard = shareMatchCard;
 
@@ -1011,15 +987,15 @@
       esc(eyebrow) + '</span>' +
       '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>';
     if (postponed) {
-      html += '<div class="home-next-teams"><strong>' + esc(m.home_team || '') +
-        '</strong><span>×</span><strong>' + esc(m.away_team || '') + '</strong></div>' +
+      html += '<div class="home-next-teams"><strong>' + App.crests.teamHtml(m.home_team || '', 'fh-crest fh-crest--lg') +
+        '</strong><span>×</span><strong>' + App.crests.teamHtml(m.away_team || '', 'fh-crest fh-crest--lg') + '</strong></div>' +
         '<p class="home-next-meta">' + (m.status === 'cancelled'
           ? 'Jogo cancelado.' : 'Jogo adiado — nova data a confirmar.') + '</p>';
     } else {
       html += '<div class="spp-live-score">' +
-        '<span class="spp-live-team">' + esc(m.home_team || '') + '</span>' +
+        '<span class="spp-live-team">' + App.crests.teamHtml(m.home_team || '', 'fh-crest fh-crest--lg') + '</span>' +
         '<strong class="spp-live-numbers">' + esc(score) + '</strong>' +
-        '<span class="spp-live-team">' + esc(m.away_team || '') + '</span></div>' +
+        '<span class="spp-live-team">' + App.crests.teamHtml(m.away_team || '', 'fh-crest fh-crest--lg') + '</span></div>' +
         '<p class="spp-live-state">' + esc(liveStatusLabel(m)) +
         (m.venue ? ' · ' + esc(m.venue) : '') + '</p>' +
         (notice ? '<p class="spp-live-notice" role="status">' + esc(notice) + '</p>' : '') +
@@ -1053,8 +1029,11 @@
       return;
     }
     if (btn) btn.disabled = true;
+    Promise.all([App.crests.loadImage(m.home_team), App.crests.loadImage(m.away_team)])
+    .then(function (imgs) {
     try {
       var canvas = engine.buildMatchCanvas({
+        homeCrestImg: imgs[0], awayCrestImg: imgs[1],
         homeName: m.home_team || '', awayName: m.away_team || '',
         homeShort: teamCode(m.home_team || ''), awayShort: teamCode(m.away_team || ''),
         homeColors: teamColors(m.home_team || ''), awayColors: teamColors(m.away_team || ''),
@@ -1066,6 +1045,7 @@
         .catch(function () {})
         .then(function () { if (btn) btn.disabled = false; });
     } catch (e) { if (btn) btn.disabled = false; }
+    });
   }
 
   function startLiveMatch(el, seed, next) {
@@ -1249,7 +1229,7 @@
         '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
         (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span>' +
         '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>' +
-        '<div class="home-next-teams"><strong>' + esc(homeTeam) + '</strong><span>×</span><strong>' + esc(awayTeam) + '</strong></div>' +
+        '<div class="home-next-teams"><strong>' + App.crests.teamHtml(homeTeam, 'fh-crest fh-crest--lg') + '</strong><span>×</span><strong>' + App.crests.teamHtml(awayTeam, 'fh-crest fh-crest--lg') + '</strong></div>' +
         '<p class="home-next-meta">' + (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '') +
         (venue ? ' · ' + esc(venue) : '') + '</p>' +
         '<div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
@@ -1307,8 +1287,7 @@
     if (next) {
       gamesBlock += '<a class="home-match-row reveal pressable" href="#/jogos" data-goto="jogos">' +
         '<span class="home-match-when">' + esc(fmtScoreDate(pick(next, 'startsAt', 'starts_at'))) + '</span>' +
-        '<span class="home-match-main"><strong>' + esc(pick(next, 'homeTeam', 'home_team') || '') +
-        ' × ' + esc(pick(next, 'awayTeam', 'away_team') || '') + '</strong>' +
+        '<span class="home-match-main"><strong class="fh-match">' + App.crests.matchHtml(pick(next, 'homeTeam', 'home_team') || '', pick(next, 'awayTeam', 'away_team') || '') + '</strong>' +
         '<span>' + esc(pick(next, 'competition', 'competition') || '') +
         (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
         '<span class="home-match-side">Próximo</span></a>';
@@ -1323,8 +1302,8 @@
       gamesBlock += '<section class="last-result reveal" aria-label="Último resultado">' +
         '<div class="last-result-head"><h3>Último resultado</h3>' +
         '<span class="result-badge">' + esc(badge.toUpperCase()) + '</span></div>' +
-        '<p class="last-result-score"><span>' + esc(lHome) + '</span> <strong>' +
-        esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + esc(lAway) + '</span></p>' +
+        '<p class="last-result-score"><span>' + App.crests.teamHtml(lHome) + '</span> <strong>' +
+        esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + App.crests.teamHtml(lAway) + '</span></p>' +
         '<p class="last-result-meta">' + (lDate ? esc(fmtResultDate(lDate)) : '') +
         (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' + formDotsHtml(results) + '</section>';
     }
@@ -1401,9 +1380,8 @@
 
     var ingBody = '<div class="home-tickets-preview reveal">' +
       (next
-        ? '<p class="home-tickets-match"><small>PRÓXIMO JOGO EM CASA</small><strong>' +
-          esc(pick(next, 'homeTeam', 'home_team') || '') + ' × ' +
-          esc(pick(next, 'awayTeam', 'away_team') || '') + '</strong><span>' +
+        ? '<p class="home-tickets-match"><small>PRÓXIMO JOGO EM CASA</small><strong class="fh-match">' +
+          App.crests.matchHtml(pick(next, 'homeTeam', 'home_team') || '', pick(next, 'awayTeam', 'away_team') || '') + '</strong><span>' +
           esc([pick(next, 'competition', 'competition'),
                pick(next, 'startsAt', 'starts_at') ? fmtDateTimeBRT(pick(next, 'startsAt', 'starts_at')) : '',
                pick(next, 'venue', 'venue')].filter(Boolean).join(' · ')) + '</span></p>'
