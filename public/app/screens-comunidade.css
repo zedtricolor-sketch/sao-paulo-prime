@@ -234,3 +234,12 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 :root:not([data-theme="light"]) .chat-msg-row.mine .chat-bubble::before{background:#313d45}
 .chat-send svg{width:25px;height:25px;fill:#fff;display:block;margin:0 auto}
 .chat-send{display:grid;place-items:center}
+
+/* v3b (2026-12-21, Zed): composer colado ao rodapé/teclado.
+   Sem 100dvh (no Android ele pode ficar menor que a tela e
+   deixar vão embaixo): inset:0 + altura do visualViewport via JS. */
+.chat-wrap--room{height:auto;max-height:none;bottom:0}
+.chat-scroll{flex:1 1 auto;min-height:0}
+.chat-composer,.chat-rec,.chat-locked{flex:0 0 auto;margin-top:auto}
+.chat-composer{padding:5px 7px max(6px,env(safe-area-inset-bottom))}
+.chat-rec{padding:5px 7px max(6px,env(safe-area-inset-bottom))}
