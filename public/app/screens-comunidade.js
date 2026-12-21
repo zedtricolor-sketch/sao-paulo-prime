@@ -114,7 +114,27 @@ function matchName(){return match?match.homeTeam+' x '+match.awayTeam:'Próximo 
 function pushMsg(roomId,msg){
  msg.id=msg.id||uid();msg.room=roomId;msg.ts=msg.ts||Date.now();
  msg.author=msg.author||me();msg.mine=msg.mine!==false;msg.reactions=msg.reactions||{};
- room(roomId).messages.push(msg);save(DB);return msg;}
+ if(msg.mine&&!msg.status)msg.status='pending';
+ room(roomId).messages.push(msg);save(DB);
+ if(msg.mine)confirmMsg(msg);
+ return msg;}
+/* Um tique só (Zed): pendente (relógio cinza) até confirmar o envio
+   ao grupo; enviado = tique verde discreto. Sem tique de leitura.
+   No servidor, a confirmação será a gravação no banco; na prévia
+   local, a persistência no aparelho. Sem internet, fica pendente
+   e confirma sozinho quando a conexão voltar. */
+function confirmMsg(msg){
+ if(navigator.onLine===false)return;
+ setTimeout(function(){
+  if(msg.status!=='pending')return;
+  msg.status='sent';save(DB);
+  if(window.__chatEl&&document.body.classList.contains('chat-open'))paint(window.__chatEl);
+ },600);
+}
+window.addEventListener('online',function(){
+ ROOMS.forEach(function(r){room(r.id).messages.forEach(function(m){
+  if(m.mine&&m.status==='pending')confirmMsg(m);});});
+});
 function lastMsg(id){var ms=room(id).messages;return ms[ms.length-1];}
 function preview(m){
  if(!m)return'Sem mensagens ainda';
@@ -195,7 +215,9 @@ function msgHtml(m,r){
   +'<div class="chat-bubble">'
   +(!m.mine?'<div class="chat-author">'+esc(m.author)+'</div>':'')
   +quote+body
-  +'<div class="chat-meta"><time>'+fmtTime(m.ts)+'</time>'+(m.mine?'<span class="chat-ticks">✓✓</span>':'')+'</div>'
+  +'<div class="chat-meta"><time>'+fmtTime(m.ts)+'</time>'+(m.mine?(m.status==='pending'
+   ?'<span class="chat-tick chat-tick--pending" title="Enviando…">◷</span>'
+   :'<span class="chat-tick chat-tick--sent" title="Enviada">✓</span>'):'')+'</div>'
   +(react?'<div class="chat-reacts">'+react+'</div>':'')
   +'</div>'
   +'<button type="button" class="chat-msg-menu" data-menu="'+m.id+'" aria-label="Opções da mensagem">⌄</button>'
@@ -214,6 +236,7 @@ function menuHtml(m){
   +'</div>';
 }
 function paintChat(el){
+ window.__chatEl=el;
  document.body.classList.add('chat-open');
  var r=ROOMS.filter(function(x){return x.id===view.room;})[0];
  var j=jogoState(), locked=r.jogo&&j.state!=='open';
