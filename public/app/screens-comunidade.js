@@ -411,7 +411,7 @@ function msgHtml(m,r){
    :'<span class="chat-tick chat-tick--sent" title="Enviada">✓</span>'):'')+'</div>'
   +(react?'<div class="chat-reacts">'+react+'</div>':'')
   +'</div>'
-  +'<button type="button" class="chat-reply-btn" data-reply="'+m.id+'" aria-label="Responder a esta mensagem" title="Responder"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></button>'
+  +'<button type="button" class="chat-reply-btn" data-reply="'+m.id+'" aria-label="Responder a esta mensagem" title="Responder"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg></button>'
   +(view.menuFor===m.id?menuHtml(m):'')
   +'</div>';
 }
