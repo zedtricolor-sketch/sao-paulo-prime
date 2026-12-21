@@ -1,0 +1,93 @@
+/* ============================================================
+   COMUNIDADE (2026-12-21, decisão do Zed) — salas do chat da
+   torcida. Nesta etapa as salas estão em preparação: a tela
+   apresenta as 4 salas sem fingir conversa funcionando.
+   Visual: padrão do app, 3D num nível só (card flutuando com
+   sombra suave), tema claro/escuro pelos tokens existentes.
+   ============================================================ */
+
+.comunidade-wrap { padding: 8px 16px 24px; max-width: 720px; margin: 0 auto; }
+
+.comunidade-hero {
+  border-radius: var(--r-lg);
+  padding: 22px 20px;
+  color: #fff;
+  background: linear-gradient(140deg, #e63329 0%, #c81e14 55%, #8f1209 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), var(--elev-2);
+  margin-bottom: 18px;
+}
+.comunidade-hero h2 { margin: 0 0 6px; font-size: 1.55rem; font-weight: 800; }
+.comunidade-hero p { margin: 0; font-size: .95rem; line-height: 1.5; color: rgba(255,255,255,.92); }
+.comunidade-hero .comunidade-hero-chip {
+  display: inline-block; margin-top: 14px; padding: 5px 12px;
+  border-radius: 999px; background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  font-size: .78rem; font-weight: 700; letter-spacing: .02em;
+}
+
+.comunidade-rooms { display: grid; gap: 12px; }
+@media (min-width: 768px) {
+  .comunidade-rooms { grid-template-columns: 1fr 1fr; }
+}
+
+.comunidade-room {
+  position: relative;
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+  color: var(--text);
+  padding: 16px;
+  box-shadow: var(--elev-1);
+  font-family: var(--font-ui);
+  transition: transform var(--d-fast) var(--ease-std);
+}
+.comunidade-room:active { transform: scale(.985); }
+
+.comunidade-room-ic {
+  flex: 0 0 auto;
+  width: 52px; height: 52px; border-radius: 16px;
+  display: grid; place-items: center;
+  background: var(--red-soft); color: var(--red-text);
+}
+.comunidade-room--jogo .comunidade-room-ic {
+  background: linear-gradient(140deg, #e63329, #a81a10); color: #fff;
+}
+.comunidade-room-ic svg { width: 26px; height: 26px; }
+
+.comunidade-room-text { flex: 1 1 auto; min-width: 0; }
+.comunidade-room-text strong {
+  display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.25;
+}
+.comunidade-room-text small {
+  display: block; margin-top: 2px;
+  font-size: .86rem; line-height: 1.4; color: var(--text-2);
+}
+.comunidade-room-meta {
+  display: block; margin-top: 6px;
+  font-size: .78rem; font-weight: 700; color: var(--red-text);
+}
+
+.comunidade-room-side {
+  flex: 0 0 auto; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 8px;
+}
+.comunidade-room-soon {
+  font-size: .68rem; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--text-3);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 8px;
+  white-space: nowrap;
+}
+.comunidade-room-badge {
+  min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 10px; background: var(--red-cta); color: #fff;
+  font: 800 11px/20px var(--font-ui); text-align: center;
+}
+.comunidade-room-badge[hidden] { display: none; }
+.comunidade-room-chev { color: var(--text-3); font-size: 1.25rem; line-height: 1; }
+
+.comunidade-note {
+  margin: 18px 2px 0; font-size: .88rem; line-height: 1.55; color: var(--text-2);
+}
+.comunidade-note strong { color: var(--text); }
