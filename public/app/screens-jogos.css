@@ -503,3 +503,17 @@
   margin-bottom: var(--s4, 16px);
 }
 .jogos-date-head { margin: var(--s5, 20px) 0 var(--s2, 8px); }
+
+/* ---------- v14 (2026-12-21): selos + cards enxutos ---------- */
+.jogos-comp-filter{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.jogos-comp-filter::-webkit-scrollbar{display:none}
+.jogos-comp-filter .chip{flex:none;white-space:nowrap}
+.jogos-comp-filter .chip.active{background:var(--red,#c8102e);border-color:var(--red,#c8102e);color:#fff}
+.jogos-table-btn{margin:2px 0 14px}
+.jogos-table-block{margin-bottom:18px}
+.jogos-section-head{margin:22px 0 10px}
+button.jogos-card{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;grid-template-columns:56px 1fr 18px;align-items:center;-webkit-tap-highlight-color:transparent}
+.jogos-card .jogos-row-main{display:block}
+.jogos-card .jogos-row-teams{display:flex}
+.jogos-card .jogos-row-meta{display:flex;margin:2px 0 0}
+.jogos-card-chevron{font-size:22px;line-height:1;color:var(--text-3,var(--muted));text-align:center}
