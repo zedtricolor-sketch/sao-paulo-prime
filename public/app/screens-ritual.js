@@ -30,6 +30,21 @@ function gameWindow(next,kind){
  var open=kick-w.openH*3600*1000,close=kick-w.closeMin*60*1000;
  return{state:now<open?'before':now>=close?'closed':'open',kick:kick,open:open,close:close,w:w};
 }
+/* ADMIN (Zed, 2026-12-21): tudo que está trancado está LIBERADO
+   para o administrador entrar e analisar a qualquer hora, com
+   selo discreto "prévia do admin". Usuário comum segue com as
+   travas/contagens. Ação do admin em prévia é marcada
+   (adminPreview) e NÃO pontua nem sincroniza — não polui
+   ranking/dados do torcedor. */
+function isAdmin(){return !!(App.data&&App.data.isAdmin&&App.data.isAdmin());}
+function adminPreview(next,kind){return isAdmin()&&gameWindow(next,kind).state!=='open';}
+function canUse(next,kind){return gameWindow(next,kind).state==='open'||isAdmin();}
+function adminSealHtml(next,kind){
+ if(!adminPreview(next,kind))return '';
+ var g=gameWindow(next,kind);
+ return '<p class="rit-admin-seal">👑 Prévia do admin — para o torcedor está '
+  +(g.state==='before'?'fechado, abre em <b data-rit-cd="'+g.open+'">'+fmtCountdown(g.open)+'</b>':'fechado')
+  +'. O que você salvar aqui não pontua.</p>';}
 function fmtCountdown(target){
  var ms=Math.max(0,target-Date.now()),sec=Math.floor(ms/1000);
  var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),ss=sec%60;
@@ -126,7 +141,7 @@ function bindHead(el){
 function settle(seed){
  var s=load(),last=seed.home&&seed.home.lastResult;if(!last||last.homeScore==null)return;
  var mk=matchKey(last),pred=s.bolao&&s.bolao[mk];
- if(pred&&pred.home!=null){
+ if(pred&&pred.home!=null&&!pred.adminPreview){
   var exact=Number(pred.home)===last.homeScore&&Number(pred.away)===last.awayScore;
   var sign=function(a,b){return a>b?1:a<b?-1:0;};
   var spfcHomeR=/s[ãa]o paulo/i.test(last.homeTeam||'');
@@ -153,6 +168,7 @@ function settle(seed){
    /* só vale a escalação SALVA do bolão (campinho da aposta),
       nunca o campinho livre da aba Escalação */
    var bet=s.betLineup&&s.betLineup[matchKey(seed.home.nextMatch)];
+   if(bet&&bet.adminPreview)bet=null;
    var ids=(bet&&bet.ids)||[];
    var byId={};(seed.players||[]).forEach(function(p){byId[String(p.id)]=p;});
    var off=official.map(function(n){return String(n).toLowerCase();});
@@ -170,7 +186,7 @@ function renderBolao(el){
   settle(seed);
   var s=load(),next=seed.home&&seed.home.nextMatch;
   var players=(seed.players||[]).slice();
-  var kickoff=next?new Date(next.startsAt).getTime():0,gwin=gameWindow(next,'bolao'),locked=gwin.state!=='open';
+  var kickoff=next?new Date(next.startsAt).getTime():0,gwin=gameWindow(next,'bolao'),locked=!canUse(next,'bolao');
   var mk=matchKey(next),pred=(s.bolao&&s.bolao[mk])||{},leagues=s.leagues||[];
   function opts(sel,extra){return '<option value="">Escolher jogador…</option>'+(extra||'')+players.map(function(p){return '<option value="'+esc(p.name)+'"'+(sel===p.name?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');}
   function seg(name,choices,sel){return '<div class="rit-seg" data-rit-seg="'+name+'">'+choices.map(function(c){return '<button type="button" class="rit-seg-btn'+(String(sel)===String(c[0])?' active':'')+'" data-val="'+esc(c[0])+'" aria-pressed="'+(String(sel)===String(c[0])?'true':'false')+'"'+(locked?' disabled':'')+'><span class="rit-check" aria-hidden="true">✓</span><span>'+esc(c[1])+'</span></button>';}).join('')+'</div>';}
@@ -180,7 +196,7 @@ function renderBolao(el){
    return '<button type="button" class="rit-player-btn'+(sel?' filled':'')+'" data-rit-player="'+field+'" data-val="'+esc(sel||'')+'"'+(locked?' disabled':'')+'>'
     +'<span>'+esc(label)+'</span><span aria-hidden="true">›</span></button>';}
   var html='<div class="hab-wrap rit-wrap">'+backHead('🎯 Bolão FanHub','Sem dinheiro, sem prêmio — só orgulho e ranking.');
-  if(next&&gwin.state!=='open'){
+  if(next&&gwin.state!=='open'&&!isAdmin()){
    var resLbl={win:'Vitória do São Paulo',draw:'Empate',loss:'Derrota do São Paulo'};
    var saved=(pred.home!=null)?'<div class="rit-resumo"><h4>Seu palpite salvo</h4><ul>'
      +'<li>🎯 Placar: <b>'+esc(next.homeTeam)+' '+pred.home+' × '+pred.away+' '+esc(next.awayTeam)+'</b></li>'
@@ -192,10 +208,10 @@ function renderBolao(el){
      +'<li>🧱 São Paulo toma gol: <b>'+(pred.concede==='true'?'Sim':pred.concede==='false'?'Não — baliza zero!':'—')+'</b></li></ul></div>':'';
    html+=lockedHtml(next,'bolao',saved);
   }else{
-  html+='<section class="hab-card"><h3>Palpite do próximo jogo</h3>';
+  html+='<section class="hab-card"><h3>Palpite do próximo jogo</h3>'+adminSealHtml(next,'bolao');
   if(next){
    html+='<p class="hab-match"><b class="fh-match">'+App.crests.matchHtml(next.homeTeam,next.awayTeam,'x')+'</b><br><small>'+esc(next.competition||'')+' · '+fmtDate(next.startsAt)+(next.venue?' · '+esc(next.venue):'')+'</small></p>'
-    +'<p class="hab-note rit-window-note">⏰ Abriu! O bolão <b>fecha 30 minutos antes do jogo</b> (em <b data-rit-cd="'+gwin.close+'">'+fmtCountdown(gwin.close)+'</b>). Pode mudar até lá.</p>';
+    +(adminPreview(next,'bolao')?'':'<p class="hab-note rit-window-note">⏰ Abriu! O bolão <b>fecha 30 minutos antes do jogo</b> (em <b data-rit-cd="'+gwin.close+'">'+fmtCountdown(gwin.close)+'</b>). Pode mudar até lá.</p>');
    html+=pergunta('🎯','Qual vai ser o placar?',10,
      '<div class="hab-score">'
     +'<label><span class="fh-team">'+App.crests.html(next.homeTeam,'fh-crest fh-crest--sm')+esc(next.homeTeam)+'</span><input type="number" min="0" max="15" inputmode="numeric" data-rit-home value="'+(pred.home!=null?pred.home:'')+'"></label>'
@@ -248,7 +264,7 @@ function renderBolao(el){
   function playerVal(field){var b=el.querySelector('[data-rit-player="'+field+'"]');return b?b.getAttribute('data-val'):'';}
   var saveBtn=el.querySelector('[data-rit-save-bolao]');
   if(saveBtn)saveBtn.addEventListener('click',function(){
-   if(gameWindow(next,'bolao').state!=='open'){toast('O bolão fechou 30 minutos antes do jogo.');renderBolao(el);return;}
+   if(!canUse(next,'bolao')){toast('O bolão fechou 30 minutos antes do jogo.');renderBolao(el);return;}
    var home=el.querySelector('[data-rit-home]').value,away=el.querySelector('[data-rit-away]').value;
    if(home===''||away===''){toast('Preencha o placar do palpite.');return;}
    var answers={result:segVal('result'),firstGoal:segVal('firstGoal'),hatTrick:playerVal('hatTrick'),
@@ -257,11 +273,12 @@ function renderBolao(el){
     .filter(function(f){return !answers[f[0]];});
    if(faltando.length){toast('Falta responder: '+faltando.map(function(f){return f[1];}).join(', ')+'.');return;}
    var st=load();st.bolao=st.bolao||{};
+   var prev=adminPreview(next,'bolao');
    st.bolao[mk]={home:Number(home),away:Number(away),result:answers.result,firstGoal:answers.firstGoal,hatTrick:answers.hatTrick,
-    craque:answers.craque,ownGoal:answers.ownGoal,concede:answers.concede,ts:Date.now()};
+    craque:answers.craque,ownGoal:answers.ownGoal,concede:answers.concede,ts:Date.now(),adminPreview:prev||undefined};
    save(st);
-   trySync('bolao_predictions',{match_key:mk,home_score:Number(home),away_score:Number(away),craque:answers.craque||null},'user_id,match_key');
-   toast('Palpite salvo! Boa sorte, Tricolor 🇾🇪');renderBolao(el);});
+   if(!prev)trySync('bolao_predictions',{match_key:mk,home_score:Number(home),away_score:Number(away),craque:answers.craque||null},'user_id,match_key');
+   toast(prev?'Palpite de prévia salvo (admin, sem pontuar) 👑':'Palpite salvo! Boa sorte, Tricolor 🇾🇪');renderBolao(el);});
   var cl=el.querySelector('[data-rit-create-league]');
   if(cl)cl.addEventListener('click',function(){
    var name=el.querySelector('[data-rit-league-name]').value.trim();if(!name){toast('Dê um nome para a liga.');return;}
@@ -353,6 +370,7 @@ function sheet(title,bodyHtml){
 function closeSheet(){var w=document.querySelector('[data-rit-sheet]');if(w)w.remove();}
 function checkinWindow(next){
  var g=gameWindow(next,'checkin');
+ if(isAdmin()&&g.state!=='none')return{open:true,preview:g.state!=='open',closeAt:g.close,openAt:g.open};
  if(g.state==='none')return{open:false,msg:'Sem próximo jogo no calendário.'};
  if(g.state==='before')return{open:false,before:true,openAt:g.open,msg:'🔒 O check-in abre 12 horas antes do jogo, em '+fmtCountdown(g.open)+'.'};
  if(g.state==='closed')return{open:false,msg:'🔒 Check-in fechado — ele fecha quando o jogo começa.'};
@@ -363,11 +381,11 @@ function openCheckin(){
   var next=seed.home&&seed.home.nextMatch,s=load(),mk=matchKey(next);
   var cur=s.checkins&&s.checkins[mk],win=checkinWindow(next);
   var body=next?'<p class="hab-note fh-match">Onde você vai viver '+App.crests.matchHtml(next.homeTeam,next.awayTeam,'x')+'?</p>':'';
-  body+='<p class="hab-note">⏰ Abre 12 horas antes do jogo e <b>fecha quando o jogo começa</b>.</p>';
+  body+='<p class="hab-note">⏰ Abre 12 horas antes do jogo e <b>fecha quando o jogo começa</b>.</p>'+adminSealHtml(next,'checkin');
   if(!win.open)body+='<p class="hab-note rit-locked-note">'+esc(win.msg)+'</p>'+(cur?'<p class="hab-note">Seu check-in: <b>'+esc({morumbi:'Morumbi',casa:'Sofá de casa',bar:'Bar',outro:'Outro lugar'}[cur]||cur)+'</b></p>':'');
   else body+='<div class="hab-places">'+[['morumbi','🏟️ Morumbi'],['casa','🛋️ Sofá de casa'],['bar','🍻 Bar'],['outro','📍 Outro lugar']].map(function(p){
     return '<button class="hab-place'+(cur===p[0]?' active':'')+'" data-rit-place="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>'
-   +'<p class="hab-note">Vale 5 pts, um check-in por jogo. Fecha em <b data-rit-cd="'+win.closeAt+'">'+fmtCountdown(win.closeAt)+'</b>. Dá para trocar o lugar até fechar, sem ponto extra.</p>';
+   +'<p class="hab-note">Vale 5 pts, um check-in por jogo.'+(win.preview?'':' Fecha em <b data-rit-cd="'+win.closeAt+'">'+fmtCountdown(win.closeAt)+'</b>.')+' Dá para trocar o lugar até fechar, sem ponto extra.</p>';
   var medals=(s.medals||[]).length;
   body+='<p class="hab-note">Suas medalhas da temporada: <b>'+medals+'</b> · <a href="#/perfil">ver no perfil</a></p>';
   var w=sheet('🏅 Check-in do jogo',body);tickCountdowns(w);
@@ -377,12 +395,15 @@ function openCheckin(){
     var place=btn.getAttribute('data-rit-place');
     var labels={morumbi:'Morumbi',casa:'Sofá de casa',bar:'Bar',outro:'Outro lugar'};
     var st=load();st.checkins=st.checkins||{};st.medals=st.medals||[];
+    var prev=adminPreview(next,'checkin');
     var first=!st.checkins[mk];st.checkins[mk]=place;
-    if(first)st.medals.push({match:next.homeTeam+' x '+next.awayTeam,placeLabel:labels[place],date:todayKey()});
-    else st.medals=st.medals.map(function(m){if(m.match===next.homeTeam+' x '+next.awayTeam)m.placeLabel=labels[place];return m;});
-    save(st);award('checkin:'+mk,'checkin',5,'Check-in '+mk);
-    trySync('checkins',{match_key:mk,place:place},'user_id,match_key');
-    closeSheet();toast(first?'Check-in feito! +5 pts e medalha garantida 🏅':'Check-in atualizado!');
+    if(prev){st.checkinAdmin=st.checkinAdmin||{};st.checkinAdmin[mk]=true;}
+    if(first&&!prev)st.medals.push({match:next.homeTeam+' x '+next.awayTeam,placeLabel:labels[place],date:todayKey()});
+    else if(!prev)st.medals=st.medals.map(function(m){if(m.match===next.homeTeam+' x '+next.awayTeam)m.placeLabel=labels[place];return m;});
+    save(st);
+    if(!prev){award('checkin:'+mk,'checkin',5,'Check-in '+mk);
+     trySync('checkins',{match_key:mk,place:place},'user_id,match_key');}
+    closeSheet();toast(prev?'Check-in de prévia (admin, sem pontuar) 👑':first?'Check-in feito! +5 pts e medalha garantida 🏅':'Check-in atualizado!');
    });});
  }).catch(function(){toast('Não carregou agora.');});
 }
@@ -447,7 +468,7 @@ function renderEscalacaoBolao(el){
   var saved=s.betLineup&&s.betLineup[mk];
   var formation=(saved&&saved.formation)||'4-3-3';
   var picks={};if(saved&&saved.picks)picks=JSON.parse(JSON.stringify(saved.picks));
-  var gwin=gameWindow(next,'escalacao'),open=gwin.state==='open';
+  var gwin=gameWindow(next,'escalacao'),open=canUse(next,'escalacao');
   function pitchHtml(){
    return '<div class="rit-pitch" role="group" aria-label="Campinho da aposta">'
     +betSlots(formation).map(function(slot){
@@ -468,8 +489,8 @@ function renderEscalacaoBolao(el){
     var savedHtml=saved&&saved.names?'<div class="rit-resumo"><h4>Sua escalação salva ('+esc(saved.formation)+')</h4><p>'+saved.names.map(esc).join(' · ')+'</p></div>'+pitchHtml():'';
     html+=lockedHtml(next,'escalacao',savedHtml);
    }else{
-    html+='<section class="hab-card"><p class="hab-match"><b class="fh-match">'+App.crests.matchHtml(next.homeTeam,next.awayTeam,'x')+'</b><br><small>'+esc(next.competition||'')+' · '+fmtDate(next.startsAt)+'</small></p>'
-     +'<p class="hab-note rit-window-note">⏰ Abriu! A escalação do bolão <b>fecha 2 horas antes do jogo</b> (em <b data-rit-cd="'+gwin.close+'">'+fmtCountdown(gwin.close)+'</b>), porque a oficial sai 1 hora antes.</p>'
+    html+='<section class="hab-card">'+adminSealHtml(next,'escalacao')+'<p class="hab-match"><b class="fh-match">'+App.crests.matchHtml(next.homeTeam,next.awayTeam,'x')+'</b><br><small>'+esc(next.competition||'')+' · '+fmtDate(next.startsAt)+'</small></p>'
+     +(adminPreview(next,'escalacao')?'':'<p class="hab-note rit-window-note">⏰ Abriu! A escalação do bolão <b>fecha 2 horas antes do jogo</b> (em <b data-rit-cd="'+gwin.close+'">'+fmtCountdown(gwin.close)+'</b>), porque a oficial sai 1 hora antes.</p>')
      +'<p class="hab-note">Este é o <b>campinho da aposta</b>: monte e <b>salve</b> aqui para valer ponto. É diferente da aba Escalação, onde você monta o time ideal livre, sem valer ponto.</p>'
      +'<div class="rit-formations">'+Object.keys(BET_FORMATIONS).map(function(f){
         return '<button type="button" class="rit-tab'+(f===formation?' active':'')+'" data-bet-formation="'+f+'">'+f+'</button>';}).join('')+'</div>'
@@ -505,14 +526,15 @@ function renderEscalacaoBolao(el){
     });});
    var saveBtn=el.querySelector('[data-bet-save]');
    if(saveBtn)saveBtn.addEventListener('click',function(){
-    if(gameWindow(next,'escalacao').state!=='open'){toast('A escalação do bolão fechou 2 horas antes do jogo.');paint();return;}
+    if(!canUse(next,'escalacao')){toast('A escalação do bolão fechou 2 horas antes do jogo.');paint();return;}
     if(count()!==11){toast('Escolha os 11 titulares para salvar ('+count()+'/11).');return;}
     var ids=betSlots(formation).map(function(slot){return String(picks[slot.key]);});
     var names=ids.map(function(id){return byId[id]?byId[id].name:id;});
     var st=load();st.betLineup=st.betLineup||{};
-    st.betLineup[mk]={formation:formation,picks:picks,ids:ids,names:names,savedAt:Date.now()};
+    var prev=adminPreview(next,'escalacao');
+    st.betLineup[mk]={formation:formation,picks:picks,ids:ids,names:names,savedAt:Date.now(),adminPreview:prev||undefined};
     save(st);saved=st.betLineup[mk];
-    toast('Escalação do bolão salva! Vale +2 por titular acertado 🧠');paint();});
+    toast(prev?'Escalação de prévia salva (admin, sem pontuar) 👑':'Escalação do bolão salva! Vale +2 por titular acertado 🧠');paint();});
   }
   paint();
  }).catch(function(){el.innerHTML='<div class="hab-wrap rit-wrap">'+backHead('🧠 Escalação do bolão','')+'<p class="hab-note">Não carregou agora. Tente de novo.</p></div>';bindHead(el);});
@@ -570,9 +592,12 @@ function bindStrip(el){
   el.querySelectorAll('[data-rit-card]').forEach(function(card){
    var kind=card.getAttribute('data-rit-card'),g=gameWindow(next,kind);
    var sub=card.querySelector('[data-rit-card-sub]');
-   card.classList.toggle('rit-card--locked',g.state!=='open');
-   if(sub)sub.innerHTML=g.state==='before'?'🔒 Abre em <b data-rit-cd="'+g.open+'">'+fmtCountdown(g.open)+'</b>'
-     :g.state==='closed'?'🔒 Fechado':'🟢 Aberto · fecha em <b data-rit-cd="'+g.close+'">'+fmtCountdown(g.close)+'</b>';
+   card.classList.toggle('rit-card--locked',g.state!=='open'&&!isAdmin());
+   if(sub)sub.innerHTML=g.state==='before'
+     ?(isAdmin()?'👑 Prévia do admin · abre em <b data-rit-cd="'+g.open+'">'+fmtCountdown(g.open)+'</b>'
+       :'🔒 Abre em <b data-rit-cd="'+g.open+'">'+fmtCountdown(g.open)+'</b>')
+     :g.state==='closed'?(isAdmin()?'👑 Prévia do admin · fechado':'🔒 Fechado')
+     :'🟢 Aberto · fecha em <b data-rit-cd="'+g.close+'">'+fmtCountdown(g.close)+'</b>';
   });
   tickCountdowns(el);
  }).catch(function(){});
