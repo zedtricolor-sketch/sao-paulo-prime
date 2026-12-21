@@ -1286,3 +1286,23 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 .home-next-teams>span{display:inline-flex;align-items:center;line-height:1;transform:translateY(-1px)}
 .home-next-teams strong{display:inline-flex;align-items:center;line-height:1}
 .last-result-score{align-items:center}
+
+/* v21 Home: bolinhas de perfis/canais + Cotia/Feminino/Política premium */
+.home-profile-balls{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.home-profile-balls::-webkit-scrollbar{display:none}
+.home-profile-ball{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:inherit;text-align:center}
+.home-profile-ball img,.home-profile-ball-fb{width:54px;height:54px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(150deg,#e63329,#8f0d18);color:#fff;font-weight:800;font-size:16px;border:2px solid var(--spp-line,#eee);box-shadow:var(--elev-1)}
+.home-profile-ball span:last-child{font-size:10.5px;line-height:1.15;font-weight:600;color:var(--text-2,#555);max-width:64px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.home-universe{--universe-accent:#d92b20}
+.home-universe--cotia{--universe-accent:#128c4a}
+.home-universe--feminino{--universe-accent:#c2185b}
+.home-universe--politica{--universe-accent:#37474f}
+.home-universe .home-preview-card{border-radius:20px;border-top:3px solid var(--universe-accent);box-shadow:inset 0 1px 0 var(--glass-highlight,rgba(255,255,255,.08)),var(--elev-1)}
+.home-universe .home-preview-media{aspect-ratio:16/9}
+.home-universe .home-preview-card--feat{grid-column:1/-1}
+.home-universe .home-preview-card--feat .home-preview-media{aspect-ratio:21/9}
+.home-universe .home-preview-card--feat .home-preview-text strong{font-size:17px;line-height:1.3}
+.home-universe .home-preview-text{padding:12px 13px 14px;gap:6px}
+.home-universe .home-preview-text strong{font-size:14.5px}
+.home-universe .home-preview-text small{font-weight:700;color:var(--universe-accent)}
+@media(min-width:1101px){.home-universe .home-preview-grid{grid-template-columns:repeat(4,1fr)}.home-universe .home-preview-card--feat{grid-column:span 2}}
