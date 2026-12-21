@@ -383,7 +383,7 @@ html.spp-reveal-on .reveal.in { opacity: 1; transform: none; }
   line-height: 1.12;
   color: #17171c;
 }
-.splash-wordmark span { color: #d5001c; }
+.splash-wordmark span { display: block; color: #d5001c; }
 .splash-slogan { color: #5b5f6b; font-size: 1.05rem; margin: 8px 0 0; }
 .splash-bar {
   width: 190px;
