@@ -28,7 +28,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./app.css?v=20261221-v20social">
   <!-- Base das telas Setoristas/Mais (rodada 1): define .spp-channel-*,
-       .spp-carousel, .spp-video-*, .forum-* e .mais-* usados por
        screens-setoristas.js e screens-mais.js. A rodada 2 só trouxe
        acréscimos (screens-setoristas.css / screens-mais.css), por isso
        esta base vem ANTES: onde houver conflito, a regra da rodada 2 vence. -->
@@ -54,6 +53,7 @@
   <!-- Diretrizes visuais 2026-12-14: 3D num nivel so + desktop/tablet largura total. Por ultimo de proposito. -->
   <link rel="stylesheet" href="./visual.css?v=20261214-previas">
 <link rel="stylesheet" href="./screens-social.css?v=20261221-v20social">
+<link rel="stylesheet" href="./auditoria.css?v=20261221-v77">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-1170x2532.jpg?v=20261221-v13" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-828x1792.jpg?v=20261221-v13" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)">
   <link rel="apple-touch-startup-image" href="/images/splash-fh-1080x1920.jpg?v=20261221-v13">
@@ -142,9 +142,6 @@
       <section id="screen-mais" class="screen" data-screen="mais" aria-label="Mais" hidden>
         <div class="loading" data-loading>Carregando…</div>
       </section>
-      <section id="screen-forum" class="screen" data-screen="forum" aria-label="Fórum da Torcida" hidden>
-        <div class="loading" data-loading>Carregando fórum…</div>
-      </section>
       <section id="screen-ingressos" class="screen" data-screen="ingressos" aria-label="Ingressos" hidden>
         <div class="loading" data-loading>Carregando ingressos…</div>
       </section>
@@ -164,9 +161,7 @@
 
     <!-- Navegação (2026-12-21, decisão do Zed): Início, Notícias,
          COMUNIDADE no centro com fundo vermelho e balãozinho de
-         conversas não lidas, Jogos, Escalação. O Fórum saiu da
          barra e continua acessível pelo menu hambúrguer e pela
-         rota #/forum. -->
     <nav class="bottom-nav" aria-label="Navegação principal">
       <a href="#/" data-nav="home" class="nav-item active" aria-current="page">
         <span class="nav-pill"><svg class="nav-ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3.5 21 11h-2.6v8.5a1 1 0 0 1-1 1H14v-6h-4v6H6.6a1 1 0 0 1-1-1V11H3z"/></svg></span><span class="nav-label">Início</span>
@@ -210,16 +205,16 @@
     <p style="padding:24px;text-align:center">O FanHub - São Paulo FC precisa de JavaScript ativado para funcionar.</p>
   </noscript>
 
-  <script src="./app.js?v=20261221-v20social"></script>
-  <script src="./screens-home.js?v=20261221-v21home" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
+  <script src="./app.js?v=20261221-v77"></script>
+  <script src="./screens-home.js?v=20261221-v77" onerror="window.__sppScreenError && window.__sppScreenError('home')"></script>
   <script src="./screens-noticias.js" onerror="window.__sppScreenError && window.__sppScreenError('noticias')"></script>
   <script src="./screens-elenco.js" onerror="window.__sppScreenError && window.__sppScreenError('elenco')"></script>
-  <script src="./screens-escalacao.js?v=20261221-v25admin" onerror="window.__sppScreenError && window.__sppScreenError('escalacao')"></script>
+  <script src="./screens-escalacao.js?v=20261221-v77" onerror="window.__sppScreenError && window.__sppScreenError('escalacao')"></script>
   <script src="./screens-jogos.js?v=20261221-v17bjogos" onerror="window.__sppScreenError && window.__sppScreenError('jogos')"></script>
   <script src="./screens-setoristas.js?v=20261221-v20social" onerror="window.__sppScreenError && window.__sppScreenError('setoristas')"></script>
-  <script src="./screens-mais.js?v=20261221-v17bjogos" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
+  <script src="./screens-mais.js?v=20261221-v77" onerror="window.__sppScreenError && window.__sppScreenError('mais')"></script>
   <script src="./screens-reader.js?v=20261212-leitor"></script>
-    <script src="./screens-habito.js?v=20261221-v17bjogos"></script>
+    <script src="./screens-habito.js?v=20261221-v77"></script>
     <script src="./screens-perfil.js?v=20261214-perfil"></script>
     <script src="./screens-comunidade.js?v=20261221-v32denuncia"></script>
     <script src="./screens-ritual.js?v=20261221-v25admin"></script>
