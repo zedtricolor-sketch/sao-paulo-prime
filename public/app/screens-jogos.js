@@ -120,50 +120,12 @@
     return typeof name === 'string' && name.toLowerCase().indexOf('são paulo') !== -1;
   }
 
-  /* ---------- escudos (ESPN CDN, todos verificados HTTP 200) ----------
-     a.espncdn.com/i/teamlogos/soccer/500/<id>.png — IDs conferidos na
-     API pública da ESPN (site.api.espn.com/.../bra.1/teams) em
-     2026-12-10. Fallback: iniciais do time. */
-  var CRESTS = {
-    'Athletico Paranaense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3458.png',
-    'Atlético-MG': 'https://a.espncdn.com/i/teamlogos/soccer/500/7632.png',
-    'Bahia': 'https://a.espncdn.com/i/teamlogos/soccer/500/9967.png',
-    'Botafogo': 'https://a.espncdn.com/i/teamlogos/soccer/500/6086.png',
-    'Chapecoense': 'https://a.espncdn.com/i/teamlogos/soccer/500/9318.png',
-    'Corinthians': 'https://a.espncdn.com/i/teamlogos/soccer/500/874.png',
-    'Coritiba': 'https://a.espncdn.com/i/teamlogos/soccer/500/3456.png',
-    'Cruzeiro': 'https://a.espncdn.com/i/teamlogos/soccer/500/2022.png',
-    'Flamengo': 'https://a.espncdn.com/i/teamlogos/soccer/500/819.png',
-    'Fluminense': 'https://a.espncdn.com/i/teamlogos/soccer/500/3445.png',
-    'Grêmio': 'https://a.espncdn.com/i/teamlogos/soccer/500/6273.png',
-    'Internacional': 'https://a.espncdn.com/i/teamlogos/soccer/500/1936.png',
-    'Mirassol': 'https://a.espncdn.com/i/teamlogos/soccer/500/9169.png',
-    'Palmeiras': 'https://a.espncdn.com/i/teamlogos/soccer/500/2029.png',
-    'Red Bull Bragantino': 'https://a.espncdn.com/i/teamlogos/soccer/500/6079.png',
-    'Remo': 'https://a.espncdn.com/i/teamlogos/soccer/500/4936.png',
-    'Santos': 'https://a.espncdn.com/i/teamlogos/soccer/500/2674.png',
-    'São Paulo': 'https://a.espncdn.com/i/teamlogos/soccer/500/2026.png',
-    'Vasco da Gama': 'https://a.espncdn.com/i/teamlogos/soccer/500/3454.png',
-    'Vitória': 'https://a.espncdn.com/i/teamlogos/soccer/500/3457.png'
-  };
-
-  function initials(name) {
-    return String(name || '?').trim().split(/\s+/).slice(0, 2)
-      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
-  }
-
-  // Escudo com fallback para iniciais se a imagem falhar.
+  /* Escudos: regra do Zed (2026-12-21) — escudo original dos
+     dois times em tabelas/confrontos, via App.crests (arquivos
+     locais, sem hotlink; fallback iniciais). */
   function crestHtml(name, cls) {
-    var url = CRESTS[name];
-    var ini = esc(initials(name));
-    if (!url) {
-      return '<span class="' + cls + ' spp-crest-fallback" aria-hidden="true">' + ini + '</span>';
-    }
-    return '<img class="' + cls + '" src="' + url + '" alt="Escudo do ' + esc(name) +
-      '" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;' + cls +
-      ' spp-crest-fallback&quot; aria-hidden=&quot;true&quot;>' + ini + '</span>' + '">';
+    return App.crests.html(name, cls || 'jogos-crest');
   }
-
   function teamWithCrest(name, cls) {
     return '<span class="jogos-team">' + crestHtml(name, cls || 'jogos-crest') +
       '<span class="' + (isSpfc(name) ? 'team-spfc' : '') + '">' + esc(name) + '</span></span>';
@@ -598,7 +560,7 @@
         var h = data.stats.home;
         var a = data.stats.away;
         html += '<h4>Comparativo</h4><div class="jogos-compare">' +
-          '<p class="muted small jogos-compare-teams"><span>' + esc(data.home) + '</span><span>' + esc(data.away) + '</span></p>';
+          '<p class="muted small jogos-compare-teams"><span>' + App.crests.teamHtml(data.home, 'fh-crest fh-crest--sm') + '</span><span>' + App.crests.teamHtml(data.away, 'fh-crest fh-crest--sm') + '</span></p>';
         html += statBarHtml('Posse de bola', h.possessionPct != null ? h.possessionPct + '%' : '—', a.possessionPct != null ? a.possessionPct + '%' : '—', data.home, data.away, true);
         html += statBarHtml('Chutes', h.totalShots, a.totalShots, data.home, data.away);
         html += statBarHtml('Chutes no alvo', h.shotsOnTarget, a.shotsOnTarget, data.home, data.away);
