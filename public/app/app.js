@@ -63,7 +63,13 @@
     'bragantino': 'red-bull-bragantino', 'remo': 'remo',
     'santos': 'santos', 'sao paulo': 'sao-paulo',
     'vasco da gama': 'vasco-da-gama', 'vasco': 'vasco-da-gama',
-    'vitoria': 'vitoria'
+    'vitoria': 'vitoria',
+    'portuguesa': 'portuguesa', 'sao bernardo': 'sao-bernardo',
+    'botafogo sp': 'botafogo-sp', 'novorizontino': 'novorizontino',
+    'gremio novorizontino': 'novorizontino', 'furia novorizontino': 'novorizontino',
+    'juventude': 'juventude', 'vila nova': 'vila-nova',
+    'fortaleza': 'fortaleza', 'athletico pr': 'athletico-paranaense',
+    'athletico': 'athletico-paranaense'
   };
   function crestKey(name) {
     return String(name || '').normalize('NFD')
