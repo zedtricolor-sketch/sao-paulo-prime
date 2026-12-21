@@ -109,3 +109,14 @@
 .rit-sheet-grab{width:44px;height:5px;border-radius:99px;background:rgba(0,0,0,.18);margin:2px auto 10px}
 .rit-sheet h3{margin:0 0 10px}
 .rit-ratings{max-height:46dvh;overflow-y:auto}
+
+.rit-strip-head--sem-titulo{justify-content:flex-end}
+
+.rit-regras-total{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700}
+.rit-regras-total b{font-size:34px;color:var(--red,#d92b20)}
+.rit-regras-grupo h4{font-size:17px;margin:0 0 10px}
+.rit-regra{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}
+.rit-regra:last-of-type{border-bottom:0}
+.rit-regra-emoji{font-size:22px;flex:none;width:30px;text-align:center}
+.rit-regra-texto{flex:1;font-size:15.5px;line-height:1.35}
+.rit-regra-pts{font-size:22px;font-weight:800;color:var(--red,#d92b20);flex:none}
