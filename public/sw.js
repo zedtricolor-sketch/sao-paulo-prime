@@ -1,6 +1,6 @@
 // Service worker — PWA do São Paulo Prime.
 // Cache do shell do app e das imagens já baixadas; rede primeiro para notícias.
-const CACHE = 'sp-prime-v60'; // v60: Escalacao tecnico Guanaes fixo, previas salvas, compartilhar c/ link de venda, Comunidade FanHub (2026-12-21). // v57: Jogos menus grandes/card novo, fixtures 2027, Home proximo jogo enxuto (2026-12-21). // v56: escudos originais locais em tabelas/confrontos (2026-12-21). // v55: tela Jogos reorganizada, selos Todos/campeonatos (2026-12-21). // v54: Sala do jogo fixada abaixo da Resenha (2026-12-21). // v53: abertura branca + logo FH recortada sem preto (2026-12-21). // v52: emojis lista unica gigante 1927, sem correr de lado (2026-12-21). // v44: chat bolinha voltar ao fim + divisor de nao lidas (2026-12-21). // v35: chat da Comunidade (esqueleto completo, prévia local) 2026-12-21. // v34: barra Início/Notícias/COMUNIDADE vermelha/Jogos/Escalação + tela das salas (2026-12-21). // v29: abertura Santo opaca composta no fundo do cartao, sem alpha/fantasma, 7s velocidade natural (2026-12-14).
+const CACHE = 'sp-prime-v61'; // v61: Ritual do dia na Comunidade (bolao/quiz/check-in/notas/regras), Habito extinto da Home, card do gol extinto (2026-12-21). // v60: Escalacao tecnico Guanaes fixo, previas salvas, compartilhar c/ link de venda, Comunidade FanHub (2026-12-21). // v57: Jogos menus grandes/card novo, fixtures 2027, Home proximo jogo enxuto (2026-12-21). // v56: escudos originais locais em tabelas/confrontos (2026-12-21). // v55: tela Jogos reorganizada, selos Todos/campeonatos (2026-12-21). // v54: Sala do jogo fixada abaixo da Resenha (2026-12-21). // v53: abertura branca + logo FH recortada sem preto (2026-12-21). // v52: emojis lista unica gigante 1927, sem correr de lado (2026-12-21). // v44: chat bolinha voltar ao fim + divisor de nao lidas (2026-12-21). // v35: chat da Comunidade (esqueleto completo, prévia local) 2026-12-21. // v34: barra Início/Notícias/COMUNIDADE vermelha/Jogos/Escalação + tela das salas (2026-12-21). // v29: abertura Santo opaca composta no fundo do cartao, sem alpha/fantasma, 7s velocidade natural (2026-12-14).
 // A página de login NUNCA vai para o cache: uma cópia antiga dela deixava o
 // botão sem função e expunha a senha na URL (submit GET). Só o shell estático entra.
 // v5 (rodada 2, integrador): lista final dos arquivos que EXISTEM.
@@ -27,7 +27,7 @@ const SHELL = [
   '/app/screens-setoristas.js', '/app/screens-setoristas.css',
   '/app/screens-mais.js', '/app/screens-mais.css',
   '/app/screens-reader.js', '/app/reader.css', '/app/responsive.css',
-  '/app/screens-habito.js', '/app/screens-habito.css', '/app/screens-perfil.js', '/app/screens-perfil.css', '/app/data/quiz.json',
+  '/app/screens-ritual.js', '/app/screens-ritual.css', '/app/screens-perfil.js', '/app/screens-perfil.css', '/app/data/quiz.json',
   '/app/screens-comunidade.js', '/app/screens-comunidade.css',
   '/app/visual.css',
   '/app/screens-home-jogos.css', '/app/screens-setoristas-mais.css',
