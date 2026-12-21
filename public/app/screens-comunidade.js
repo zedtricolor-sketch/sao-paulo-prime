@@ -152,6 +152,30 @@ function save(s){try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){alert(
 var DB=load();
 if(!DB.mutedRooms)DB.mutedRooms=[];
 if(!DB.emojiRecent)DB.emojiRecent=[];
+/* v32 (Zed): denuncia com prova, bloqueio pessoal, painel do
+   admin, relatar erro e punicoes com prazo. Local nesta etapa,
+   no formato das tabelas chat_reports/chat_mutes/chat_bans/
+   chat_moderation_log para sincronizar quando o servidor ligar. */
+if(!DB.blocks)DB.blocks=(DB.mutes||[]).slice();
+if(!DB.reports)DB.reports=[];
+if(!DB.errors)DB.errors=[];
+if(!DB.mod)DB.mod={mutes:{},bans:{},log:[]};
+function isBlocked(author){return DB.blocks.indexOf(author)>=0;}
+function fmtDateTime(ts){return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function durLabel(days){return days===3?'3 dias':days===7?'1 semana':'1 mês';}
+function punishment(author){
+ var now=Date.now(),b=DB.mod.bans[author],m=DB.mod.mutes[author];
+ if(b&&b.until>now)return{type:'ban',until:b.until,reason:b.reason};
+ if(m&&m.until>now)return{type:'mute',until:m.until,reason:m.reason};
+ return null;}
+function logMod(action,detail){DB.mod.log.unshift({id:uid(),action:action,detail:detail,ts:Date.now()});
+ DB.mod.log=DB.mod.log.slice(0,100);}
+function applyPunishment(type,author,days,reason){
+ var until=Date.now()+days*864e5;
+ DB.mod[type==='ban'?'bans':'mutes'][author]={until:until,reason:reason||'',days:days,ts:Date.now()};
+ logMod(type==='ban'?'ban':'mute',author+' · '+(type==='ban'?'banido':'silenciado')+' por '+durLabel(days)+' (até '+fmtDateTime(until)+')'+(reason?' · '+reason:''));}
+function openCount(){return DB.reports.filter(function(x){return x.status==='aberta';}).length
+ +DB.errors.filter(function(x){return x.status==='aberta';}).length;}
 function isMuted(id){return DB.mutedRooms.indexOf(id)>=0;}
 /* Última lida por sala (Zed, v5): guardada local nesta etapa,
    pronta para o servidor (chat_reads). Sem registro, deriva do
@@ -263,7 +287,7 @@ function syncRoute(){
  var parts=routeKey().split('/');
  if(parts[0]!=='comunidade')return;
  var room=parts[1]||null, info=parts[2]==='info';
- if(room==='bolao'||room==='regras'||room==='escalacao-bolao'){
+ if(room==='bolao'||room==='regras'||room==='escalacao-bolao'||(room==='admin'&&isAdmin())){
   var rk='comunidade/'+room;
   if(view.routeKey!==rk){view.routeKey=rk;view.mode=room;view.room=null;view.menuFor=null;}
   return;
@@ -313,6 +337,7 @@ function paint(el){
  if(view.mode==='bolao'&&App.ritual)App.ritual.renderBolao(el);
  else if(view.mode==='regras'&&App.ritual)App.ritual.renderRegras(el);
  else if(view.mode==='escalacao-bolao'&&App.ritual)App.ritual.renderEscalacaoBolao(el);
+ else if(view.mode==='admin'&&isAdmin())paintAdmin(el);
  else if(view.mode==='info'&&view.room)paintInfo(el);else if(view.mode==='chat'&&view.room)paintChat(el);else paintList(el);
  App.communityUnread.refresh();
 }
@@ -353,6 +378,10 @@ function paintList(el){
  el.innerHTML='<div class="chat-wrap">'
   +'<div class="chat-list-head"><h2>Comunidade</h2>'
   +'<button type="button" class="chat-rules-seal" data-rules-seal>📜 Regras e pontuação</button></div>'
+  +'<div class="chat-list-actions">'
+  +(isAdmin()?'<button type="button" class="chat-admin-btn" data-admin-panel>👑 Painel do administrador'
+    +(openCount()?' <b class="chat-badge">'+openCount()+'</b>':'')+'</button>':'')
+  +'<button type="button" class="chat-error-btn" data-report-error>🐞 Relatar erro do app</button></div>'
   +'<div class="chat-head-divider"></div>'
   +(App.ritual?App.ritual.stripHtml():'')
   +'<div class="chat-rows">'+rows+'</div>'
@@ -372,6 +401,9 @@ function paintList(el){
    if(roomLocked(roomDef(id))&&!isAdmin())return;
    view.adminPreview=null;
    location.hash='#/comunidade/'+id;});});
+ var ap=el.querySelector('[data-admin-panel]');
+ if(ap)ap.addEventListener('click',function(){location.hash='#/comunidade/admin';});
+ bindErrorBtn(el);
  var seal=el.querySelector('[data-rules-seal]');
  if(seal)seal.addEventListener('click',function(){location.hash='#/comunidade/regras';});
  if(App.ritual)App.ritual.bindStrip(el);
@@ -379,7 +411,9 @@ function paintList(el){
 }
 
 function msgHtml(m,r){
- if(DB.mutes.indexOf(m.author)>=0&&!m.mine)return'';
+ if(isBlocked(m.author)&&!m.mine)return '<div class="chat-msg-row theirs" data-msg="'+m.id+'">'
+  +'<div class="chat-blocked-msg">🚫 Mensagem de pessoa bloqueada '
+  +'<button type="button" data-unblock="'+esc(m.author)+'">Desbloquear</button></div></div>';
  var react=Object.keys(m.reactions||{}).filter(function(e){return m.reactions[e]>0;})
   .map(function(e){return'<span class="chat-react">'+e+' '+(m.reactions[e]>1?m.reactions[e]:'')+'</span>';}).join('');
  var body='';
@@ -422,8 +456,8 @@ function menuHtml(m){
   +'<button type="button" data-act="quote" data-id="'+m.id+'">↩️ Responder</button>'
   +(isAdmin()?'<button type="button" data-act="pin" data-id="'+m.id+'">📌 Fixar</button>':'')
   +((m.mine||isAdmin())&&!m.deleted?'<button type="button" data-act="delete" data-id="'+m.id+'">🗑️ Apagar</button>':'')
-  +(!m.mine?'<button type="button" data-act="report" data-id="'+m.id+'">🚩 Denunciar</button>'
-   +'<button type="button" data-act="mute" data-id="'+m.id+'">🔇 Silenciar '+esc(m.author)+'</button>':'')
+  +(!m.mine?'<button type="button" data-act="report" data-id="'+m.id+'">🚩 Denunciar ao administrador</button>'
+   +'<button type="button" data-act="block" data-id="'+m.id+'">🚫 Bloquear '+esc(m.author)+'</button>':'')
   +'</div>';
 }
 function paintInfo(el){
@@ -442,7 +476,20 @@ function paintInfo(el){
   +'<section class="chat-info-card chat-info-row"><div><h4>Silenciar notificações</h4>'
   +'<p>'+(muted?'Você não recebe avisos desta sala.':'Receber avisos desta sala.')+'</p></div>'
   +'<button type="button" class="chat-switch'+(muted?' on':'')+'" data-mute-room role="switch" aria-checked="'+muted+'" aria-label="Silenciar notificações"><i></i></button></section>'
+  +'<section class="chat-info-card"><h4>Pessoas bloqueadas</h4>'
+  +(DB.blocks.length?DB.blocks.map(function(a){
+     return '<div class="chat-blocked-row"><span>🚫 '+esc(a)+'</span>'
+      +'<button type="button" data-unblock="'+esc(a)+'">Desbloquear</button></div>';}).join('')
+    :'<p>Ninguém bloqueado. Bloquear é só para você: a pessoa continua na sala, mas você não vê as mensagens dela.</p>')
+  +'</section>'
+  +'<section class="chat-info-card"><h4>Algo não funcionou?</h4>'
+  +'<p>Conte o erro que a gente conserta.</p>'
+  +'<button type="button" class="chat-error-btn" data-report-error>🐞 Relatar erro do app</button></section>'
   +'</div></div>';
+ bindErrorBtn(el);
+ el.querySelectorAll('[data-unblock]').forEach(function(b){b.addEventListener('click',function(){
+  DB.blocks=DB.blocks.filter(function(a){return a!==b.getAttribute('data-unblock');});
+  save(DB);paint(el);});});
  el.querySelector('[data-info-back]').addEventListener('click',function(){history.back();});
  el.querySelector('[data-mute-room]').addEventListener('click',function(){
   var i=DB.mutedRooms.indexOf(r.id);
@@ -458,6 +505,8 @@ function paintChat(el){
  var j=jogoState(), locked=roomLocked(r);
  var canPost=!locked||isAdmin();
  if(r.adminOnly&&!isAdmin())canPost=false;
+ var myPun=punishment(me());
+ if(myPun&&!isAdmin())canPost=false;
  var msgs=room(r.id).messages.filter(function(m){
   return !view.search||(m.text||'').toLowerCase().indexOf(view.search.toLowerCase())>=0;});
  var html='',lastDay='';
@@ -494,6 +543,10 @@ function paintChat(el){
     +'<button type="button" data-search-toggle>🔍 Buscar na conversa</button>'
     +'<button type="button" data-clear-read>✓ Marcar como lida</button>'
     +'</div>':'')
+  +(myPun&&!isAdmin()?'<div class="chat-pun-seal">'+(myPun.type==='ban'
+     ?'🚫 Você está banido da Comunidade até '+fmtDateTime(myPun.until)+'. Depois disso, volta sozinho.'
+     :'🔇 Você está silenciado até '+fmtDateTime(myPun.until)+'. Pode ler, mas não pode mandar mensagem. Depois disso, volta sozinho.')
+   +'</div>':'')
   +(locked&&isAdmin()?'<div class="chat-admin-seal">👑 Prévia do admin — para o torcedor esta sala está fechada.</div>':'')
   +hooks
   +(pinned?'<div class="chat-pinned">📌 <span>'+esc(preview(pinned))+'</span></div>':'')
@@ -519,7 +572,8 @@ function paintChat(el){
      +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
     /* Avisos (Zed, v10): usuário comum entra só para ler —
        sem barra de digitação nem faixa no lugar dela. */
-    :(r.adminOnly?'':'<div class="chat-locked">'+(r.campeonato?'🔒 Sala trancada · o campeonato ainda não começou.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>'))
+    :(myPun&&!isAdmin()?'<div class="chat-locked">'+(myPun.type==='ban'?'🚫 Banido até ':'🔇 Silenciado até ')+fmtDateTime(myPun.until)+'</div>'
+      :r.adminOnly?'':'<div class="chat-locked">'+(r.campeonato?'🔒 Sala trancada · o campeonato ainda não começou.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>'))
   +'</div>';
  bindChat(el,r,canPost);fitRoomViewport(el);
  var sc=el.querySelector('[data-scroll]');
@@ -618,9 +672,12 @@ function bindChat(el,r,canPost){
   if(act==='quote')view.quote={author:m.author,text:(m.text||preview(m)).slice(0,120)};
   if(act==='pin'){room(r.id).pinnedId=m.id;save(DB);}
   if(act==='delete'){m.deleted=true;m.text='';m.image=null;if(m.kind==='audio')audioDel(m.id);save(DB);}
-  if(act==='report'){DB.reports.push({room:r.id,msg:m.id,author:m.author,ts:Date.now()});save(DB);alert('Denúncia registrada. A moderação vai analisar.');}
-  if(act==='mute'){if(DB.mutes.indexOf(m.author)<0)DB.mutes.push(m.author);save(DB);alert(m.author+' silenciado neste aparelho.');}
+  if(act==='report'){rerender();openReportSheet(el,r,m);return;}
+  if(act==='block'){rerender();openBlockSheet(el,m.author);return;}
   rerender();});});
+ el.querySelectorAll('[data-unblock]').forEach(function(b){b.addEventListener('click',function(){
+  DB.blocks=DB.blocks.filter(function(a){return a!==b.getAttribute('data-unblock');});
+  save(DB);rerender();});});
  el.querySelectorAll('[data-vote]').forEach(function(b){b.addEventListener('click',function(){
   var p=b.getAttribute('data-vote').split(':'),m=findMsg(r,p[0]),i=parseInt(p[1],10);
   if(m&&m.poll&&m.poll.myVote!==i){if(m.poll.myVote!=null)m.poll.options[m.poll.myVote].votes--;
@@ -857,6 +914,168 @@ App.communityShareLineup=function(payload){
   location.hash='#/comunidade/'+room;
   if(App.showScreen)App.showScreen('comunidade');});
  document.body.appendChild(ov);};
+
+/* ---------- v32: denuncia, bloqueio, relatar erro, painel admin ---------- */
+function openSheet(title,bodyHtml,bind){
+ var ov=document.createElement('div');ov.className='chat-share-overlay';
+ ov.innerHTML='<div class="chat-share-sheet chat-mod-sheet" role="dialog" aria-label="'+esc(title)+'">'
+  +'<div class="chat-share-head"><strong>'+esc(title)+'</strong>'
+  +'<button type="button" class="chat-share-close" aria-label="Fechar">✕</button></div>'
+  +bodyHtml+'</div>';
+ ov.addEventListener('click',function(e){
+  if(e.target===ov||e.target.closest('.chat-share-close'))ov.remove();});
+ document.body.appendChild(ov);
+ if(bind)bind(ov,function(){ov.remove();});
+ return ov;}
+function evidenceOf(m){return{text:(m.text||preview(m)).slice(0,500),kind:m.kind||'text',ts:m.ts};}
+function openReportSheet(el,r,m){
+ var reasons=['🤬 Xingamento ou ofensa','📢 Spam ou propaganda','🔞 Conteúdo impróprio','❓ Outro problema'];
+ var chosen=null;
+ openSheet('Denunciar ao administrador',
+  '<p class="chat-mod-txt">O administrador vai ver esta mensagem e decidir. A pessoa não fica sabendo que foi você.</p>'
+  +'<div class="chat-mod-evidence"><b>'+esc(m.author)+'</b><span>'+esc(evidenceOf(m).text)+'</span>'
+  +'<small>'+esc(r.name)+' · '+fmtDateTime(m.ts)+'</small></div>'
+  +'<p class="chat-mod-q">Qual é o problema?</p>'
+  +reasons.map(function(x){return '<button type="button" class="chat-mod-opt" data-reason="'+esc(x)+'">'+esc(x)+'</button>';}).join('')
+  +'<button type="button" class="chat-mod-send" data-send-report disabled>Enviar denúncia</button>',
+  function(ov,close){
+   ov.querySelectorAll('[data-reason]').forEach(function(b){b.addEventListener('click',function(){
+    chosen=b.getAttribute('data-reason');
+    ov.querySelectorAll('[data-reason]').forEach(function(x){x.classList.toggle('on',x===b);});
+    ov.querySelector('[data-send-report]').disabled=false;});});
+   ov.querySelector('[data-send-report]').addEventListener('click',function(){
+    if(!chosen)return;
+    DB.reports.unshift({id:uid(),room:r.id,roomName:r.name,msgId:m.id,author:m.author,
+     reporter:me(),reason:chosen,evidence:evidenceOf(m),ts:Date.now(),status:'aberta',action:''});
+    save(DB);close();alert('✅ Denúncia enviada ao administrador. Obrigado por cuidar da torcida!');});});}
+function openBlockSheet(el,author){
+ openSheet('Bloquear '+author+'?',
+  '<p class="chat-mod-txt">Você não vai mais ver as mensagens de <b>'+esc(author)+'</b>. '
+  +'Isso é só para você: a pessoa continua na sala e não fica sabendo. '
+  +'Dá para desbloquear depois nas informações do grupo.</p>'
+  +'<button type="button" class="chat-mod-send chat-mod-send--danger" data-do-block>🚫 Bloquear pessoa</button>'
+  +'<button type="button" class="chat-mod-cancel" data-cancel-block>Cancelar</button>',
+  function(ov,close){
+   ov.querySelector('[data-cancel-block]').addEventListener('click',close);
+   ov.querySelector('[data-do-block]').addEventListener('click',function(){
+    if(!isBlocked(author))DB.blocks.push(author);
+    save(DB);close();paint(el);});});}
+function bindErrorBtn(el){
+ el.querySelectorAll('[data-report-error]').forEach(function(b){
+  b.addEventListener('click',function(){
+   openSheet('Relatar erro do app',
+    '<p class="chat-mod-txt">Conte o que não funcionou, do seu jeito mesmo. '
+    +'Cai direto no painel do administrador para a gente consertar.</p>'
+    +'<textarea class="chat-mod-area" data-error-text rows="4" '
+    +'placeholder="Ex.: apertei no botão e a tela ficou branca…"></textarea>'
+    +'<button type="button" class="chat-mod-send" data-send-error>Enviar relato</button>',
+    function(ov,close){
+     ov.querySelector('[data-send-error]').addEventListener('click',function(){
+      var t=ov.querySelector('[data-error-text]').value.trim();
+      if(!t){alert('Escreva o que aconteceu, rapidinho.');return;}
+      DB.errors.unshift({id:uid(),reporter:me(),text:t.slice(0,1000),ts:Date.now(),status:'aberta'});
+      save(DB);close();alert('✅ Relato enviado! Obrigado por avisar.');});});});});}
+function durSelect(id){return '<label class="chat-mod-dur">Prazo '
+ +'<select data-dur="'+id+'"><option value="3">3 dias</option>'
+ +'<option value="7">1 semana</option><option value="30">1 mês</option></select></label>';}
+function paintAdmin(el){
+ document.body.classList.remove('chat-open');
+ var tab=view.adminTab||'denuncias';
+ var openR=DB.reports.filter(function(x){return x.status==='aberta';});
+ var openE=DB.errors.filter(function(x){return x.status==='aberta';});
+ var body='';
+ if(tab==='denuncias'){
+  body=openR.length?openR.map(function(x){
+   return '<article class="chat-admin-card"><header><b>'+esc(x.reason)+'</b>'
+    +'<time>'+fmtDateTime(x.ts)+'</time></header>'
+    +'<div class="chat-mod-evidence"><b>'+esc(x.author)+'</b>'
+    +'<span>'+esc(x.evidence?x.evidence.text:'')+'</span>'
+    +'<small>'+esc(x.roomName||x.room)+' · '+fmtDateTime(x.evidence?x.evidence.ts:x.ts)
+    +' · denunciado por '+esc(x.reporter||'?')+'</small></div>'
+    +'<div class="chat-admin-actions">'+durSelect(x.id)
+    +'<button type="button" data-admin-act="delete" data-id="'+x.id+'">🗑️ Apagar mensagem</button>'
+    +'<button type="button" data-admin-act="mute" data-id="'+x.id+'">🔇 Silenciar '+esc(x.author)+'</button>'
+    +'<button type="button" data-admin-act="ban" data-id="'+x.id+'">🚫 Banir '+esc(x.author)+'</button>'
+    +'<button type="button" data-admin-act="dismiss" data-id="'+x.id+'">✓ Resolver sem punição</button>'
+    +'</div></article>';}).join('')
+   :'<p class="chat-admin-empty">🎉 Nenhuma denúncia esperando. A torcida está se comportando!</p>';
+  var done=DB.reports.filter(function(x){return x.status!=='aberta';}).slice(0,10);
+  if(done.length)body+='<h3 class="chat-admin-h">Resolvidas</h3>'+done.map(function(x){
+   return '<article class="chat-admin-card chat-admin-card--done"><b>'+esc(x.author)+'</b> · '
+    +esc(x.reason)+'<br><small>'+esc(x.action||'Resolvida')+' · '+fmtDateTime(x.ts)+'</small></article>';}).join('');
+ }else if(tab==='erros'){
+  body=openE.length?openE.map(function(x){
+   return '<article class="chat-admin-card"><header><b>🐞 Erro relatado</b>'
+    +'<time>'+fmtDateTime(x.ts)+'</time></header><p>'+esc(x.text)+'</p>'
+    +'<small>por '+esc(x.reporter||'?')+'</small>'
+    +'<div class="chat-admin-actions"><button type="button" data-error-done="'+x.id+'">✓ Marcar resolvido</button></div></article>';}).join('')
+   :'<p class="chat-admin-empty">🎉 Nenhum erro relatado esperando.</p>';
+ }else{
+  var act=[];
+  Object.keys(DB.mod.bans).forEach(function(a){var p=punishment(a);
+   if(p&&p.type==='ban')act.push({a:a,p:p});});
+  Object.keys(DB.mod.mutes).forEach(function(a){var p=punishment(a);
+   if(p&&p.type==='mute')act.push({a:a,p:p});});
+  body='<article class="chat-admin-card"><h3 class="chat-admin-h">Punir um membro</h3>'
+   +'<input class="chat-mod-input" data-pun-name placeholder="Nome do membro">'
+   +'<div class="chat-admin-actions">'+durSelect('manual')
+   +'<button type="button" data-pun-manual="mute">🔇 Silenciar</button>'
+   +'<button type="button" data-pun-manual="ban">🚫 Banir</button></div>'
+   +'<small>Quem viola as regras fica fora pelo prazo e volta sozinho quando vencer.</small></article>'
+   +'<h3 class="chat-admin-h">Punições valendo agora</h3>'
+   +(act.length?act.map(function(x){
+      return '<article class="chat-admin-card"><b>'+(x.p.type==='ban'?'🚫 Banido: ':'🔇 Silenciado: ')
+       +esc(x.a)+'</b><br><small>até '+fmtDateTime(x.p.until)+'</small>'
+       +'<div class="chat-admin-actions"><button type="button" data-revoke="'+esc(x.a)+'">Revogar agora</button></div></article>';}).join('')
+     :'<p class="chat-admin-empty">Ninguém punido agora.</p>')
+   +'<h3 class="chat-admin-h">Histórico de moderação</h3>'
+   +(DB.mod.log.length?DB.mod.log.slice(0,30).map(function(x){
+      return '<article class="chat-admin-card chat-admin-card--done">'+esc(x.detail)
+       +'<br><small>'+fmtDateTime(x.ts)+'</small></article>';}).join('')
+     :'<p class="chat-admin-empty">Nada por aqui ainda.</p>');
+ }
+ el.innerHTML='<div class="chat-wrap"><div class="chat-list-head">'
+  +'<h2>👑 Painel do administrador</h2>'
+  +'<button type="button" class="chat-rules-seal" data-admin-back>← Comunidade</button></div>'
+  +'<div class="chat-admin-tabs">'
+  +'<button type="button" data-admin-tab="denuncias" class="'+(tab==='denuncias'?'on':'')+'">🚩 Denúncias'+(openR.length?' ('+openR.length+')':'')+'</button>'
+  +'<button type="button" data-admin-tab="erros" class="'+(tab==='erros'?'on':'')+'">🐞 Relatórios de erro'+(openE.length?' ('+openE.length+')':'')+'</button>'
+  +'<button type="button" data-admin-tab="punicoes" class="'+(tab==='punicoes'?'on':'')+'">⚖️ Punições</button>'
+  +'</div>'+body+'</div>';
+ el.querySelector('[data-admin-back]').addEventListener('click',function(){location.hash='#/comunidade';});
+ el.querySelectorAll('[data-admin-tab]').forEach(function(b){b.addEventListener('click',function(){
+  view.adminTab=b.getAttribute('data-admin-tab');paint(el);});});
+ el.querySelectorAll('[data-admin-act]').forEach(function(b){b.addEventListener('click',function(){
+  var x=DB.reports.filter(function(y){return y.id===b.getAttribute('data-id');})[0];
+  if(!x)return;
+  var act=b.getAttribute('data-admin-act');
+  var sel=el.querySelector('[data-dur="'+x.id+'"]');
+  var days=sel?parseInt(sel.value,10):3;
+  if(act==='delete'){
+   var m=room(x.room)&&room(x.room).messages.filter(function(y){return y.id===x.msgId;})[0];
+   if(m){m.deleted=true;m.text='';m.image=null;}
+   x.action='Mensagem apagada';logMod('delete','Mensagem de '+x.author+' apagada ('+x.reason+')');}
+  else if(act==='mute'||act==='ban'){
+   applyPunishment(act,x.author,days,x.reason);
+   x.action=(act==='ban'?'Banido':'Silenciado')+' por '+durLabel(days);}
+  else{x.action='Resolvida sem punição';logMod('report_resolved','Denúncia de '+x.author+' resolvida sem punição');}
+  x.status='resolvida';save(DB);paint(el);});});
+ el.querySelectorAll('[data-error-done]').forEach(function(b){b.addEventListener('click',function(){
+  var x=DB.errors.filter(function(y){return y.id===b.getAttribute('data-error-done');})[0];
+  if(x)x.status='resolvida';save(DB);paint(el);});});
+ el.querySelectorAll('[data-pun-manual]').forEach(function(b){b.addEventListener('click',function(){
+  var name=(el.querySelector('[data-pun-name]').value||'').trim();
+  if(!name){alert('Escreva o nome do membro.');return;}
+  var days=parseInt(el.querySelector('[data-dur="manual"]').value,10);
+  applyPunishment(b.getAttribute('data-pun-manual'),name,days,'');
+  save(DB);paint(el);});});
+ el.querySelectorAll('[data-revoke]').forEach(function(b){b.addEventListener('click',function(){
+  var a=b.getAttribute('data-revoke');
+  delete DB.mod.bans[a];delete DB.mod.mutes[a];
+  logMod('unban','Punição de '+a+' revogada pelo administrador');
+  save(DB);paint(el);});});
+}
+
 App.registerScreen('comunidade',render);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',App.communityUnread.refresh);
 else App.communityUnread.refresh();
