@@ -120,3 +120,14 @@
 .rit-regra-emoji{font-size:22px;flex:none;width:30px;text-align:center}
 .rit-regra-texto{flex:1;font-size:15.5px;line-height:1.35}
 .rit-regra-pts{font-size:22px;font-weight:800;color:var(--red,#d92b20);flex:none}
+
+/* Bolão v22: perguntas e botões de escolha */
+.rit-pergunta{padding:12px 0 4px;border-top:1px solid var(--line,rgba(0,0,0,.06))}
+.rit-pergunta-titulo{font-size:16px;font-weight:700;margin:0 0 8px;line-height:1.35}
+.rit-pergunta-titulo b{color:var(--red,#d92b20);font-size:18px;white-space:nowrap}
+.rit-seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.rit-seg-btn{flex:1 1 auto;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2,var(--bg,#fff));color:var(--text,#111);font-weight:800;font-size:15px;font-family:inherit}
+.rit-seg-btn.active{background:var(--red,#d92b20);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(217,43,32,.28)}
+.rit-seg-btn:disabled{opacity:.55;cursor:default}
+.rit-resultado-auto{margin:2px 0 8px}
+.rit-strip--3{grid-template-columns:repeat(3,1fr)}
