@@ -365,3 +365,47 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-share-row--locked .chat-avatar{filter:grayscale(.8)}
 .chat-share-lock{font-size:15px}
 .chat-admin-seal{margin:8px 16px 0;padding:6px 12px;border-radius:999px;background:rgba(217,43,32,.08);color:var(--red,#d92b20);font-weight:700;font-size:12px;text-align:center}
+
+/* v27 (Zed, 2026-12-21): plano de fundo dos chats — padrão escuro
+   SPFC escolhido por ele. Estrutura preparada p/ opções futuras:
+   trocar --chat-wallpaper (e o véu) por configuração, sem tela
+   de escolha por ora. Véu atual: 16% preto (claro) / 34% (escuro). */
+:root{--chat-wallpaper:url('/app/images/chat-fundo-spfc.webp');--chat-wallpaper-veil:rgba(8,8,10,.16)}
+:root:not([data-theme="light"]){--chat-wallpaper-veil:rgba(0,0,0,.34)}
+.chat-wrap--room{background-color:#232323;background-image:linear-gradient(var(--chat-wallpaper-veil),var(--chat-wallpaper-veil)),var(--chat-wallpaper);background-size:cover;background-position:center top;background-repeat:no-repeat}
+.chat-scroll{background:transparent}
+:root[data-theme="light"] .chat-scroll,:root:not([data-theme="light"]) .chat-scroll{background:transparent}
+.chat-hooks{background:transparent}
+:root:not([data-theme="light"]) .chat-hooks{background:transparent}
+.chat-hooks button{box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.chat-pinned{margin:0 10px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.chat-bubble{box-shadow:0 2px 7px rgba(0,0,0,.5)}
+.chat-msg-row.theirs .chat-bubble{background:#fff;color:#1c1c1e}
+.chat-msg-row.theirs .chat-bubble::before{background:#fff}
+.chat-msg-row.mine .chat-bubble{background:#e7e7eb;color:#1c1c1e}
+.chat-msg-row.mine .chat-bubble::before{background:#e7e7eb}
+:root:not([data-theme="light"]) .chat-msg-row.theirs .chat-bubble{background:#1f2c34;color:#e9edef}
+:root:not([data-theme="light"]) .chat-msg-row.theirs .chat-bubble::before{background:#1f2c34}
+:root:not([data-theme="light"]) .chat-msg-row.mine .chat-bubble{background:#3a454e;color:#f2f4f5}
+:root:not([data-theme="light"]) .chat-msg-row.mine .chat-bubble::before{background:#3a454e}
+.chat-meta{color:rgba(40,40,45,.62)}
+.chat-msg-row.mine .chat-meta{color:rgba(40,40,45,.62)}
+:root:not([data-theme="light"]) .chat-meta,:root:not([data-theme="light"]) .chat-msg-row.mine .chat-meta{color:rgba(255,255,255,.66)}
+.chat-day span{background:rgba(18,18,20,.85);color:#f2f2f4;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.chat-unread-divider{background:rgba(120,10,18,.72)}
+.chat-unread-divider span{color:#fff}
+.chat-empty{color:#f2f2f4;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.chat-msg-menu{color:rgba(255,255,255,.85);opacity:.9;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.chat-react{background:#fff;color:#1c1c1e;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.chat-sticker small{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.chat-msg-avatar{box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.chat-jump{box-shadow:0 3px 12px rgba(0,0,0,.55)}
+.chat-composer,.chat-rec{background:transparent}
+:root:not([data-theme="light"]) .chat-composer,:root:not([data-theme="light"]) .chat-rec{background:transparent}
+.chat-field{box-shadow:0 3px 12px rgba(0,0,0,.5)}
+.chat-send{box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.chat-rec-hint{color:#f2f2f4;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.chat-quote-bar,.chat-panel,.chat-roommenu{box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.chat-locked{background:#fff;color:#333;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+:root:not([data-theme="light"]) .chat-locked{background:#1f2c34;color:#e9edef}
+.chat-admin-seal{background:rgba(255,255,255,.92)}
