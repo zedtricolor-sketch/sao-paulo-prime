@@ -63,14 +63,19 @@ function emojiGridHtml(items){
   :'<p class="chat-emoji-empty">Nenhum emoji encontrado.</p>';}
 function emojiPanelHtml(){
  var q=(view.emojiSearch||'').toLowerCase().trim();
- var tabs=EMOJI_CATS.map(function(c){return'<button type="button" class="chat-emoji-tab'+(!q&&view.emojiCat===c.id?' on':'')+'" data-emoji-cat="'+c.id+'">'+c.label+'</button>';}).join('');
+ /* v30 (Zed): primeira aba = TODOS (grade completa desde a abertura);
+    Recentes vem depois. */
+ var tabs='<button type="button" class="chat-emoji-tab'+(!q&&view.emojiCat==='todos'?' on':'')+'" data-emoji-cat="todos">😀 Todos</button>'
+  +EMOJI_CATS.map(function(c){return'<button type="button" class="chat-emoji-tab'+(!q&&view.emojiCat===c.id?' on':'')+'" data-emoji-cat="'+c.id+'">'+c.label+'</button>';}).join('');
  var body;
  if(q){var items=[];EMOJI_CATS.forEach(function(c){emojiItems(c).forEach(function(it){if(it.k.indexOf(q)>=0&&items.indexOf(it.e)<0)items.push(it.e);});});
   body='<section class="chat-emoji-section" data-emoji-section="resultados"><div class="chat-emoji-title">Resultados</div>'+emojiGridHtml(items)+'</section>';}
  else{body=EMOJI_CATS.map(function(c){
    var items=c.id==='recentes'?(DB.emojiRecent||[]).slice():emojiItems(c).map(function(it){return it.e;});
-   var inner=items.length?emojiGridHtml(items):'<p class="chat-emoji-empty">Seus emojis recentes aparecem aqui.</p>';
-   return '<section class="chat-emoji-section" data-emoji-section="'+c.id+'"><div class="chat-emoji-title">'+esc(c.label.replace(/^\S+\s/,''))+'</div>'+inner+'</section>';}).join('');}
+   /* v30: sem recentes, a secao nem entra — a grade abre direto
+      nos emojis (nada de tela vazia na abertura). */
+   if(c.id==='recentes'&&!items.length)return '';
+   return '<section class="chat-emoji-section" data-emoji-section="'+c.id+'"><div class="chat-emoji-title">'+esc(c.label.replace(/^\S+\s/,''))+'</div>'+emojiGridHtml(items)+'</section>';}).join('');}
  return '<div class="chat-panel chat-emoji-panel"><input type="search" class="chat-emoji-search" placeholder="Buscar emoji (ex.: fogo, cerveja, gol)" value="'+esc(view.emojiSearch||'')+'" data-emoji-search>'
   +'<div class="chat-emoji-tabs">'+tabs+'</div>'
   +'<div class="chat-emoji-scroll" data-emoji-scroll>'+body+'</div></div>';
@@ -84,7 +89,7 @@ var STICKERS=[
 var ICON_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15C6.99 11.36 6.58 11 6.09 11c-.61 0-1.09.52-1 1.13.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.09c3.02-.43 5.42-2.78 5.91-5.78.1-.61-.39-1.13-1-1.13z"/></svg>';
 var ICON_DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 var ICON_SEND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L17 12 3.39 13.87z"/></svg>';
-var view={mode:'list',room:null,search:'',quote:null,menuFor:null,panel:null,filter:'',unreadMark:null,pendingScroll:null,atBottom:true,lastScrollTop:0,newBelow:0,drafts:{},cursors:{},emojiCat:'recentes',emojiSearch:''};
+var view={mode:'list',room:null,search:'',quote:null,menuFor:null,panel:null,filter:'',unreadMark:null,pendingScroll:null,atBottom:true,lastScrollTop:0,newBelow:0,drafts:{},cursors:{},emojiCat:'todos',emojiSearch:''};
 var match=null, serverMode=false, tickTimer=null, cdTimer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function uid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -640,11 +645,15 @@ function bindChat(el,r,canPost){
   pushMsg(r.id,{text:text,quote:view.quote});view.quote=null;view.panel=null;view.drafts[r.id]='';view.cursors[r.id]=0;rerender();});
  el.querySelector('[data-emoji-toggle]').addEventListener('click',function(){
   saveDraft();var opening=view.panel!=='emoji';view.panel=opening?'emoji':null;
+  /* v30: abrir sempre limpo — busca antiga persistida zerava a
+     grade; abre em Todos, no topo, emojis visiveis na hora. */
+  if(opening){view.emojiSearch='';view.emojiCat='todos';}
   /* v29: abrir emojis fecha o teclado (igual WhatsApp) — senao o
      visualViewport encolhido espremia o painel. O texto e o cursor
      ficam salvos no rascunho e voltam ao fechar o painel. */
   if(opening&&document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   rerender();
+  if(opening){var esc0=el.querySelector('[data-emoji-scroll]');if(esc0)esc0.scrollTop=0;}
   if(!opening){var i=el.querySelector('[data-input]');if(i){i.focus();var c=view.cursors[r.id];if(c!=null)try{i.setSelectionRange(c,c);}catch(e){}}}});
  el.querySelector('[data-attach]').addEventListener('click',function(){view.panel=view.panel==='attach'?null:'attach';rerender();});
  el.querySelector('[data-camera]').addEventListener('click',function(){view.panel='attach';rerender();});
@@ -660,11 +669,11 @@ function bindChat(el,r,canPost){
    var id=b.getAttribute('data-emoji-cat');view.emojiCat=id;
    el.querySelectorAll('[data-emoji-cat]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-emoji-cat')===id);});
    var sc=el.querySelector('[data-emoji-scroll]'),sec=sc&&sc.querySelector('[data-emoji-section="'+id+'"]');
-   if(sc&&sec)sc.scrollTo({top:sec.offsetTop,behavior:'smooth'});});});
+   if(sc)sc.scrollTo({top:sec?sec.offsetTop:0,behavior:'smooth'});});});
   var esc2=el.querySelector('[data-emoji-scroll]');
   if(esc2&&!view.emojiSearch){var ticking=false;
    esc2.addEventListener('scroll',function(){if(ticking)return;ticking=true;
-    requestAnimationFrame(function(){ticking=false;var cur='recentes';
+    requestAnimationFrame(function(){ticking=false;var cur='todos';
      esc2.querySelectorAll('[data-emoji-section]').forEach(function(sec){if(sec.offsetTop<=esc2.scrollTop+24)cur=sec.getAttribute('data-emoji-section');});
      if(cur!==view.emojiCat){view.emojiCat=cur;
       el.querySelectorAll('[data-emoji-cat]').forEach(function(x){var on=x.getAttribute('data-emoji-cat')===cur;x.classList.toggle('on',on);
