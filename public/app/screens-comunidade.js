@@ -9,15 +9,31 @@
 'use strict';
 var App=window.App; if(!App||!App.registerScreen) return;
 var LS='fanhub-chat-v1', UNREAD='fanhub-chat-unread-v1';
+/* Salas e ordem fixa (Zed, 2026-12-21 v7): Avisos e Resenha
+   fixadas no topo; uma sala por campeonato; Sala do jogo sempre
+   por último. Para DESTRANCAR um campeonato quando ele começar,
+   mude locked:true para locked:false na sala abaixo e publique
+   (no servidor, o mesmo vale para chat_rooms.is_locked). */
 var ROOMS=[
- {id:'avisos',name:'Avisos',desc:'Recados oficiais do FanHub',avatar:'📣',adminOnly:true,
-  about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui.'},
- {id:'arquibancada',name:'Arquibancada',desc:'A conversa geral da torcida',avatar:'🇾🇪',
-  about:'A conversa geral da torcida, todo dia: notícias, mercado da bola, escalação e o São Paulo em pauta.'},
- {id:'jogo-da-semana',name:'Jogo da semana',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
-  about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'},
- {id:'resenha',name:'Resenha',desc:'Papo livre e figurinha',avatar:'😂',
-  about:'Papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'}];
+ {id:'avisos',name:'Avisos',desc:'Recados oficiais do FanHub',avatar:'📣',adminOnly:true,pinned:true,
+  about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui; todo assinante lê.'},
+ {id:'resenha',name:'Resenha',desc:'A conversa geral da torcida',avatar:'😂',pinned:true,
+  about:'A conversa geral da torcida, todo dia: São Paulo em pauta, papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'},
+ {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,locked:true,
+  about:'A sala do Campeonato Paulista: abre quando o campeonato começar, para acompanhar o Tricolor rodada a rodada.'},
+ {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,locked:true,
+  about:'A sala da Copa do Brasil: abre quando o campeonato começar, jogo a jogo do mata-mata.'},
+ {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,locked:true,
+  about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
+ {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,locked:true,
+  about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
+ {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
+  about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'}];
+function roomDef(id){return ROOMS.filter(function(r){return r.id===id;})[0];}
+function roomLocked(r){
+ if(r.campeonato)return !!r.locked;
+ if(r.jogo)return jogoState().state!=='open';
+ return false;}
 var RULES=['Respeito sempre: sem xingamento, ataque pessoal ou preconceito.',
  'Sem spam, propaganda ou divulgação sem autorização da administração.',
  'Sem conteúdo ilegal, pirataria ou material ofensivo.',
@@ -96,15 +112,25 @@ function seedState(){
  var s={rooms:{},mutes:[],reports:[],santo:0,seeded:true};
  ROOMS.forEach(function(r){s.rooms[r.id]={messages:[],pinnedId:null,slow:false};});
  s.rooms.avisos.messages=[ex('avisos','Bem-vindo à Comunidade do FanHub! 🇾🇪 Aqui é a casa da torcida tricolor.',180)];
- s.rooms.arquibancada.messages=[
-  ex('arquibancada','Salve, torcida! Essa é a Arquibancada: conversa geral todo dia.',95),
-  ex('arquibancada','Regra de ouro: respeito sempre, zoeira saudável pode. 🔴⚪⚫',94)];
- s.rooms['jogo-da-semana'].messages=[ex('jogo-da-semana','A sala do jogo abre 12h antes da partida e fecha 24h depois. Prepara o palpite! ⚽',60)];
- s.rooms.resenha.messages=[ex('resenha','Resenha liberada: figurinha, meme e papo livre. 😂',30)];
- try{localStorage.setItem(UNREAD,JSON.stringify({avisos:1,arquibancada:2,resenha:1}));}catch(e){}
+ s.rooms.resenha.messages=[
+  ex('resenha','Salve, torcida! Essa é a Resenha: a conversa geral todo dia. 😂',95),
+  ex('resenha','Regra de ouro: respeito sempre, zoeira saudável pode. 🔴⚪⚫',94)];
+ s.rooms['sala-do-jogo'].messages=[ex('sala-do-jogo','A Sala do jogo abre 12h antes da partida e fecha 24h depois. Prepara o palpite! ⚽',60)];
+ try{localStorage.setItem(UNREAD,JSON.stringify({avisos:1,resenha:2}));}catch(e){}
  return s;
 }
-function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(raw);if(s&&s.rooms){ROOMS.forEach(function(r){((s.rooms[r.id]||{}).messages||[]).forEach(function(m){delete m.example;if(m.text)m.text=m.text.replace(/\s*\((mensagem de )?exemplo\)/g,'');});});return s;}}}catch(e){}
+function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(raw);if(s&&s.rooms){
+ /* v7: Arquibancada excluída (mensagens arquivadas, fora da lista);
+    Jogo da semana vira Sala do jogo, mantendo as mensagens. */
+ if(s.rooms.arquibancada){s.archived=s.archived||{};s.archived.arquibancada=s.rooms.arquibancada;delete s.rooms.arquibancada;}
+ if(s.rooms['jogo-da-semana']&&!s.rooms['sala-do-jogo']){s.rooms['sala-do-jogo']=s.rooms['jogo-da-semana'];}
+ delete s.rooms['jogo-da-semana'];
+ if(s.lastRead){if(s.lastRead['jogo-da-semana'])s.lastRead['sala-do-jogo']=s.lastRead['jogo-da-semana'];
+  delete s.lastRead.arquibancada;delete s.lastRead['jogo-da-semana'];}
+ if(s.mutedRooms)s.mutedRooms=s.mutedRooms.filter(function(id){return !!roomDef(id);});
+ ROOMS.forEach(function(r){if(!s.rooms[r.id])s.rooms[r.id]={messages:[],pinnedId:null,slow:false};
+  (s.rooms[r.id].messages||[]).forEach(function(m){delete m.example;if(m.text)m.text=m.text.replace(/\s*\((mensagem de )?exemplo\)/g,'');});});
+ return s;}}}catch(e){}
  var s=seedState();save(s);return s;}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){alert('Armazenamento do aparelho cheio: apague fotos antigas do chat.');}}
 var DB=load();
@@ -117,7 +143,7 @@ function isMuted(id){return DB.mutedRooms.indexOf(id)>=0;}
 if(!DB.lastRead)DB.lastRead={};
 function lastReadIdx(id){var ms=room(id).messages,lr=DB.lastRead[id],i;
  if(lr){for(i=ms.length-1;i>=0;i--)if(ms[i].id===lr)return i;return -1;}
- var n=Math.max(0,parseInt(readUnread()[id],10)||0);
+ var n=Math.min(ms.length,Math.max(0,parseInt(readUnread()[id],10)||0));
  return ms.length-1-n;}
 function unreadCount(id){var ms=room(id).messages,c=0;
  for(var k=lastReadIdx(id)+1;k<ms.length;k++)if(!ms[k].mine&&!ms[k].deleted)c++;
@@ -154,7 +180,7 @@ function matchWindow(){
  var start=new Date(match.startsAt).getTime();
  return{start:start,open:start-12*36e5,close:start+24*36e5};}
 function jogoState(){
- var w=matchWindow();if(!w)return{state:'open'};
+ var w=matchWindow();if(!w)return{state:'locked'}; /* sem jogo confirmado, trancada */
  var now=Date.now();
  if(now<w.open)return{state:'locked',w:w};
  if(now>w.close)return{state:'closed',w:w};
@@ -220,6 +246,12 @@ function syncRoute(){
  if(parts[0]!=='comunidade')return;
  var room=parts[1]||null, info=parts[2]==='info';
  if(room&&!ROOMS.some(function(r){return r.id===room;}))room=null;
+ /* Sala trancada não entra pelo toque nem por link direto; o admin
+    testa com toque longo na lista (view.adminPreview). */
+ if(room&&roomLocked(roomDef(room))&&view.adminPreview!==room){
+  room=null;info=false;
+  if(routeKey()!=='comunidade')try{history.replaceState(null,'','#/comunidade');}catch(e){}
+ }
  var key='comunidade'+(room?'/'+room+(info?'/info':''):'');
  if(view.routeKey===key)return;
  var prevRoom=view.room;
@@ -237,7 +269,7 @@ function syncRoute(){
    (→info) para o voltar do aparelho não sair do app. */
 (function(){
  var parts=routeKey().split('/');
- if(parts[0]==='comunidade'&&parts[1]&&ROOMS.some(function(r){return r.id===parts[1];})){
+ if(parts[0]==='comunidade'&&parts[1]&&ROOMS.some(function(r){return r.id===parts[1]&&!roomLocked(r);})){
   try{
    history.replaceState(null,'','#/comunidade');
    history.pushState(null,'','#/comunidade/'+parts[1]);
@@ -261,15 +293,26 @@ function paintList(el){
  document.body.classList.remove('chat-open');
  var u=readUnread(),j=jogoState();
  var rows=ROOMS.filter(function(r){return !view.filter||r.name.toLowerCase().indexOf(view.filter.toLowerCase())>=0;}).map(function(r){
-  var m=lastMsg(r.id),n=unreadCount(r.id);
-  var locked=r.jogo&&j.state!=='open';
-  var name=r.jogo?matchName():r.name;
-  var sub=r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?'🔒 Sala encerrada · próximo jogo em breve':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(preview(m));
-  return '<button type="button" class="chat-row'+(locked?' chat-row--locked':'')+'" data-open="'+r.id+'">'
+  var m=lastMsg(r.id),n=roomLocked(r)?0:unreadCount(r.id);
+  var locked=roomLocked(r);
+  var name=r.name;
+  var sub;
+  if(r.jogo){
+   sub=matchName()+(match&&match.startsAt?' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'')
+    +(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>'
+      :j.state==='closed'?' · 🔒 Sala encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>');
+  }else if(r.campeonato&&locked){
+   sub='🔒 Começa em breve';
+   /* Paulista: primeiro jogo já está no seed (próximo jogo). */
+   if(r.id==='paulista'&&match&&match.competition&&match.competition.indexOf('Paulista')>=0)
+    sub='🔒 Começa em breve · '+matchName()+' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  }else sub=esc(preview(m));
+  return '<button type="button" class="chat-row'+(locked?' chat-row--locked':'')+'" data-open="'+r.id+'"'+(locked?' aria-disabled="true" title="Sala trancada"':'')+'>'
    +'<span class="chat-avatar">'+r.avatar+'</span>'
    +'<span class="chat-row-main"><span class="chat-row-top"><strong>'+esc(name)+'</strong>'
-   +'<time class="'+(n?'chat-time--new':'')+'">'+(m?fmtTime(m.ts):'')+'</time></span>'
+   +'<time class="'+(n?'chat-time--new':'')+'">'+(!locked&&m?fmtTime(m.ts):'')+'</time></span>'
    +'<span class="chat-row-sub"><span class="chat-row-prev">'+sub+'</span>'
+   +(r.pinned?'<span class="chat-pin" title="Chat fixado">📌</span>':'')
    +(isMuted(r.id)?'<span class="chat-muted-ico" title="Notificações silenciadas">🔕</span>':'')
    +(n?'<span class="chat-badge">'+(n>99?'99+':n)+'</span>':'')+'</span></span></button>';
  }).join('');
@@ -281,8 +324,21 @@ function paintList(el){
   +'</div>';
  el.querySelector('[data-filter]').addEventListener('input',function(e){view.filter=e.target.value;paintList(el);
   var i=el.querySelector('[data-filter]');i.focus();i.setSelectionRange(i.value.length,i.value.length);});
- el.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){
-  location.hash='#/comunidade/'+b.getAttribute('data-open');});});
+ el.querySelectorAll('[data-open]').forEach(function(b){
+  var id=b.getAttribute('data-open'),timer=null,long=false;
+  /* Toque normal em sala trancada não entra. Admin: toque longo
+     (segurar ~0,7s) abre em prévia para testar. */
+  b.addEventListener('pointerdown',function(){long=false;
+   if(roomLocked(roomDef(id))&&isAdmin())timer=setTimeout(function(){long=true;
+    view.adminPreview=id;location.hash='#/comunidade/'+id;},700);});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+   b.addEventListener(ev,function(){clearTimeout(timer);});});
+  b.addEventListener('contextmenu',function(e){if(roomLocked(roomDef(id)))e.preventDefault();});
+  b.addEventListener('click',function(){
+   if(long)return;
+   if(roomLocked(roomDef(id)))return;
+   view.adminPreview=null;
+   location.hash='#/comunidade/'+id;});});
  cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
 }
 
@@ -337,13 +393,13 @@ function menuHtml(m){
 function paintInfo(el){
  document.body.classList.add('chat-open');
  var r=ROOMS.filter(function(x){return x.id===view.room;})[0];
- var name=r.jogo?matchName():r.name, muted=isMuted(r.id);
+ var name=r.name, muted=isMuted(r.id);
  el.innerHTML='<div class="chat-wrap chat-wrap--room chat-info-wrap">'
   +'<div class="chat-head"><button type="button" class="chat-back" data-info-back aria-label="Voltar">←</button>'
   +'<div class="chat-head-main"><strong>Informações do grupo</strong></div></div>'
   +'<div class="chat-info-scroll">'
   +'<div class="chat-info-hero"><span class="chat-info-avatar">'+r.avatar+'</span>'
-  +'<h3>'+esc(name)+'</h3><p>'+esc(r.desc)+' · Assinantes do FanHub</p></div>'
+  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+' · Assinantes do FanHub</p></div>'
   +'<section class="chat-info-card"><h4>Descrição</h4><p>'+esc(r.about)+'</p></section>'
   +'<section class="chat-info-card"><h4>Regras do grupo</h4><ol>'
   +RULES.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></section>'
@@ -363,7 +419,7 @@ function paintChat(el){
  window.__chatEl=el;
  document.body.classList.add('chat-open');
  var r=ROOMS.filter(function(x){return x.id===view.room;})[0];
- var j=jogoState(), locked=r.jogo&&j.state!=='open';
+ var j=jogoState(), locked=roomLocked(r);
  var canPost=!locked||isAdmin();
  if(r.adminOnly&&!isAdmin())canPost=false;
  var msgs=room(r.id).messages.filter(function(m){
@@ -387,8 +443,8 @@ function paintChat(el){
   +'<div class="chat-head"><button type="button" class="chat-back" data-back aria-label="Voltar">←</button>'
   +'<button type="button" class="chat-head-info" data-room-info aria-label="Informações do grupo">'
   +'<span class="chat-avatar chat-avatar--sm">'+r.avatar+'</span>'
-  +'<span class="chat-head-main"><strong>'+esc(r.jogo?matchName():r.name)+'</strong>'
-  +'<small>'+(r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?'🔒 Encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
+  +'<span class="chat-head-main"><strong>'+esc(r.name)+'</strong>'
+  +'<small>'+(r.jogo?esc(matchName())+(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?' · 🔒 Encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
   +'</small></span></button>'
   +'<button type="button" class="chat-icon-btn chat-head-menu" data-room-menu aria-label="Menu da sala">⋮</button></div>'
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
@@ -419,7 +475,7 @@ function paintChat(el){
      +'<button type="button" class="chat-icon-btn" data-attach aria-label="Anexar">📎</button>'
      +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button></div>'
      +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
-    :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
+    :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':r.campeonato?'🔒 Sala trancada · o campeonato ainda não começou.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
   +'</div>';
  bindChat(el,r,canPost);fitRoomViewport(el);
  var sc=el.querySelector('[data-scroll]');
