@@ -33,8 +33,7 @@ var ROOMS=[
  {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,comp:'Copa Sul-Americana',locked:true,startsAt:'2027-03-03T00:00:00-03:00',compStartsAt:'2027-03-03T00:00:00-03:00',spNote:'São Paulo entra na fase de grupos (abril)',
   about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
  {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,comp:'Brasileirão Série A',locked:true,startsAt:'2027-01-27T00:00:00-03:00',compStartsAt:'2027-01-27T00:00:00-03:00',spLabel:'São Paulo estreia em',
-  about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
-}];
+  about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'}];
 function roomDef(id){return ROOMS.filter(function(r){return r.id===id;})[0];}
 function roomLocked(r){
  if(r.campeonato)return !!r.locked&&(!r.startsAt||Date.now()<new Date(r.startsAt).getTime());
