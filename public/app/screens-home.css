@@ -337,7 +337,7 @@
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   padding: 4px 2px 8px;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
