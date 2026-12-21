@@ -1275,3 +1275,8 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 .home-next-teams .fh-team{gap:6px;min-width:0}
 .home-next-teams .fh-crest--lg{width:30px;height:30px;flex:none}
 @media (max-width:380px){.home-next-teams{font-size:18.5px;gap:5px}.home-next-teams .fh-crest--lg{width:26px;height:26px}}
+
+/* v17: subtítulos do card Jogos */
+.home-jogos-sub{margin:14px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2,#b8b8bf)}
+.home-jogos-sub:first-of-type{margin-top:2px}
+#screen-home .last-result .last-result-head h3{display:none}
