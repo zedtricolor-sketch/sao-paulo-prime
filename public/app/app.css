@@ -1251,3 +1251,14 @@ html.spp-theme-anim .app-drawer * {
 @media (prefers-reduced-motion: reduce) {
   .ptr-indicator.ptr-refreshing .ptr-spinner { animation-duration: 1.6s; }
 }
+
+
+/* Escudos originais em tabelas/confrontos (regra do Zed, 2026-12-21) */
+.fh-crest { width: 26px; height: 26px; object-fit: contain; flex: none; display: inline-block; vertical-align: middle; }
+.fh-crest--sm { width: 20px; height: 20px; }
+.fh-crest--lg { width: 40px; height: 40px; }
+.fh-crest-fallback { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface-3, #26262a); color: var(--text-2, #b8b8bf); font-size: 10px; font-weight: 800; }
+.fh-team { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.fh-vs { opacity: .65; font-weight: 700; }
+.fh-match { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fh-match .fh-crest { width: 30px; height: 30px; }
