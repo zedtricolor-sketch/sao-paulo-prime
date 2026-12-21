@@ -178,3 +178,4 @@
 .rit-strip-wrap{padding:10px 14px 10px}
 .rit-card--locked{opacity:1;filter:none}
 .rit-card--locked small{color:var(--muted,#8a8a93)}
+.rit-admin-seal{display:inline-block;margin:8px 0;padding:6px 12px;border-radius:999px;background:rgba(217,43,32,.08);color:var(--red,#d92b20);font-weight:700;font-size:12px}
