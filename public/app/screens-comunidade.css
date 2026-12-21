@@ -280,3 +280,16 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-switch.on i{left:25px}
 :root:not([data-theme="light"]) .chat-info-scroll{background:#111b21}
 :root:not([data-theme="light"]) .chat-info-hero,:root:not([data-theme="light"]) .chat-info-card{background:#1f2c34;color:#e9edef}
+
+/* v5 (2026-12-21, Zed): bolinha discreta p/ voltar às mensagens
+   recentes + faixinha de mensagens não lidas (estilo mensageiro). */
+.chat-jump{position:absolute;right:14px;bottom:86px;z-index:40;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#54656f;box-shadow:0 2px 8px rgba(11,20,26,.28);display:grid;place-items:center;cursor:pointer;padding:0}
+.chat-jump[hidden]{display:none}
+.chat-jump svg{width:26px;height:26px;fill:currentColor}
+.chat-jump-badge{position:absolute;top:-6px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#25d366;color:#fff;font:800 11px/20px var(--font-ui);text-align:center;box-sizing:border-box}
+.chat-jump-badge[hidden]{display:none}
+:root:not([data-theme="light"]) .chat-jump{background:#1f2c34;color:#aebac1}
+.chat-unread-divider{margin:10px -10px;padding:7px 10px;background:rgba(200,16,46,.09);text-align:center}
+.chat-unread-divider span{color:#c8102e;font-size:.8rem;font-weight:800}
+:root:not([data-theme="light"]) .chat-unread-divider{background:rgba(200,16,46,.22)}
+:root:not([data-theme="light"]) .chat-unread-divider span{color:#ff8a96}
