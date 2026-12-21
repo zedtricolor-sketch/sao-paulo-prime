@@ -322,3 +322,6 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-row--locked .chat-avatar{filter:grayscale(1);background:#9aa0a6;box-shadow:none}
 .chat-row--locked .chat-row-top strong,.chat-row--locked .chat-row-prev{color:#8a9299}
 .chat-row--locked:active{background:transparent}
+
+/* v9: ganchos 4-5 botoes (campeonato/sala do jogo) */
+.chat-hooks{grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}
