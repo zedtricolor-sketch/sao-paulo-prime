@@ -62,6 +62,11 @@
     Forward: 'Atacante'
   };
   var DRAFT_KEY = 'spfc-xi';
+  /* Técnico fixo (Zed, 2026-12-21): Guanaes sempre no campinho,
+     na imagem compartilhada e nas escalações salvas. Foto real de
+     divulgação (Flashscore), creditada no card. */
+  var COACH = { name: 'Guanaes', fullName: 'Rafael Guanaes',
+    photoUrl: '/app/images/players/guanaes.jpg' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>\"']/g, function (c) {
@@ -383,7 +388,7 @@
     ctx.strokeRect(px + pw / 2 - 116, py + 26, 232, 56);
     ctx.strokeRect(px + pw / 2 - 116, py + ph - 82, 232, 56);
 
-    (entries || []).forEach(function (e) {
+    (entries || []).filter(function (e) { return !e.coach; }).forEach(function (e) {
       var cx = Math.max(px + 104, Math.min(px + pw - 104, px + pw * e.x / 100));
       var cy = py + ph * e.y / 100;
       var r = 50;
@@ -434,9 +439,35 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillText(name, pillX + pillW / 2, pillY + 21);
     });
+    /* Técnico fixo no canto do campo (banco), foto + nome. */
+    var coachEntry = (entries || []).filter(function (e) { return e.coach; })[0];
+    if (coachEntry) {
+      var ccx = px + 86, ccy = py + ph - 86, cr = 52;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+      ctx.fillStyle = '#111111';
+      ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2); ctx.stroke();
+      if (coachEntry.photoImg) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(ccx, ccy, cr - 2, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(coachEntry.photoImg, ccx - cr, ccy - cr, cr * 2, cr * 2);
+        ctx.restore();
+      }
+      ctx.fillStyle = 'rgba(0,0,0,.72)';
+      rrPath(ctx, ccx + cr + 14, ccy - 34, 252, 68, 20); ctx.fill();
+      ctx.fillStyle = '#ffd94d'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = '700 24px ' + SHARE_FONT;
+      ctx.fillText('TÉCNICO', ccx + cr + 36, ccy - 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 34px ' + SHARE_FONT;
+      ctx.fillText(COACH.name, ccx + cr + 36, ccy + 18);
+    }
     ctx.restore();
 
-    drawShareFooter(ctx, { cta: 'Monte a sua escalação também:' });
+    drawShareFooter(ctx, { cta: 'Monte a sua no FanHub:' });
     return canvas;
   }
 
@@ -843,6 +874,11 @@
         }
         html += '</button>';
       });
+      html += '<div class="esc-coach" title="Técnico: ' + esc(COACH.fullName) +
+        ' · Foto: divulgação"><span class="esc-coach-photo"><img src="' +
+        esc(COACH.photoUrl) + '" alt="' + esc(COACH.fullName) + '"></span>' +
+        '<span class="esc-coach-label"><small>Técnico</small>' +
+        esc(COACH.name) + '</span></div>';
       html += '</div>';
       return html;
     }
@@ -885,9 +921,11 @@
       var hint = el.querySelector('[data-share-hint]');
       if (btn) btn.disabled = n !== 11;
       if (dl) dl.disabled = n !== 11;
+      var comm = el.querySelector('[data-community]');
+      if (comm) comm.disabled = n !== 11;
       if (hint) {
         hint.textContent = n === 11
-          ? 'Imagem pronta — campo, formação e link do app embaixo.'
+          ? 'Imagem pronta — campo, técnico e link da página de venda embaixo.'
           : 'Complete os 11 para gerar a imagem. ' +
             (n === 10 ? 'Falta 1 jogador.' : 'Faltam ' + (11 - n) + ' jogadores.');
       }
@@ -989,17 +1027,49 @@
         var p = playerInSlot(s.key);
         if (p) lines.push(GROUP_LABEL[s.group] + ' — ' + p.name);
       });
-      lines.push('Monte a sua: ' + SHARE_URL);
+      lines.push('Técnico — ' + COACH.fullName);
+      lines.push('Monte a sua no FanHub: ' + SHARE_URL + '/');
       return lines.join('\n');
     }
 
     function lineupEntries() {
-      return buildSlots(formation).map(function (s) {
+      var entries = buildSlots(formation).map(function (s) {
         var p = playerInSlot(s.key);
         return { x: s.x, y: s.y, group: s.group,
           name: p ? p.name : '', jersey: p ? p.jersey : null,
           photoUrl: p ? (p.photoUrl || null) : null };
       });
+      entries.push({ coach: true, name: COACH.name, photoUrl: COACH.photoUrl });
+      return entries;
+    }
+
+    /* Entradas a partir de uma escalação salva (players com slot). */
+    function savedEntries(l) {
+      var bySlot = {};
+      (Array.isArray(l.players) ? l.players : []).forEach(function (p) {
+        if (p && p.slot) bySlot[p.slot] = p;
+      });
+      var entries = buildSlots(l.formation || '4-3-3').map(function (s, i) {
+        var saved = bySlot[s.key] ||
+          (Array.isArray(l.players) ? l.players[i] : null) || {};
+        var p = byId[String(saved.player_id)] || null;
+        return { x: s.x, y: s.y, group: s.group,
+          name: saved.player_name || saved.name || (p ? p.name : ''),
+          jersey: p ? p.jersey : null,
+          photoUrl: p ? (p.photoUrl || null) : null };
+      });
+      entries.push({ coach: true, name: COACH.name, photoUrl: COACH.photoUrl });
+      return entries;
+    }
+    function savedText(l) {
+      var lines = [(l.title || 'Minha escalação') +
+        ' — FanHub - São Paulo FC (' + (l.formation || '') + ')'];
+      savedEntries(l).forEach(function (e) {
+        if (!e.coach && e.name) lines.push(e.group + ' — ' + e.name);
+      });
+      lines.push('Técnico — ' + COACH.fullName);
+      lines.push('Monte a sua no FanHub: ' + SHARE_URL + '/');
+      return lines.join('\n');
     }
 
     /* Pré-carrega os rostos (same-origin) antes de desenhar o canvas;
@@ -1043,7 +1113,7 @@
         if (generatingKey !== key) return;
         generatingKey = '';
         try {
-          readyFile = new File([blob], 'minha-escalacao-sao-paulo-prime.png',
+          readyFile = new File([blob], 'minha-escalacao-fanhub.png',
             { type: 'image/png' });
           readyKey = key;
         } catch (e) { readyFile = null; readyKey = ''; }
@@ -1066,10 +1136,63 @@
           });
         return;
       }
-      /* Imagem ainda gerando ou share de arquivo indisponível:
-         compartilha texto + link, sem download e sem erro feio. */
-      pregenerateShare();
-      shareTextOnly(title, text);
+      /* Sem Web Share de arquivo: baixa a imagem e copia o texto
+         com o link da página de venda (colar na rede escolhida). */
+      if (readyFile && readyKey === lineupKey()) {
+        downloadBlob(readyFile, 'minha-escalacao-fanhub.png');
+        copyShareText(text);
+        return;
+      }
+      preloadFaces(lineupEntries()).then(function (entries) {
+        return shareCanvas(buildLineupCanvas(formation, entries),
+          'minha-escalacao-fanhub.png', title, text);
+      }).then(function (how) {
+        if (how === 'downloaded') {
+          showNotice('ok', 'Imagem baixada e texto com o link copiado — é só postar.');
+        }
+      }).catch(function () { shareTextOnly(title, text); });
+    }
+    function copyShareText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showNotice('ok', 'Imagem baixada e texto com o link copiado — é só postar.');
+        }, function () {
+          showNotice('ok', 'Imagem baixada. Link: ' + SHARE_URL + '/');
+        });
+      } else {
+        showNotice('ok', 'Imagem baixada. Link: ' + SHARE_URL + '/');
+      }
+    }
+    function shareSavedLineup(l) {
+      var title = (l.title || 'Minha escalação') + ' — FanHub - São Paulo FC';
+      var text = savedText(l);
+      preloadFaces(savedEntries(l)).then(function (entries) {
+        return shareCanvas(buildLineupCanvas(l.formation || '4-3-3', entries),
+          'minha-escalacao-fanhub.png', title, text);
+      }).then(function (how) {
+        if (how === 'downloaded') {
+          showNotice('ok', 'Imagem baixada e texto com o link copiado — é só postar.');
+        }
+      }).catch(function () { shareTextOnly(title, text); });
+    }
+    function postToCommunity(l) {
+      var names = (l ? savedEntries(l) : lineupEntries())
+        .filter(function (e) { return !e.coach && e.name; })
+        .map(function (e) { return e.name; });
+      if (names.length !== 11) {
+        showNotice('warn', 'Complete os 11 para compartilhar na Comunidade.');
+        return;
+      }
+      var payload = {
+        title: l ? (l.title || 'Minha escalação') : 'Minha escalação',
+        formation: l ? (l.formation || formation) : formation,
+        names: names, coach: COACH.fullName
+      };
+      if (window.App && App.communityPostLineup) {
+        App.communityPostLineup(payload);
+      }
+      window.location.hash = '#/comunidade/resenha';
+      if (window.App && App.showScreen) App.showScreen('comunidade');
     }
     function shareTextOnly(title, text) {
       if (navigator.share) {
@@ -1081,22 +1204,67 @@
       }
     }
 
-    /* ---- Minhas escalações (mesma tabela/chamadas de screens-mais.js) ---- */
+    /* ---- Minhas escalações: prévia pequenininha do campinho
+       (Zed, 2026-12-21) — tocar abre grande no campo principal
+       para ver/editar; cada uma compartilha e posta na Comunidade. */
+    var savedLineups = [];
+    function miniPitchHtml(l) {
+      var dots = savedEntries(l).filter(function (e) { return !e.coach; })
+        .map(function (e) {
+          var inner = e.photoUrl
+            ? '<img src="' + esc(e.photoUrl) + '" alt="" loading="lazy">'
+            : esc(initials(e.name));
+          return '<span class="esc-mini-dot" style="left:' + e.x + '%;top:' + e.y +
+            '%" title="' + esc(e.name) + '">' + inner + '</span>';
+        }).join('');
+      return '<span class="esc-mini-pitch" aria-hidden="true">' + dots +
+        '<span class="esc-mini-coach" title="Técnico: ' + esc(COACH.fullName) +
+        '"><img src="' + esc(COACH.photoUrl) + '" alt=""></span></span>';
+    }
     function lineupCard(l) {
-      var ps = Array.isArray(l.players) ? l.players : [];
       return '<article class="card esc-lineup" data-lineup-card="' + esc(l.id) + '">' +
-        '<div class="row"><strong>' + esc(l.title || 'Minha escalação') + '</strong>' +
-        '<span class="badge grey">' + esc(l.formation || '') + '</span>' +
-        '<span class="spacer"></span><span class="muted small">' + fmtDate(l.created_at) + '</span></div>' +
-        '<p class="small">' + ps.map(function (p) {
-          return esc((p.slot ? p.slot + ': ' : '') + (p.player_name || p.name || ''));
-        }).join(' · ') + '</p>' +
-        '<div class="row">' +
+        '<button type="button" class="esc-lineup-preview" data-action="esc-lineup-open" ' +
+        'data-lineup-id="' + esc(l.id) + '" aria-label="Abrir ' +
+        esc(l.title || 'Minha escalação') + '">' + miniPitchHtml(l) +
+        '<span class="esc-lineup-meta"><strong>' + esc(l.title || 'Minha escalação') +
+        '</strong><span class="muted small">' + esc(l.formation || '') +
+        ' · Técnico: ' + esc(COACH.name) +
+        (l.created_at ? ' · ' + fmtDate(l.created_at) : '') +
+        '</span><span class="esc-lineup-open-hint">Toque para abrir e editar</span></span></button>' +
+        '<div class="row esc-lineup-actions">' +
+        '<button type="button" class="btn btn-ghost btn-small" data-action="esc-lineup-share" ' +
+        'data-lineup-id="' + esc(l.id) + '">Compartilhar</button>' +
+        '<button type="button" class="btn btn-ghost btn-small" data-action="esc-lineup-community" ' +
+        'data-lineup-id="' + esc(l.id) + '">Comunidade FanHub</button>' +
         '<button type="button" class="btn btn-ghost btn-small" data-action="esc-lineup-copy" ' +
-        'data-lineup-id="' + esc(l.id) + '">Copiar escalação</button>' +
+        'data-lineup-id="' + esc(l.id) + '">Copiar</button>' +
         '<button type="button" class="btn btn-ghost btn-small" data-action="esc-lineup-delete" ' +
         'data-lineup-id="' + esc(l.id) + '">Apagar</button>' +
         '</div></article>';
+    }
+    function findSaved(id) {
+      return savedLineups.filter(function (l) {
+        return String(l.id) === String(id);
+      })[0] || null;
+    }
+    function openSavedLineup(l) {
+      if (!l) return;
+      formation = FORMATIONS[l.formation] ? l.formation : '4-3-3';
+      picks = {};
+      bench = [];
+      (Array.isArray(l.players) ? l.players : []).forEach(function (p) {
+        if (p && p.slot && byId[String(p.player_id)]) {
+          picks[p.slot] = String(p.player_id);
+        }
+      });
+      lastPlacedSlot = null;
+      saveDraft();
+      updatePitch();
+      var titleInput = el.querySelector('[data-form="esc-save"] input[name="title"]');
+      if (titleInput) titleInput.value = l.title || '';
+      showNotice('ok', 'Escalação "' + (l.title || 'Minha escalação') +
+        '" aberta no campo — é só ajustar e salvar de novo.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function loadMyLineups() {
@@ -1119,6 +1287,7 @@
             return;
           }
           var list = res.data || [];
+          savedLineups = list;
           box.innerHTML = list.length
             ? '<h3>Minhas escalações (' + list.length + ')</h3>' +
               list.map(function (l) { return lineupCard(l); }).join('')
@@ -1149,6 +1318,7 @@
       '<div class="esc-share-head"><strong>Compartilhar como imagem</strong>' +
       '<span class="muted small" data-share-hint>Complete os 11 para gerar a imagem.</span></div>' +
       '<button type="button" class="btn btn-block esc-share-main" data-action="esc-share" data-share disabled>Compartilhar imagem</button>' +
+      '<button type="button" class="btn btn-block esc-community-main" data-action="esc-community" data-community disabled>Compartilhar na Comunidade FanHub</button>' +
       '</div>' +
       '<button type="button" class="btn btn-ghost btn-block esc-elenco-link" data-action="esc-elenco">Ver elenco completo</button>' +
       '<form data-form="esc-save" class="esc-save-form">' +
@@ -1206,6 +1376,28 @@
 
       if (action === 'esc-share') {
         shareLineup();
+        return;
+      }
+
+      if (action === 'esc-community') {
+        postToCommunity(null);
+        return;
+      }
+
+      if (action === 'esc-lineup-open') {
+        openSavedLineup(findSaved(t.getAttribute('data-lineup-id')));
+        return;
+      }
+
+      if (action === 'esc-lineup-share') {
+        var sl = findSaved(t.getAttribute('data-lineup-id'));
+        if (sl) shareSavedLineup(sl);
+        return;
+      }
+
+      if (action === 'esc-lineup-community') {
+        var cl = findSaved(t.getAttribute('data-lineup-id'));
+        if (cl) postToCommunity(cl);
         return;
       }
 
@@ -1278,8 +1470,8 @@
 
       if (action === 'esc-lineup-copy') {
         var id = t.getAttribute('data-lineup-id');
-        var card = el.querySelector('[data-lineup-card="' + id + '"]');
-        var text = card ? card.innerText : '';
+        var saved = findSaved(id);
+        var text = saved ? savedText(saved) : '';
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () {
             showNotice('ok', 'Escalação copiada.');
@@ -1332,6 +1524,8 @@
       try { client = App.data.supa(); } catch (e) {
         showNotice('error', e.message); return;
       }
+      picksArr.push({ slot: 'TECNICO', player_name: COACH.fullName,
+        position: 'Técnico' });
       client.from('lineups').insert({
         user_id: user.id, title: title, formation: formation,
         players: picksArr, is_public: true
