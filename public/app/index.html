@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./app.css?v=20261215-fh">
+  <link rel="stylesheet" href="./app.css?v=20261221-splash">
   <!-- Base das telas Setoristas/Mais (rodada 1): define .spp-channel-*,
        .spp-carousel, .spp-video-*, .forum-* e .mais-* usados por
        screens-setoristas.js e screens-mais.js. A rodada 2 só trouxe
@@ -47,12 +47,15 @@
   <link rel="stylesheet" href="./responsive.css?v=20261212-leitor">
   <link rel="stylesheet" href="./screens-habito.css?v=20261212-habito">
   <link rel="stylesheet" href="./screens-perfil.css?v=20261214-perfil">
-    <link rel="stylesheet" href="./screens-comunidade.css?v=20261221-chatv4">
+    <link rel="stylesheet" href="./screens-comunidade.css?v=20261221-chatv5">
   <!-- supabase-js 2.120.0 auto-hospedado (mesmo arquivo do login) -->
   <script src="/js/supabase.min.js"></script>
   <!-- Diretrizes visuais 2026-12-14: 3D num nivel so + desktop/tablet largura total. Por ultimo de proposito. -->
   <link rel="stylesheet" href="./visual.css?v=20261214-previas">
 <link rel="stylesheet" href="./screens-social.css?v=20261214-social">
+  <link rel="apple-touch-startup-image" href="/images/splash-fh-1170x2532.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)">
+  <link rel="apple-touch-startup-image" href="/images/splash-fh-828x1792.jpg" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)">
+  <link rel="apple-touch-startup-image" href="/images/splash-fh-1080x1920.jpg">
 </head>
 <body>
   <!-- ============ SPLASH (2026-12-14) ============
@@ -69,11 +72,8 @@
                oncanplay="this.classList.add('is-ready')" onerror="this.remove()">
           <source src="/app/images/santo-abertura.webm?v=20261214-santo4" type="video/webm">
         </video>
-        <img class="splash-mini-logo" src="/app/images/logo-fanhub-redonda.webp?v=20261215-fh" alt=""
-             width="256" height="256" decoding="async"
-             onerror="this.onerror=null;this.src='/icons/icon-512.jpg?v=20261215-fh'">
       </div>
-      <p class="splash-wordmark">FanHub <span>- São Paulo FC</span></p>
+      <p class="splash-wordmark">FanHub<span>São Paulo FC</span></p>
       <p class="splash-slogan">A casa da torcida tricolor</p>
       <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
       <p class="splash-skip">Toque para pular</p>
@@ -211,7 +211,7 @@
   <script src="./screens-reader.js?v=20261212-leitor"></script>
     <script src="./screens-habito.js?v=20261214-perfil"></script>
     <script src="./screens-perfil.js?v=20261214-perfil"></script>
-    <script src="./screens-comunidade.js?v=20261221-chatv4"></script>
+    <script src="./screens-comunidade.js?v=20261221-chatv5"></script>
   <script>
     // Registra o service worker também dentro do app (antes só a
     // página de vendas registrava) e força a checagem de update na
