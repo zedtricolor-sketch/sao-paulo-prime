@@ -32,23 +32,42 @@ function fmtDay(ts){var d=new Date(ts),t=new Date(),y=new Date(Date.now()-864e5)
  if(d.toDateString()===y.toDateString())return'Ontem';
  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');}
+function fmtDur(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function initials(n){return String(n||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();}
+function avatarHtml(m){
+ if(m.mine){var u=App.data&&App.data.getAvatarUrl&&App.data.getAvatarUrl();
+  return '<span class="chat-msg-avatar">'+(u?'<img src="'+esc(u)+'" alt="">':esc(initials(me())))+'</span>';}
+ if(m.author==='Santo Paulo')return '<span class="chat-msg-avatar"><img src="/images/santo-paulo.jpg" alt=""></span>';
+ return '<span class="chat-msg-avatar">'+esc(initials(m.author))+'</span>';}
+var idbP=null;
+function idb(){if(!idbP)idbP=new Promise(function(res,rej){
+ var q=indexedDB.open('fanhub-chat-audio',1);
+ q.onupgradeneeded=function(){q.result.createObjectStore('audios');};
+ q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});return idbP;}
+function audioPut(id,blob){return idb().then(function(db){return new Promise(function(res,rej){
+ var tx=db.transaction('audios','readwrite');tx.objectStore('audios').put(blob,id);
+ tx.oncomplete=res;tx.onerror=function(){rej(tx.error);};});});}
+function audioGet(id){return idb().then(function(db){return new Promise(function(res,rej){
+ var rq=db.transaction('audios').objectStore('audios').get(id);
+ rq.onsuccess=function(){res(rq.result||null);};rq.onerror=function(){rej(rq.error);};});});}
+function audioDel(id){idb().then(function(db){db.transaction('audios','readwrite').objectStore('audios').delete(id);}).catch(function(){});}
 
 /* ---------- estado local ---------- */
 function seedState(){
  var now=Date.now();
- function ex(room,text,min,extra){var m={id:uid()+room,room:room,author:'Santo Paulo',mine:false,example:true,text:text,ts:now-min*6e4,reactions:{}};if(extra)for(var k in extra)m[k]=extra[k];return m;}
+ function ex(room,text,min,extra){var m={id:uid()+room,room:room,author:'Santo Paulo',mine:false,text:text,ts:now-min*6e4,reactions:{}};if(extra)for(var k in extra)m[k]=extra[k];return m;}
  var s={rooms:{},mutes:[],reports:[],santo:0,seeded:true};
  ROOMS.forEach(function(r){s.rooms[r.id]={messages:[],pinnedId:null,slow:false};});
- s.rooms.avisos.messages=[ex('avisos','Bem-vindo à Comunidade do FanHub! 🇾🇪 Aqui é a casa da torcida tricolor. (mensagem de exemplo)',180)];
+ s.rooms.avisos.messages=[ex('avisos','Bem-vindo à Comunidade do FanHub! 🇾🇪 Aqui é a casa da torcida tricolor.',180)];
  s.rooms.arquibancada.messages=[
-  ex('arquibancada','Salve, torcida! Essa é a Arquibancada: conversa geral todo dia. (exemplo)',95),
-  ex('arquibancada','Regra de ouro: respeito sempre, zoeira saudável pode. 🔴⚪⚫ (exemplo)',94)];
- s.rooms['jogo-da-semana'].messages=[ex('jogo-da-semana','A sala do jogo abre 12h antes da partida e fecha 24h depois. Prepara o palpite! ⚽ (exemplo)',60)];
- s.rooms.resenha.messages=[ex('resenha','Resenha liberada: figurinha, meme e papo livre. 😂 (exemplo)',30)];
+  ex('arquibancada','Salve, torcida! Essa é a Arquibancada: conversa geral todo dia.',95),
+  ex('arquibancada','Regra de ouro: respeito sempre, zoeira saudável pode. 🔴⚪⚫',94)];
+ s.rooms['jogo-da-semana'].messages=[ex('jogo-da-semana','A sala do jogo abre 12h antes da partida e fecha 24h depois. Prepara o palpite! ⚽',60)];
+ s.rooms.resenha.messages=[ex('resenha','Resenha liberada: figurinha, meme e papo livre. 😂',30)];
  try{localStorage.setItem(UNREAD,JSON.stringify({avisos:1,arquibancada:2,resenha:1}));}catch(e){}
  return s;
 }
-function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(raw);if(s&&s.rooms)return s;}}catch(e){}
+function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(raw);if(s&&s.rooms){ROOMS.forEach(function(r){((s.rooms[r.id]||{}).messages||[]).forEach(function(m){delete m.example;if(m.text)m.text=m.text.replace(/\s*\((mensagem de )?exemplo\)/g,'');});});return s;}}}catch(e){}
  var s=seedState();save(s);return s;}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){alert('Armazenamento do aparelho cheio: apague fotos antigas do chat.');}}
 var DB=load();
@@ -65,7 +84,7 @@ App.communityUnread={
 function probeServer(){
  if(serverMode||!App.data||!App.data.supa)return;
  try{App.data.supa().from('chat_rooms').select('id').limit(1).then(function(res){
-  if(res&&!res.error){serverMode=true;var b=document.querySelector('.chat-mode');if(b)b.textContent='Comunidade online';}
+  if(res&&!res.error){serverMode=true;}
  }).catch(function(){});}catch(e){}
 }
 
@@ -99,6 +118,7 @@ function preview(m){
  if(!m)return'Sem mensagens ainda';
  if(m.deleted)return'🚫 Mensagem apagada';
  if(m.kind==='image')return'📷 Foto';
+ if(m.kind==='audio')return'🎤 Áudio'+(m.duration?' '+fmtDur(m.duration):'');
  if(m.kind==='sticker')return'🏷️ '+(m.label||'Figurinha');
  if(m.kind==='poll')return'📊 '+(m.poll?m.poll.q:'Enquete');
  if(m.kind==='lineup')return'📋 Escalação compartilhada';
@@ -117,6 +137,7 @@ function paint(el){
  App.communityUnread.refresh();
 }
 function paintList(el){
+ document.body.classList.remove('chat-open');
  var u=readUnread(),j=jogoState();
  var rows=ROOMS.filter(function(r){return !view.filter||r.name.toLowerCase().indexOf(view.filter.toLowerCase())>=0;}).map(function(r){
   var m=lastMsg(r.id),n=Math.max(0,parseInt(u[r.id],10)||0);
@@ -131,11 +152,11 @@ function paintList(el){
    +(n?'<span class="chat-badge">'+(n>99?'99+':n)+'</span>':'')+'</span></span></button>';
  }).join('');
  el.innerHTML='<div class="chat-wrap">'
-  +'<div class="chat-list-head"><div><h2>Comunidade</h2><p class="chat-mode">'+(serverMode?'Comunidade online':'Prévia neste aparelho · servidor liga em breve')+'</p></div>'
+  +'<div class="chat-list-head"><div><h2>Comunidade</h2></div>'
   +'<span class="chat-head-badge">🇾🇪</span></div>'
   +'<label class="chat-search">🔍<input type="search" placeholder="Buscar conversa" value="'+esc(view.filter)+'" data-filter></label>'
   +'<div class="chat-rows">'+rows+'</div>'
-  +'<p class="chat-note">Só assinantes logados participam. Histórico de 48h (Avisos fica). Sem vídeo: texto, foto, link, figurinha e reação.</p></div>';
+  +'</div>';
  el.querySelector('[data-filter]').addEventListener('input',function(e){view.filter=e.target.value;paintList(el);
   var i=el.querySelector('[data-filter]');i.focus();i.setSelectionRange(i.value.length,i.value.length);});
  el.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){
@@ -150,6 +171,7 @@ function msgHtml(m,r){
   .map(function(e){return'<span class="chat-react">'+e+' '+(m.reactions[e]>1?m.reactions[e]:'')+'</span>';}).join('');
  var body='';
  if(m.deleted)body='<em class="chat-deleted">🚫 Mensagem apagada</em>';
+ else if(m.kind==='audio')body='<div class="chat-audio"><button type="button" class="chat-audio-play" data-audio-play="'+m.id+'" aria-label="Ouvir áudio">▶</button><span class="chat-audio-track"><i data-audio-bar="'+m.id+'"></i></span><small data-audio-time="'+m.id+'">'+fmtDur(m.duration)+'</small><audio data-audio-el="'+m.id+'" preload="metadata"></audio></div>';
  else if(m.kind==='image')body='<button type="button" class="chat-photo" data-photo="'+m.id+'"><img src="'+m.image+'" alt="Foto enviada no chat"></button>'+(m.text?'<div>'+linkify(m.text)+'</div>':'');
  else if(m.kind==='sticker')body='<div class="chat-sticker">'+(m.img?'<img src="'+m.img+'" alt="'+esc(m.label||'Figurinha')+'">':'<span>'+esc(m.emoji||'🇾🇪')+'</span>')+'<small>'+esc(m.label||'')+'</small></div>';
  else if(m.kind==='poll'&&m.poll){
@@ -162,8 +184,9 @@ function msgHtml(m,r){
  else body='<div>'+linkify(m.text||'')+'</div>';
  var quote=m.quote?'<div class="chat-quote"><b>'+esc(m.quote.author)+'</b><span>'+esc(m.quote.text)+'</span></div>':'';
  return '<div class="chat-msg-row '+(m.mine?'mine':'theirs')+'" data-msg="'+m.id+'">'
+  +avatarHtml(m)
   +'<div class="chat-bubble">'
-  +(!m.mine?'<div class="chat-author">'+esc(m.author)+(m.example?' <span class="chat-ex">exemplo</span>':'')+'</div>':'')
+  +(!m.mine?'<div class="chat-author">'+esc(m.author)+'</div>':'')
   +quote+body
   +'<div class="chat-meta"><time>'+fmtTime(m.ts)+'</time>'+(m.mine?'<span class="chat-ticks">✓✓</span>':'')+'</div>'
   +(react?'<div class="chat-reacts">'+react+'</div>':'')
@@ -184,6 +207,7 @@ function menuHtml(m){
   +'</div>';
 }
 function paintChat(el){
+ document.body.classList.add('chat-open');
  var r=ROOMS.filter(function(x){return x.id===view.room;})[0];
  var j=jogoState(), locked=r.jogo&&j.state!=='open';
  var canPost=!locked||isAdmin();
@@ -198,22 +222,22 @@ function paintChat(el){
  var pinned=room(r.id).messages.filter(function(m){return m.id===room(r.id).pinnedId;})[0];
  var hooks=r.jogo?'<div class="chat-hooks">'
    +'<button type="button" data-hook="palpite">🎯 Palpite</button>'
-   +'<button type="button" data-hook="time">📋 Monte seu time</button>'
-   +'<button type="button" data-hook="share-xi">↗️ Compartilhar escalação</button>'
-   +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo comemorando <b>'+DB.santo+'</b></button></div>':'';
+   +'<button type="button" data-hook="time">⚽ Monte seu time</button>'
+   +'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>'
+   +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo <b>'+DB.santo+'</b></button></div>':'';
  el.innerHTML='<div class="chat-wrap chat-wrap--room">'
   +'<div class="chat-head"><button type="button" class="chat-back" data-back aria-label="Voltar">←</button>'
   +'<span class="chat-avatar chat-avatar--sm">'+r.avatar+'</span>'
   +'<div class="chat-head-main"><strong>'+esc(r.jogo?matchName():r.name)+'</strong>'
-  +'<small>'+(r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>'+(isAdmin()?' · prévia admin':''):j.state==='closed'?'🔒 Encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
-  +' · <span class="chat-mode">'+(serverMode?'online':'prévia local')+'</span></small></div>'
+  +'<small>'+(r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?'🔒 Encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
+  +'</small></div>'
   +'<button type="button" class="chat-icon-btn" data-search-toggle aria-label="Buscar na conversa">🔍</button>'
   +'<button type="button" class="chat-icon-btn" data-room-menu aria-label="Menu da sala">⋮</button></div>'
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
   +(view.panel==='roommenu'?'<div class="chat-roommenu">'
     +(isAdmin()?'<button type="button" data-slow>'+(room(r.id).slow?'🐢 Slow mode: ligado (10s)':'🐢 Slow mode: desligado')+'</button>':'')
     +'<button type="button" data-clear-read>✓ Marcar como lida</button>'
-    +'<p>Histórico de 48h'+(r.id==='avisos'?' (Avisos não apaga)':'')+' · moderação ativa</p></div>':'')
+    +'</div>':'')
   +hooks
   +(pinned?'<div class="chat-pinned">📌 <span>'+esc(preview(pinned))+'</span></div>':'')
   +'<div class="chat-scroll" data-scroll>'+html+'</div>'
@@ -227,16 +251,18 @@ function paintChat(el){
      +'<button type="button" data-poll-new>📊 Enquete</button>'
      +'<button type="button" data-stickers-open>🏷️ Figurinhas</button></div>':'')
   +(canPost
-    ?'<form class="chat-composer" data-composer>'
+    ?'<div class="chat-rec" data-rec hidden><button type="button" class="chat-rec-cancel" data-rec-cancel aria-label="Cancelar gravação">🗑️</button><span class="chat-rec-dot"></span><b data-rec-time>0:00</b><span class="chat-rec-hint">Gravando áudio…</span><button type="button" class="chat-send" data-rec-send aria-label="Enviar áudio">➤</button></div>'
+     +'<form class="chat-composer" data-composer><div class="chat-field">'
      +'<button type="button" class="chat-icon-btn" data-emoji-toggle aria-label="Emoji">😀</button>'
      +'<textarea rows="1" placeholder="Mensagem" data-input></textarea>'
      +'<button type="button" class="chat-icon-btn" data-attach aria-label="Anexar">📎</button>'
-     +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button>'
-     +'<button type="submit" class="chat-send" data-send aria-label="Enviar">🎤</button></form>'
+     +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button></div>'
+     +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">🎤</button></form>'
     :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
   +'</div>';
  bindChat(el,r,canPost);
  var sc=el.querySelector('[data-scroll]');if(sc)sc.scrollTop=sc.scrollHeight;
+ hydrateAudio(el);
  cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
 }
 function bindChat(el,r,canPost){
@@ -253,7 +279,7 @@ function bindChat(el,r,canPost){
  if(cr)cr.addEventListener('click',function(){App.communityUnread.setRoom(r.id,0);view.panel=null;rerender();});
  el.querySelectorAll('[data-hook]').forEach(function(b){b.addEventListener('click',function(){
   var h=b.getAttribute('data-hook');
-  if(h==='time'){App.goTo('escalacao');}
+  if(h==='time'){document.body.classList.remove('chat-open');App.goTo('escalacao');}
   else if(h==='palpite'){createPoll(el,r,'Palpite: '+matchName()+' — quem vence?',['São Paulo','Empate',match?match.awayTeam:'Visitante']);}
   else if(h==='santo'){DB.santo++;pushMsg(r.id,{kind:'sticker',label:'Santo Paulo comemorando 🎉',img:'/images/santo-paulo.jpg',text:''});save(DB);rerender();}
   else if(h==='share-xi'){shareLineup(el,r);}
@@ -268,7 +294,7 @@ function bindChat(el,r,canPost){
   if(!m)return rerender();
   if(act==='quote')view.quote={author:m.author,text:(m.text||preview(m)).slice(0,120)};
   if(act==='pin'){room(r.id).pinnedId=m.id;save(DB);}
-  if(act==='delete'){m.deleted=true;m.text='';m.image=null;save(DB);}
+  if(act==='delete'){m.deleted=true;m.text='';m.image=null;if(m.kind==='audio')audioDel(m.id);save(DB);}
   if(act==='report'){DB.reports.push({room:r.id,msg:m.id,author:m.author,ts:Date.now()});save(DB);alert('Denúncia registrada. A moderação vai analisar.');}
   if(act==='mute'){if(DB.mutes.indexOf(m.author)<0)DB.mutes.push(m.author);save(DB);alert(m.author+' silenciado neste aparelho.');}
   rerender();});});
@@ -287,7 +313,7 @@ function bindChat(el,r,canPost){
   send.textContent=input.value.trim()?'➤':'🎤';
   input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';});
  form.addEventListener('submit',function(e){e.preventDefault();
-  var text=input.value.trim();if(!text)return;
+  var text=input.value.trim();if(!text){startRecording(el,r);return;}
   if(room(r.id).slow&&!isAdmin()&&Date.now()-lastSend<10000){alert('Slow mode: aguarde alguns segundos.');return;}
   lastSend=Date.now();
   pushMsg(r.id,{text:text,quote:view.quote});view.quote=null;view.panel=null;rerender();});
@@ -317,6 +343,51 @@ function bindChat(el,r,canPost){
     pushMsg(r.id,{kind:'image',image:dataUrl,text:''});view.panel=null;rerender();
    }).catch(function(){alert('Não consegui ler essa foto.');});});});
 }
+function hydrateAudio(el){
+ el.querySelectorAll('[data-audio-el]').forEach(function(au){
+  var id=au.getAttribute('data-audio-el');
+  audioGet(id).then(function(blob){if(blob)au.src=URL.createObjectURL(blob);}).catch(function(){});
+  var btn=el.querySelector('[data-audio-play="'+id+'"]'),bar=el.querySelector('[data-audio-bar="'+id+'"]'),
+      tm=el.querySelector('[data-audio-time="'+id+'"]');
+  if(btn)btn.addEventListener('click',function(){
+   el.querySelectorAll('[data-audio-el]').forEach(function(o){if(o!==au)o.pause();});
+   el.querySelectorAll('[data-audio-play]').forEach(function(b){if(b!==btn)b.textContent='▶';});
+   if(au.paused){au.play().catch(function(){alert('Não consegui tocar esse áudio.');});btn.textContent='⏸';}
+   else{au.pause();btn.textContent='▶';}});
+  au.addEventListener('timeupdate',function(){
+   if(au.duration&&isFinite(au.duration)){bar.style.width=(au.currentTime/au.duration*100)+'%';
+    tm.textContent=fmtDur(au.currentTime);}});
+  au.addEventListener('ended',function(){btn.textContent='▶';bar.style.width='0%';
+   var m=null;ROOMS.forEach(function(rr){room(rr.id).messages.forEach(function(x){if(x.id===id)m=x;});});
+   tm.textContent=fmtDur(m?m.duration:au.duration);});
+ });}
+var rec=null;
+function startRecording(el,r){
+ if(rec)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+  alert('Este navegador não permite gravar áudio aqui. Tente pelo Chrome atualizado.');return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  var chunks=[],mr=new MediaRecorder(stream),t0=Date.now(),cancelled=false;
+  rec={mr:mr,stream:stream};
+  var bar=el.querySelector('[data-rec]'),form=el.querySelector('[data-composer]');
+  if(!bar){stream.getTracks().forEach(function(t){t.stop();});rec=null;return;}
+  bar.hidden=false;form.hidden=true;
+  var timer=setInterval(function(){var t=el.querySelector('[data-rec-time]');
+   if(t)t.textContent=fmtDur((Date.now()-t0)/1000);},250);
+  function finish(){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop();});rec=null;}
+  el.querySelector('[data-rec-cancel]').onclick=function(){cancelled=true;mr.stop();};
+  el.querySelector('[data-rec-send]').onclick=function(){mr.stop();};
+  mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+  mr.onstop=function(){var dur=(Date.now()-t0)/1000;finish();
+   if(cancelled||!chunks.length){paint(el);return;}
+   var blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+   var msg=pushMsg(r.id,{kind:'audio',text:'',duration:dur,quote:view.quote});view.quote=null;
+   audioPut(msg.id,blob).then(function(){paint(el);}).catch(function(){
+    alert('Não consegui guardar o áudio neste aparelho.');paint(el);});};
+  mr.start();
+ }).catch(function(){
+  alert('Microfone não liberado. Toque no cadeado da barra do navegador, permita o microfone para este site e tente de novo.');});
+}
 function findMsg(r,id){return room(r.id).messages.filter(function(m){return m.id===id;})[0];}
 function createPoll(el,r,q,options){
  if(!options||options.length<2)return;
@@ -325,7 +396,7 @@ function createPoll(el,r,q,options){
 function shareLineup(el,r){
  var draft=null;try{draft=JSON.parse(localStorage.getItem('spfc-xi')||'null');}catch(e){}
  var picks=draft&&draft.picks?Object.keys(draft.picks).map(function(k){return draft.picks[k];}):[];
- if(!picks.length){alert('Monte sua escalação primeiro — te levo pra lá.');App.goTo('escalacao');return;}
+ if(!picks.length){alert('Monte sua escalação primeiro — te levo pra lá.');document.body.classList.remove('chat-open');App.goTo('escalacao');return;}
  var seed=App.data&&App.data.getSeed&&App.data.getSeed();
  var players=(seed&&seed.players)||[];
  var names=picks.map(function(id){
@@ -350,6 +421,8 @@ function openPhoto(src){
   +'<a class="chat-photo-dl" href="'+src+'" download="fanhub-foto.jpg">⬇ Baixar</a>';
  ov.addEventListener('click',function(e){if(e.target===ov||e.target.className==='chat-photo-close')ov.remove();});
  document.body.appendChild(ov);}
+window.addEventListener('hashchange',function(){
+ if(location.hash.indexOf('comunidade')<0)document.body.classList.remove('chat-open');});
 App.registerScreen('comunidade',render);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',App.communityUnread.refresh);
 else App.communityUnread.refresh();
