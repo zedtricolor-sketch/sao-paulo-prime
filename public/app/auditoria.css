@@ -1,0 +1,117 @@
+/* ============================================================
+   Auditoria 2026-12-21 (Zed): PC sem espaço vazio, tema escuro
+   sem card apagado, claro no padrão, mobile sem regressão.
+   Carregado por último; só corrige o que a varredura achou.
+   ============================================================ */
+
+/* Variáveis que faltavam: sem elas, cards caíam no fallback
+   branco mesmo no tema escuro (perfil, bolão, comunidade). */
+:root{
+  --surface-muted:#26262a;
+  --muted:#b8b8bf;
+}
+:root[data-theme="light"]{
+  --surface-muted:#f4f4f6;
+  --muted:#5c5c64;
+}
+
+/* ---------- Tema escuro: nada de card branco/apagado ---------- */
+:root[data-theme="dark"] .mais-menu-btn--light{
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);
+}
+:root[data-theme="dark"] .mais-menu-btn--light:hover{background:var(--surface-3)}
+:root[data-theme="dark"] .mais-menu-btn--black{
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);
+}
+:root[data-theme="dark"] .mais-menu-btn--black:hover{background:var(--surface-3)}
+:root[data-theme="dark"] .pf-stat,
+:root[data-theme="dark"] .pf-history li{background:var(--surface-2);color:var(--text)}
+:root[data-theme="dark"] .pf-head,
+:root[data-theme="dark"] .pf-card{background:var(--surface-1);color:var(--text);border-color:var(--line)}
+:root[data-theme="dark"] .pf-medal{opacity:.62}
+:root[data-theme="dark"] .chat-list-head h2{color:#ff6b61}
+/* Botões desabilitados legíveis nos dois temas */
+.btn:disabled{opacity:.75}
+
+/* ---------- PC/tablet: largura cheia, sem buraco ---------- */
+@media(min-width:768px){
+  /* Notícias e Home: a grade existia mas o contêiner era flex */
+  .news-feed,#screen-noticias .noticias-list{display:grid}
+  #screen-noticias .noticias-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;grid-auto-flow:dense}
+  #screen-noticias .noticias-list>.news-hero{grid-column:span 2}
+
+  /* Seções da Home em coluna estreita: grade interna em 2,
+     não em 4 espremidas com texto vertical */
+  #screen-home .home-universe .mais-news,
+  #screen-home .home-section .mais-news{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  }
+  #screen-home .home-universe .mais-news>*:first-child{grid-column:1/-1}
+
+  /* Sociais: grade de verdade no PC, sem 2 cards gigantes */
+  .social-video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .social-ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .social-post-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* Jogos: lista em 2 colunas ocupando a largura */
+  #screen-jogos .jogos-card{width:100%}
+  #screen-jogos{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:20px;align-items:start;
+  }
+  #screen-jogos>h2,#screen-jogos>.chips,#screen-jogos>.jogos-separator,
+  #screen-jogos>.jogos-big-menus,#screen-jogos>.jogos-table-btn,
+  #screen-jogos>.jogos-table-block,#screen-jogos>.updated-line,
+  #screen-jogos>.empty-state,#screen-jogos>.spp-attribution{grid-column:1/-1}
+
+  /* Comunidade: lista larga, salas em 2 colunas */
+  .chat-wrap{max-width:1180px}
+  .chat-rows{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;
+  }
+  .chat-wrap--room{width:min(1100px,100vw)}
+
+  /* Bolão/regras/check-in: conteúdo largo em 2 colunas */
+  .rit-wrap,.hab-wrap{max-width:1180px;margin-left:auto;margin-right:auto}
+  .rit-regras-grupo{break-inside:avoid}
+
+  /* História/Ingressos/Perfil: sem coluna estreita no meio */
+  #screen-historia,#screen-ingressos{max-width:1180px}
+  .pf-wrap{max-width:1180px}
+
+  /* Mais: menu em grade larga */
+  #screen-mais .mais-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #screen-mais .mais-hub-group{max-width:1180px;margin-left:auto;margin-right:auto}
+}
+@media(min-width:1101px){
+  #screen-noticias .noticias-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .social-video-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .social-ig-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .social-post-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #screen-mais .mais-menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* Escalação do bolão: campo e painel lado a lado */
+  .rit-pitch{max-width:560px}
+}
+
+/* Reveal nunca pode deixar card invisível/apagado se o
+   observador de rolagem falhar: entra sozinho após 1,2s. */
+@keyframes auditoria-reveal-fallback{to{opacity:1;transform:none}}
+html.spp-reveal-on .reveal{animation:auditoria-reveal-fallback .01s linear 1.2s forwards}
+html.spp-reveal-on .reveal.in{animation:none}
+
+@media(min-width:768px){
+  /* Bolão/regras: formulário largo + ranking ao lado, sem vão */
+  .rit-wrap{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);column-gap:24px}
+  .rit-wrap>.rit-head{grid-column:1/-1}
+  /* Campinho da aposta à esquerda, painel à direita */
+  .rit-wrap .rit-pitch{grid-column:1}
+  /* História/Ingressos ocupam a largura */
+  #screen-historia .card,#screen-ingressos .card,
+  #screen-historia .mais-titles,#screen-ingressos .mais-fixtures{max-width:none}
+  .mais-timeline,.mais-fixtures{max-width:none}
+}
+/* Selo de pontos do bolão: número branco sobre o vermelho
+   (a regra do título pintava o número de vermelho no vermelho) */
+.rit-pergunta-titulo .rit-pts-badge{color:#fff}
