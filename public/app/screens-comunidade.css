@@ -293,3 +293,12 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-unread-divider span{color:#c8102e;font-size:.8rem;font-weight:800}
 :root:not([data-theme="light"]) .chat-unread-divider{background:rgba(200,16,46,.22)}
 :root:not([data-theme="light"]) .chat-unread-divider span{color:#ff8a96}
+
+/* v5b (2026-12-21, Zed no celular): composer COLADO ao rodapé.
+   Causa do vão: .chat-wrap{padding:0 0 90px} (resíduo p/ a lista
+   com bottom nav) vinha depois de .chat-wrap--room{padding:0}
+   com a mesma especificidade e vencia — 90px de padding inferior
+   dentro da conversa. Especificidade maior aqui zera isso. */
+.chat-wrap.chat-wrap--room{padding:0}
+.chat-composer,.chat-rec{padding-bottom:max(6px,min(env(safe-area-inset-bottom),16px))}
+.chat-locked{margin-bottom:max(10px,min(env(safe-area-inset-bottom),16px))}
