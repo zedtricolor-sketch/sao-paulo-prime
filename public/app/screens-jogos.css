@@ -542,3 +542,15 @@ button.jogos-card-v16{display:block;position:relative;width:100%;text-align:left
 .jogos-card-info{display:block;margin-top:8px;font-size:12.5px;color:var(--text-2,var(--grey));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jogos-card-v16 .jogos-card-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
 @media (max-width:380px){.jogos-card-team{font-size:13.5px}.jogos-card-info{font-size:11.5px}.jogos-big-menu{font-size:15px}}
+
+/* ---------- v17 (2026-12-21): vermelho do app, selos centrados, menus sem esbranquiçar ---------- */
+.jogos-comp-filter .chip{display:flex;align-items:center;justify-content:center;text-align:center}
+.jogos-comp-filter .chip.active,
+:root[data-theme="light"] .jogos-comp-filter .chip.active,
+:root[data-theme="dark"] .jogos-comp-filter .chip.active{background:var(--red);border-color:var(--red);color:#fff}
+.jogos-big-menu{background:var(--red);opacity:1;border:2px solid transparent;outline:none;box-shadow:var(--elev-1,0 2px 8px rgba(0,0,0,.18))}
+.jogos-big-menu.active{opacity:1;border-color:transparent;box-shadow:inset 0 0 0 2px #fff,0 8px 20px rgba(217,43,32,.35);transform:scale(1.02)}
+.jogos-big-menu.active::before{content:"✓ "}
+.jogos-big-menu:focus,.jogos-big-menu:focus-visible,.jogos-comp-filter .chip:focus,.jogos-comp-filter .chip:focus-visible{outline:none}
+.jogos-big-menu:focus-visible{box-shadow:inset 0 0 0 2px #fff,0 8px 20px rgba(217,43,32,.35)}
+.jogos-comp-filter .chip:focus-visible{box-shadow:inset 0 0 0 2px var(--red)}
