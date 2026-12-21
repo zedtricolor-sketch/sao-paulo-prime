@@ -373,11 +373,21 @@
      media.xPosts), dois carrosséis por seção como o YouTube.
      Sem posts no seed, degrada para cartões de perfil. */
   function socialRows(cards) {
-    var rows = [[], []];
-    cards.forEach(function (c, i) { rows[i % 2].push(c); });
-    return rows.filter(function (r) { return r.length; }).map(function (r) {
-      return '<div class="social-carousel">' + r.join('') + '</div>';
-    }).join('');
+    // v21: UM carrossel só por rede (Zed, 2026-12-21)
+    return cards.length ? '<div class="social-carousel">' + cards.join('') + '</div>' : '';
+  }
+  function profileBallsHtml(media, platform) {
+    var chans = (media.channels || []).filter(function (c) { return c.platform === platform; });
+    if (!chans.length) return '';
+    return '<div class="home-profile-balls" aria-label="Perfis participantes">' + chans.map(function (c) {
+      var initials = String(c.name || '?').split(' ').filter(Boolean).slice(0, 2)
+        .map(function (w) { return w[0]; }).join('').toUpperCase();
+      var ball = c.avatarUrl
+        ? '<img src="' + esc(c.avatarUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=\'<span class=&quot;home-profile-ball-fb&quot;>' + esc(initials) + '</span>\'">'
+        : '<span class="home-profile-ball-fb">' + esc(initials) + '</span>';
+      return '<a class="home-profile-ball pressable" href="' + esc(c.profileUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(c.name) + '">' + ball +
+        '<span>' + esc(c.name) + '</span></a>';
+    }).join('') + '</div>';
   }
   function profileCards(media, platform) {
     return (media.channels || []).filter(function (c) { return c.platform === platform; })
@@ -399,7 +409,7 @@
     if (!cards.length) cards = profileCards(media, 'instagram');
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="Instagram">' +
-      sectionHeadHtml('INSTAGRAM', 'instagram', 'Ver tudo', 'instagram') + socialRows(cards) + '</section>';
+      sectionHeadHtml('INSTAGRAM', 'instagram', 'Ver tudo', 'instagram') + socialRows(cards) + profileBallsHtml(media, 'instagram') + '</section>';
   }
   function xHtml(media) {
     var posts = (media && media.xPosts) || [];
@@ -409,17 +419,17 @@
         '<span class="social-text">' + esc(p.text) + '</span>' +
         '<span class="social-date">' + esc(fmtResultDate(p.publishedAt)) + ' · ver no X ›</span></a>';
     });
-    cards = cards.concat(profileCards(media, 'x'));
+    if (!cards.length) cards = profileCards(media, 'x');
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="X">' +
-      sectionHeadHtml('X · SETORISTAS', 'x', 'Ver tudo', 'x') + socialRows(cards) + '</section>';
+      sectionHeadHtml('X · SETORISTAS', 'x', 'Ver tudo', 'x') + socialRows(cards) + profileBallsHtml(media, 'x') + '</section>';
   }
 
   function mountYoutubeSection(el, media) {
     var box = el.querySelector('[data-home-youtube]');
     if (!box) return;
     if (typeof App.renderYoutubeSection === 'function') {
-      App.renderYoutubeSection(box, media, { showTitle: false, limit: 24, rows: 2 })
+      App.renderYoutubeSection(box, media, { showTitle: false, limit: 16, rows: 1 })
         .catch(function () {
           box.innerHTML = '<div class="empty-state"><b>Vídeos indisponíveis</b>' +
             'Não foi possível carregar os vídeos agora.</div>';
@@ -622,7 +632,7 @@
     if (!items.length) {
       body = calloutHtml({ gotoName: route, variant: 'plain', icon: 'SP', title: title, text: subtitle });
     } else {
-      body = '<div class="home-preview-grid">' + items.slice(0, 4).map(function (item) {
+      body = '<div class="home-preview-grid">' + items.slice(0, 4).map(function (item, idx) {
         var img = pick(item, 'imageUrl', 'image_url');
         var url = pick(item, 'sourceUrl', 'source_url');
         var media = '<span class="home-preview-media' + (isUsableImg(img) ? '' : ' show-fallback') +
@@ -637,14 +647,15 @@
         var inner = media + '<span class="home-preview-text">' +
           '<strong class="clamp-3">' + esc(item.headline || 'Sem título') + '</strong>' +
           (meta ? '<small>' + esc(meta) + '</small>' : '') + '</span>';
+        var featCls = idx === 0 ? ' home-preview-card--feat' : '';
         return (typeof url === 'string' && /^https?:\/\//i.test(url))
-          ? '<a class="home-preview-card news-card reveal pressable" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
-          : '<a class="home-preview-card reveal pressable" href="#/' + esc(route) + '" data-goto="' + esc(route) + '">' + inner + '</a>';
+          ? '<a class="home-preview-card news-card reveal pressable' + featCls + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+          : '<a class="home-preview-card reveal pressable' + featCls + '" href="#/' + esc(route) + '" data-goto="' + esc(route) + '">' + inner + '</a>';
       }).join('') + '</div>' +
       '<p class="home-inline-link"><a href="#/' + esc(route) + '" data-goto="' + esc(route) + '">' +
       'Ver todas as notícias de ' + esc(title) + ' ›</a></p>';
     }
-    return '<section class="home-section" aria-label="' + esc(title) + '">' +
+    return '<section class="home-section home-universe home-universe--' + esc(route) + '" aria-label="' + esc(title) + '">' +
       sectionHeadHtml(title, route, 'Ver tudo', icon) + body + '</section>';
   }
 
@@ -1267,13 +1278,7 @@
       newsBlock += '</div>';
     }
     sectionBlocks.push(newsBlock + '</section>');
-    // Pacote do Hábito (2026-12-12): entrada logo apos Noticias.
-    sectionBlocks.push('<section class="home-section" aria-label="Hábito Tricolor">' +
-      sectionHeadHtml('Hábito Tricolor', 'habito', 'Jogar', 'escalacao') +
-      '<div class="reveal" style="padding:4px 2px 8px">' +
-      '<p style="margin:0 0 10px;line-height:1.55">🎯 Bolão sem dinheiro · ❓ Quiz do dia · 🏅 Check-in com medalha · ⭐ Notas da torcida</p>' +
-      '<a href="#/habito" data-goto="habito" style="display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:14px;background:var(--red-cta);color:#fff;font-weight:800;text-decoration:none">Entrar no Hábito ›</a>' +
-      '</div></section>');
+    // Hábito Tricolor saiu da Home (2026-12-21): mora na Comunidade.
 
     /* 2 — YouTube (duas linhas roláveis round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
@@ -1310,44 +1315,9 @@
         (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
         '</a>';
     }
-    gamesBlock += standingsHtml(seed);
-    gamesBlock += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
     sectionBlocks.push(gamesBlock + '</section>');
 
-    /* 4 — Escalação */
-    var draftCount = lineupDraftCount();
-    sectionBlocks.push('<section class="home-section" aria-label="Escalação">' +
-      sectionHeadHtml('Escalação', 'escalacao', 'Montar', 'escalacao') +
-      calloutHtml({
-        gotoName: 'escalacao', variant: 'lineup', icon: 'XI',
-        title: 'Monte sua escalação',
-        text: 'Escolha a formação e coloque os 11 em campo.',
-        meta: draftCount ? draftCount + '/11 escalados no seu rascunho' : 'Toque em um círculo para começar'
-      }) +
-      '<p class="home-inline-link"><a href="#/elenco" data-goto="elenco">Ver elenco completo ›</a></p></section>');
-
-    /* 5 — Fórum */
-    sectionBlocks.push('<section class="home-section" aria-label="Fórum da Torcida">' +
-      sectionHeadHtml('Fórum da Torcida', 'forum', 'Ver tudo', 'forum') +
-      '<div class="home-forum-card">' +
-      '<p class="home-forum-intro">Resenha organizada por assunto — toque num ' +
-      'assunto para entrar direto na conversa.</p>' +
-      '<div class="home-forum-preview" data-home-forum-preview></div>' +
-      '<p class="home-inline-link"><a href="#/forum">Abrir o fórum e criar um assunto ›</a></p>' +
-      '</div></section>');
-
-    /* 6 — Comunidade fechada */
-    sectionBlocks.push('<section class="home-section" aria-label="Comunidade fechada">' +
-      sectionHeadHtml('Comunidade fechada', 'mais', 'Ver tudo', 'comunidade') +
-      '<div class="home-community-card">' +
-      '<p class="home-community-badge"><span aria-hidden="true">●</span> Comunidade fechada no WhatsApp</p>' +
-      '<p class="home-community-text">A conversa em tempo real da torcida, só para ' +
-      'assinantes: comentários durante os jogos, bastidores e avisos, direto no seu WhatsApp.</p>' +
-      '<a class="home-community-cta pressable" data-home-community-cta href="#/mais/comunidade">' +
-      'Ir para a comunidade</a>' +
-      '<p class="home-community-note" data-home-community-note>' +
-      'Convite liberado dentro do app para assinantes ativos.</p>' +
-      '</div></section>');
+    /* Escalação, Fórum e Comunidade fechada saíram da Home (Zed, 2026-12-21). */
 
     /* 7–9 — Menor repercussão, nesta ordem */
     sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia, 'cotia'));
@@ -1430,8 +1400,6 @@
         shareMatchCard(seed, next, shareBtn);
       });
     }
-    loadForumPreview(el, myForumToken);
-    wireCommunityCta(el);
     startLiveMatch(el, seed, next);
     setupHeroParallax(el);
 
