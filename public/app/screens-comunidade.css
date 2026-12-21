@@ -495,3 +495,13 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
    area de toque invisivel confortavel preservada. */
 .chat-reply-btn{width:16px;height:16px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .chat-reply-btn::after{inset:-12px}
+
+/* v34 (Zed, 2026-12-21): painel de emojis abria em branco, so
+   beiradinhas no lado direito. Causa: .chat-panel generico tem
+   flex-wrap:wrap; o painel de emojis (v29) virou flex-direction:
+   column sem desligar o wrap, entao busca+abas ocupavam a 1a
+   coluna e a grade rolavel quebrava para uma 2a coluna fora da
+   tela (x=384 numa tela de 390). Correcao: nowrap e filhos com
+   largura/min-width controlados. */
+.chat-panel.chat-emoji-panel{flex-wrap:nowrap}
+.chat-emoji-panel>.chat-emoji-search,.chat-emoji-panel>.chat-emoji-tabs,.chat-emoji-panel>.chat-emoji-scroll{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
