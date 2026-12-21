@@ -450,3 +450,9 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-emoji-panel .chat-emoji-scroll{flex:1 1 auto;min-height:180px}
 .chat-emoji-section{content-visibility:visible;contain:none}
 .chat-emoji-grid>button{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;color:inherit}
+
+/* v31 (Zed, 2026-12-21): setinha de responder virada para o lado certo
+   (espelhada) e quase metade do tamanho, discreta ao lado do balao;
+   area de toque preservada com ::after invisivel maior. */
+.chat-reply-btn{position:relative;width:22px;height:22px;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.chat-reply-btn::after{content:"";position:absolute;inset:-9px;border-radius:50%}
