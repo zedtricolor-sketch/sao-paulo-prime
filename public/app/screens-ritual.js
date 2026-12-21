@@ -173,7 +173,7 @@ function renderBolao(el){
   var kickoff=next?new Date(next.startsAt).getTime():0,gwin=gameWindow(next,'bolao'),locked=gwin.state!=='open';
   var mk=matchKey(next),pred=(s.bolao&&s.bolao[mk])||{},leagues=s.leagues||[];
   function opts(sel,extra){return '<option value="">Escolher jogador…</option>'+(extra||'')+players.map(function(p){return '<option value="'+esc(p.name)+'"'+(sel===p.name?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');}
-  function seg(name,choices,sel){return '<div class="rit-seg" data-rit-seg="'+name+'">'+choices.map(function(c){return '<button type="button" class="rit-seg-btn'+(String(sel)===String(c[0])?' active':'')+'" data-val="'+esc(c[0])+'"'+(locked?' disabled':'')+'>'+esc(c[1])+'</button>';}).join('')+'</div>';}
+  function seg(name,choices,sel){return '<div class="rit-seg" data-rit-seg="'+name+'">'+choices.map(function(c){return '<button type="button" class="rit-seg-btn'+(String(sel)===String(c[0])?' active':'')+'" data-val="'+esc(c[0])+'" aria-pressed="'+(String(sel)===String(c[0])?'true':'false')+'"'+(locked?' disabled':'')+'><span class="rit-check" aria-hidden="true">✓</span><span>'+esc(c[1])+'</span></button>';}).join('')+'</div>';}
   function pergunta(emoji,texto,pts,corpo){return '<div class="rit-pergunta"><p class="rit-pergunta-titulo"><span>'+emoji+' '+texto+'</span><b class="rit-pts-badge">+'+pts+'</b></p>'+corpo+'</div>';}
   function playerBtn(field,sel,extraLabel){
    var label=sel==='none'?extraLabel:(sel||'Tocar para escolher o jogador…');
@@ -186,7 +186,7 @@ function renderBolao(el){
      +'<li>🎯 Placar: <b>'+esc(next.homeTeam)+' '+pred.home+' × '+pred.away+' '+esc(next.awayTeam)+'</b></li>'
      +(pred.result?'<li>✅ Fim da partida: <b>'+esc(resLbl[pred.result]||'')+'</b></li>':'')
      +'<li>⚽ Primeiro gol: <b>'+esc({spfc:'São Paulo',adv:'Adversário',none:'Ninguém (0 a 0)'}[pred.firstGoal]||'—')+'</b></li>'
-     +'<li>🎩 Hat-trick: <b>'+esc(pred.hatTrick==='none'?'Não vai ter hat-trick':(pred.hatTrick||'—'))+'</b></li>'
+     + '<li>🎩 Hat-trick do São Paulo: <b>'+esc(pred.hatTrick&&pred.hatTrick!=='none'?pred.hatTrick:'—')+'</b></li>'
      +'<li>⭐ Craque: <b>'+esc(pred.craque||'—')+'</b></li>'
      +'<li>😱 Gol contra do São Paulo: <b>'+(pred.ownGoal==='true'?'Sim':pred.ownGoal==='false'?'Não':'—')+'</b></li>'
      +'<li>🧱 São Paulo toma gol: <b>'+(pred.concede==='true'?'Sim':pred.concede==='false'?'Não — baliza zero!':'—')+'</b></li></ul></div>':'';
@@ -204,7 +204,7 @@ function renderBolao(el){
     +pergunta('✅','Como termina a partida? Marque um X',5,seg('result',[['win','Vitória'],['draw','Empate'],['loss','Derrota']],pred.result)
       +'<p class="hab-note">Vale o fim da partida para o São Paulo.</p>')
     +pergunta('⚽','Quem faz o primeiro gol?',5,seg('firstGoal',[['spfc','São Paulo'],['adv','Adversário'],['none','Ninguém (0 a 0)']],pred.firstGoal))
-    +pergunta('🎩','Quem faz um hat-trick (3 gols)?',20,playerBtn('hatTrick',pred.hatTrick,'Não vai ter hat-trick'))
+    +pergunta('🎩','Qual jogador do São Paulo vai fazer hat-trick hoje? (3 gols)',20,playerBtn('hatTrick',pred.hatTrick==='none'?'':pred.hatTrick,''))
     +pergunta('⭐','Quem vai ser o craque do jogo?',10,playerBtn('craque',pred.craque,''))
     +pergunta('😱','Vai ter gol contra do São Paulo?',7,seg('ownGoal',[['true','Sim'],['false','Não']],pred.ownGoal))
     +pergunta('🧱','Baliza zero: o São Paulo vai tomar gol hoje?',3,seg('concede',[['true','Sim, vai tomar'],['false','Não, baliza zero!']],pred.concede))
@@ -224,8 +224,8 @@ function renderBolao(el){
   el.querySelectorAll('[data-rit-seg]').forEach(function(group){
    group.querySelectorAll('.rit-seg-btn').forEach(function(btn){
     btn.addEventListener('click',function(){
-     group.querySelectorAll('.rit-seg-btn').forEach(function(b){b.classList.remove('active');});
-     btn.classList.add('active');});});});
+     group.querySelectorAll('.rit-seg-btn').forEach(function(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+     btn.classList.add('active');btn.setAttribute('aria-pressed','true');});});});
   function segVal(name){var b=el.querySelector('[data-rit-seg="'+name+'"] .rit-seg-btn.active');return b?b.getAttribute('data-val'):'';}
   tickCountdowns(el);
   /* lista completa de jogadores (hat-trick/craque): tocar abre,
@@ -233,9 +233,8 @@ function renderBolao(el){
   el.querySelectorAll('[data-rit-player]').forEach(function(btn){
    btn.addEventListener('click',function(){
     var field=btn.getAttribute('data-rit-player');
-    var extra=field==='hatTrick'?'<button type="button" class="rit-player-row rit-player-row--extra" data-pick="none"><span>🚫</span><span><b>Não vai ter hat-trick</b><small>Vale os mesmos +20 se acertar</small></span></button>':'';
-    var w=sheet(field==='hatTrick'?'🎩 Quem faz hat-trick?':'⭐ Quem é o craque do jogo?',
-     extra+'<div class="rit-player-list">'+players.map(function(p){
+    var w=sheet(field==='hatTrick'?'🎩 Qual jogador do São Paulo vai fazer hat-trick hoje?':'⭐ Quem é o craque do jogo?',
+     '<div class="rit-player-list">'+players.map(function(p){
       return '<button type="button" class="rit-player-row" data-pick="'+esc(p.name)+'">'
        +(p.photoUrl?'<img src="'+esc(p.photoUrl)+'" alt="" loading="lazy">':'<span class="rit-player-ini">'+esc(p.name.slice(0,1))+'</span>')
        +'<span><b>'+esc(p.name)+'</b><small>'+esc(p.positionGroup||'')+(p.jersey?' · camisa '+p.jersey:'')+'</small></span></button>';}).join('')+'</div>');
@@ -243,7 +242,7 @@ function renderBolao(el){
      row.addEventListener('click',function(){
       var v=row.getAttribute('data-pick');
       btn.setAttribute('data-val',v);btn.classList.add('filled');
-      btn.querySelector('span').textContent=v==='none'?'Não vai ter hat-trick':v;
+      btn.querySelector('span').textContent=v;
       closeSheet();});});
    });});
   function playerVal(field){var b=el.querySelector('[data-rit-player="'+field+'"]');return b?b.getAttribute('data-val'):'';}
@@ -530,12 +529,12 @@ function renderRegras(el){
     linha('🎯','Acertou o placar exato?','+10')
     +linha('✅','Acertou o fim da partida? Vitória, empate ou derrota','+5')
     +linha('⚽','Acertou quem faz o primeiro gol? São Paulo ou adversário','+5')
-    +linha('🎩','Acertou quem faz um hat-trick (3 gols)?','+20')
+    +linha('🎩','Acertou qual jogador do São Paulo faz hat-trick (3 gols)?','+20')
     +linha('⭐','Acertou o craque do jogo?','+10')
     +linha('😱','Acertou se vai ter gol contra do São Paulo? Sim ou não','+7')
     +linha('🧱','Baliza zero: acertou se o São Paulo toma gol? Sim ou não','+3')
     +'<p class="hab-note">Cada pergunta vale sozinha e <b>soma</b>! Exemplo: falou 2 a 0 e foi 2 a 0? Placar exato +10, vitória +5, baliza zero +3… já são 18 pontos. Num jogo só dá para fazer até <b>60 pontos</b>.</p>'
-    +'<p class="hab-note">🎩 No hat-trick você escolhe o jogador ou marca “não vai ter hat-trick”. Acertou, são +20.</p>'
+    +'<p class="hab-note">🎩 No hat-trick você escolhe UM jogador do São Paulo. Só ganha os +20 se esse jogador fizer os 3 gols.</p>'
     +'<p class="hab-note">⏰ O bolão <b>abre 12 horas antes</b> do jogo e <b>fecha 30 minutos antes</b>. Pode mudar até fechar.</p>')
   +grupo('🏅 Check-in — dia de jogo',
     linha('📍','Disse onde vai assistir?','+5')
