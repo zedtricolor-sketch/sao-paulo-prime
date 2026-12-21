@@ -397,7 +397,13 @@ var vvHandler=null;
 function fitRoomViewport(el){
  var wrap=el.querySelector('.chat-wrap--room');if(!wrap||!window.visualViewport)return;
  function apply(){var vv=window.visualViewport;
-  wrap.style.height=vv.height+'px';wrap.style.top=vv.offsetTop+'px';wrap.style.bottom='auto';
+  /* Sem teclado, quem manda é o inset:0 do CSS (fixed de ponta a
+     ponta). A altura do visualViewport só entra com o teclado
+     aberto — aplicada sempre, uma medição menor que a tela no
+     Android/PWA deixava vão embaixo do composer. */
+  if(window.innerHeight-vv.height>80){
+   wrap.style.height=vv.height+'px';wrap.style.top=vv.offsetTop+'px';wrap.style.bottom='auto';}
+  else{wrap.style.height='';wrap.style.top='';wrap.style.bottom='';}
   var sc=wrap.querySelector('[data-scroll]');if(sc&&view.atBottom)sc.scrollTop=sc.scrollHeight;}
  if(vvHandler){window.visualViewport.removeEventListener('resize',vvHandler);
   window.visualViewport.removeEventListener('scroll',vvHandler);}
