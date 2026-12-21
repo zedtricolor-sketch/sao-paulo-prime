@@ -2,7 +2,6 @@
    Própria (#/perfil): medalhas, check-ins, progresso, ranking de
    palpites semanal/mensal + histórico, notificações.
    Pública (#/perfil/<id>): só o público (nome, foto, atividade no
-   fórum; medalhas/check-ins contados quando a view pública existir).
    Dados: localStorage (spp-habito-v1, mesmo do Ritual da Comunidade) +
    Supabase habit (checkins, bolao_predictions, quiz_results). */
 (function () {
@@ -114,10 +113,9 @@
     if (!client) { el.innerHTML = '<div class="pf-wrap"><p class="pf-note">Perfil indisponível agora.</p></div>'; return; }
     Promise.all([
       client.from('profiles').select('display_name,avatar_url').eq('id', uid).maybeSingle(),
-      client.from('forum_topics').select('id,title,created_at').eq('author_id', uid).eq('is_deleted', false).order('created_at', { ascending: false }).limit(5),
       client.from('public_fan_stats').select('*').eq('user_id', uid).maybeSingle()
     ]).then(function (res) {
-      var prof = res[0].data || {}, topics = res[1].data || [], stats = res[2].error ? null : res[2].data;
+      var prof = res[0].data || {}, stats = res[1].error ? null : res[1].data;
       var name = prof.display_name || 'Torcedor tricolor';
       el.innerHTML = '<div class="pf-wrap"><header class="pf-head">' +
         (prof.avatar_url ? '<img class="pf-avatar" src="' + esc(prof.avatar_url) + '" alt="">' : '<span class="pf-avatar pf-initials">' + esc(initials(name)) + '</span>') +
@@ -125,9 +123,7 @@
         '<section class="pf-card"><h3>🏅 Conquistas públicas</h3>' +
         (stats ? '<div class="pf-stats"><div class="pf-stat"><b>' + (stats.checkins_total || 0) + '</b><span>check-ins</span></div><div class="pf-stat"><b>' + (stats.checkins_morumbi || 0) + '</b><span>🏟️ no Morumbi</span></div><div class="pf-stat"><b>' + (stats.bolao_points || 0) + '</b><span>pts no bolão</span></div></div>'
                : '<p class="pf-note">Medalhas e check-ins deste torcedor ficam visíveis aqui assim que o placar público for ativado.</p>') + '</section>' +
-        '<section class="pf-card"><h3>💬 No fórum</h3>' +
-        (topics.length ? '<ul class="pf-history">' + topics.map(function (t) { return '<li><a href="#/forum/' + esc(t.id) + '">' + esc(t.title) + '</a></li>'; }).join('') + '</ul>'
-                       : '<p class="pf-note">Ainda sem assuntos abertos no fórum.</p>') + '</section></div>';
+        '</div>';
     }).catch(function () { el.innerHTML = '<div class="pf-wrap"><p class="pf-note">Não consegui carregar este perfil agora.</p></div>'; });
   }
 
