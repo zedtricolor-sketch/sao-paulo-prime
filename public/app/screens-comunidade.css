@@ -364,3 +364,4 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-share-row--locked{opacity:.55;cursor:default}
 .chat-share-row--locked .chat-avatar{filter:grayscale(.8)}
 .chat-share-lock{font-size:15px}
+.chat-admin-seal{margin:8px 16px 0;padding:6px 12px;border-radius:999px;background:rgba(217,43,32,.08);color:var(--red,#d92b20);font-weight:700;font-size:12px;text-align:center}
