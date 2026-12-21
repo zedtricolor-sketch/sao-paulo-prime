@@ -129,15 +129,15 @@
       /* ---- Bolão ---- */
       html += '<section class="hab-card" id="hab-bolao"><h3>🎯 Bolão FanHub</h3>';
       if (next) {
-        html += '<p class="hab-match"><b>' + esc(next.homeTeam) + ' x ' + esc(next.awayTeam) + '</b><br>' +
+        html += '<p class="hab-match"><b class="fh-match">' + App.crests.matchHtml(next.homeTeam, next.awayTeam, 'x') + '</b><br>' +
           esc(next.competition || '') + ' · ' + esc(fmtDate(next.startsAt)) + (next.venue ? ' · ' + esc(next.venue) : '') + '</p>';
         if (locked) {
           html += '<p class="hab-note">Palpites travados — a bola já rolou. Boa sorte!</p>';
         }
         html += '<div class="hab-score">' +
-          '<label>' + esc(next.homeTeam) + '<input type="number" min="0" max="15" inputmode="numeric" data-hab-home value="' + (pred.home != null ? pred.home : '') + '"' + (locked ? ' disabled' : '') + '></label>' +
+          '<label><span class="fh-team">' + App.crests.html(next.homeTeam, 'fh-crest fh-crest--sm') + esc(next.homeTeam) + '</span><input type="number" min="0" max="15" inputmode="numeric" data-hab-home value="' + (pred.home != null ? pred.home : '') + '"' + (locked ? ' disabled' : '') + '></label>' +
           '<span class="hab-x">×</span>' +
-          '<label>' + esc(next.awayTeam) + '<input type="number" min="0" max="15" inputmode="numeric" data-hab-away value="' + (pred.away != null ? pred.away : '') + '"' + (locked ? ' disabled' : '') + '></label></div>';
+          '<label><span class="fh-team">' + App.crests.html(next.awayTeam, 'fh-crest fh-crest--sm') + esc(next.awayTeam) + '</span><input type="number" min="0" max="15" inputmode="numeric" data-hab-away value="' + (pred.away != null ? pred.away : '') + '"' + (locked ? ' disabled' : '') + '></label></div>';
         html += '<label class="hab-field">Primeiro gol do São Paulo<select data-hab-scorer' + (locked ? ' disabled' : '') + '>' + playerOptions(pred.scorer) + '</select></label>';
         html += '<label class="hab-field">Craque do jogo<select data-hab-craque' + (locked ? ' disabled' : '') + '>' + playerOptions(pred.craque) + '</select></label>';
         html += '<div class="hab-actions">' +
@@ -176,7 +176,7 @@
       /* ---- Check-in ---- */
       html += '<section class="hab-card" id="hab-checkin"><h3>🏅 Check-in do jogo</h3>';
       if (next) {
-        html += '<p class="hab-note">Onde você vai viver ' + esc(next.homeTeam) + ' x ' + esc(next.awayTeam) + '?</p>' +
+        html += '<p class="hab-note fh-match">Onde você vai viver ' + App.crests.matchHtml(next.homeTeam, next.awayTeam, 'x') + '?</p>' +
           '<div class="hab-places">' + [['morumbi', '🏟️ Morumbi'], ['casa', '🛋️ Sofá de casa'], ['bar', '🍻 Bar'], ['outro', '📍 Outro lugar']].map(function (p) {
             return '<button class="hab-place' + (checkin === p[0] ? ' active' : '') + '" data-hab-place="' + p[0] + '">' + p[1] + '</button>';
           }).join('') + '</div>';
@@ -194,7 +194,7 @@
       /* ---- Avaliação pós-jogo ---- */
       html += '<section class="hab-card" id="hab-notas"><h3>⭐ Notas da torcida</h3>';
       if (last) {
-        html += '<p class="hab-match"><b>' + esc(last.homeTeam) + ' ' + last.homeScore + ' × ' + last.awayScore + ' ' + esc(last.awayTeam) + '</b><br>' +
+        html += '<p class="hab-match"><b class="fh-match">' + App.crests.teamHtml(last.homeTeam) + ' ' + last.homeScore + ' × ' + last.awayScore + ' ' + App.crests.teamHtml(last.awayTeam) + '</b><br>' +
           esc(last.competition || '') + ' · ' + esc(fmtDate(last.startsAt)) + '</p>' +
           '<p class="hab-note">Nota de 0 a 10 por jogador, em 30 segundos. É a nota da torcida — não é estatística oficial.</p>' +
           '<div class="hab-ratings">' + allPlayers.slice(0, 18).map(function (p) {
