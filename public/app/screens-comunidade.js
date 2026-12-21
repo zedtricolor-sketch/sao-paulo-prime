@@ -266,7 +266,7 @@ function syncRoute(){
  if(room&&!ROOMS.some(function(r){return r.id===room;}))room=null;
  /* Sala trancada não entra pelo toque nem por link direto; o admin
     testa com toque longo na lista (view.adminPreview). */
- if(room&&roomLocked(roomDef(room))&&view.adminPreview!==room){
+ if(room&&roomLocked(roomDef(room))&&!isAdmin()&&view.adminPreview!==room){
   room=null;info=false;
   if(routeKey()!=='comunidade')try{history.replaceState(null,'','#/comunidade');}catch(e){}
  }
@@ -364,7 +364,7 @@ function paintList(el){
   b.addEventListener('contextmenu',function(e){if(roomLocked(roomDef(id)))e.preventDefault();});
   b.addEventListener('click',function(){
    if(long)return;
-   if(roomLocked(roomDef(id)))return;
+   if(roomLocked(roomDef(id))&&!isAdmin())return;
    view.adminPreview=null;
    location.hash='#/comunidade/'+id;});});
  var seal=el.querySelector('[data-rules-seal]');
@@ -489,6 +489,7 @@ function paintChat(el){
     +'<button type="button" data-search-toggle>🔍 Buscar na conversa</button>'
     +'<button type="button" data-clear-read>✓ Marcar como lida</button>'
     +'</div>':'')
+  +(locked&&isAdmin()?'<div class="chat-admin-seal">👑 Prévia do admin — para o torcedor esta sala está fechada.</div>':'')
   +hooks
   +(pinned?'<div class="chat-pinned">📌 <span>'+esc(preview(pinned))+'</span></div>':'')
   +'<div class="chat-scroll" data-scroll>'+html+'</div>'
@@ -799,7 +800,7 @@ function lineupText(payload){
   (payload.coach?' · Técnico: '+payload.coach:'');}
 App.communityPostLineup=function(payload,roomId){
  payload=payload||{};
- var room=roomId&&roomDef(roomId)&&!roomDef(roomId).adminOnly&&!roomLocked(roomDef(roomId))?roomId:'resenha';
+ var room=roomId&&roomDef(roomId)&&!roomDef(roomId).adminOnly&&(!roomLocked(roomDef(roomId))||isAdmin())?roomId:'resenha';
  pushMsg(room,{kind:'lineup',text:lineupText(payload),image:payload.image||undefined});
  return room;};
 /* v25 (Zed): compartilhar escalação escolhendo o chat, estilo
@@ -809,8 +810,8 @@ App.communityShareLineup=function(payload){
  payload=payload||{};
  var ov=document.createElement('div');ov.className='chat-share-overlay';
  var rows=ROOMS.filter(function(r){return !r.adminOnly;}).map(function(r){
-  var locked=roomLocked(r);
-  var sub=locked?(r.jogo?'🔒 Abre 12h antes do jogo':'🔒 Ainda não começou'):esc(r.desc||'');
+  var locked=roomLocked(r)&&!isAdmin();
+  var sub=roomLocked(r)?(isAdmin()?'👑 Prévia do admin — fechada para o torcedor':(r.jogo?'🔒 Abre 12h antes do jogo':'🔒 Ainda não começou')):esc(r.desc||'');
   return '<button type="button" class="chat-share-row'+(locked?' chat-share-row--locked':'')+'"'
    +(locked?' disabled aria-disabled="true"':'')+' data-share-room="'+r.id+'">'
    +'<span class="chat-avatar">'+r.avatar+'</span>'
