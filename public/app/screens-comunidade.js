@@ -20,6 +20,8 @@ var STICKERS=[
  {id:'fh',label:'FanHub',img:'/app/images/logo-fanhub-redonda.webp',emoji:'🇾🇪'},
  {id:'gol',label:'GOOOL!',emoji:'⚽🔥'},{id:'vamos',label:'Vamos, Tricolor!',emoji:'🇾🇪💪'},
  {id:'coracao',label:'Coração tricolor',emoji:'❤️🤍🖤'},{id:'trofeu',label:'É campeão',emoji:'🏆'}];
+var ICON_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15C6.99 11.36 6.58 11 6.09 11c-.61 0-1.09.52-1 1.13.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.09c3.02-.43 5.42-2.78 5.91-5.78.1-.61-.39-1.13-1-1.13z"/></svg>';
+var ICON_SEND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L17 12 3.39 13.87z"/></svg>';
 var view={mode:'list',room:null,search:'',quote:null,menuFor:null,panel:null,filter:''};
 var match=null, serverMode=false, tickTimer=null, cdTimer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -256,13 +258,13 @@ function paintChat(el){
      +'<button type="button" data-poll-new>📊 Enquete</button>'
      +'<button type="button" data-stickers-open>🏷️ Figurinhas</button></div>':'')
   +(canPost
-    ?'<div class="chat-rec" data-rec hidden><button type="button" class="chat-rec-cancel" data-rec-cancel aria-label="Cancelar gravação">🗑️</button><span class="chat-rec-dot"></span><b data-rec-time>0:00</b><span class="chat-rec-hint">Gravando áudio…</span><button type="button" class="chat-send" data-rec-send aria-label="Enviar áudio">➤</button></div>'
+    ?'<div class="chat-rec" data-rec hidden><button type="button" class="chat-rec-cancel" data-rec-cancel aria-label="Cancelar gravação">🗑️</button><span class="chat-rec-dot"></span><b data-rec-time>0:00</b><span class="chat-rec-hint">Gravando áudio…</span><button type="button" class="chat-send" data-rec-send aria-label="Enviar áudio">'+ICON_SEND+'</button></div>'
      +'<form class="chat-composer" data-composer><div class="chat-field">'
      +'<button type="button" class="chat-icon-btn" data-emoji-toggle aria-label="Emoji">😀</button>'
      +'<textarea rows="1" placeholder="Mensagem" data-input></textarea>'
      +'<button type="button" class="chat-icon-btn" data-attach aria-label="Anexar">📎</button>'
      +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button></div>'
-     +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">🎤</button></form>'
+     +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
     :'<div class="chat-locked">'+(r.adminOnly?'📣 Só a administração posta em Avisos.':'🔒 Sala trancada · abre em <b data-cd>'+countdownText()+'</b>')+'</div>')
   +'</div>';
  bindChat(el,r,canPost);
@@ -315,7 +317,7 @@ function bindChat(el,r,canPost){
  var form=el.querySelector('[data-composer]'),input=el.querySelector('[data-input]'),send=el.querySelector('[data-send]');
  var lastSend=0;
  input.addEventListener('input',function(){
-  send.textContent=input.value.trim()?'➤':'🎤';
+  send.innerHTML=input.value.trim()?ICON_SEND:ICON_MIC;send.setAttribute('aria-label',input.value.trim()?'Enviar mensagem':'Gravar áudio');
   input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';});
  form.addEventListener('submit',function(e){e.preventDefault();
   var text=input.value.trim();if(!text){startRecording(el,r);return;}
