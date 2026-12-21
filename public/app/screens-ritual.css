@@ -126,8 +126,12 @@
 .rit-pergunta-titulo{font-size:16px;font-weight:700;margin:0 0 8px;line-height:1.35}
 .rit-pergunta-titulo b{color:var(--red,#d92b20);font-size:18px;white-space:nowrap}
 .rit-seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.rit-seg-btn{flex:1 1 auto;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--surface-2,var(--bg,#fff));color:var(--text,#111);font-weight:800;font-size:15px;font-family:inherit}
-.rit-seg-btn.active{background:var(--red,#d92b20);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(217,43,32,.28)}
+/* caixinha de marcar: fundo neutro igual p/ todas; selecionado
+   inconfundível = borda vermelha grossa + quadradinho preenchido ✓ */
+.rit-seg-btn{flex:1 1 auto;min-height:52px;padding:10px 12px;border-radius:14px;cursor:pointer;border:2px solid var(--line,rgba(0,0,0,.14));background:var(--surface-2,var(--bg,#fff));color:var(--text,#111);font-weight:800;font-size:15px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px}
+.rit-check{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid rgba(0,0,0,.28);background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;line-height:1}
+.rit-seg-btn.active{border-color:var(--red,#d92b20);background:rgba(217,43,32,.06);color:var(--text,#111);box-shadow:0 0 0 1px var(--red,#d92b20)}
+.rit-seg-btn.active .rit-check{background:var(--red,#d92b20);border-color:var(--red,#d92b20);color:#fff}
 .rit-seg-btn:disabled{opacity:.55;cursor:default}
 .rit-resultado-auto{margin:2px 0 8px}
 .rit-strip--3{grid-template-columns:repeat(3,1fr)}
