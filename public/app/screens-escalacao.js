@@ -1188,11 +1188,25 @@
         formation: l ? (l.formation || formation) : formation,
         names: names, coach: COACH.fullName
       };
-      if (window.App && App.communityPostLineup) {
-        App.communityPostLineup(payload);
-      }
-      window.location.hash = '#/comunidade/resenha';
-      if (window.App && App.showScreen) App.showScreen('comunidade');
+      /* v25 (Zed): imagem do campinho junto + escolher o chat
+         (estilo WhatsApp), em vez de cair direto na Resenha. */
+      var entries = l ? savedEntries(l) : lineupEntries();
+      preloadFaces(entries).then(function (list) {
+        try {
+          var src = buildLineupCanvas(payload.formation, list);
+          var c = document.createElement('canvas');
+          c.width = 720; c.height = 900;
+          c.getContext('2d').drawImage(src, 0, 0, 720, 900);
+          payload.image = c.toDataURL('image/jpeg', 0.8);
+        } catch (e) { /* sem imagem, vai o texto */ }
+        if (window.App && App.communityShareLineup) {
+          App.communityShareLineup(payload);
+        } else if (window.App && App.communityPostLineup) {
+          App.communityPostLineup(payload);
+          window.location.hash = '#/comunidade/resenha';
+          if (App.showScreen) App.showScreen('comunidade');
+        }
+      });
     }
     function shareTextOnly(title, text) {
       if (navigator.share) {
