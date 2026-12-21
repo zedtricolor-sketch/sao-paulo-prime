@@ -456,3 +456,36 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
    area de toque preservada com ::after invisivel maior. */
 .chat-reply-btn{position:relative;width:22px;height:22px;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .chat-reply-btn::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+
+/* v32 (Zed): denuncia, bloqueio, relatar erro, painel do admin */
+.chat-list-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 10px}
+.chat-admin-btn,.chat-error-btn{border:1px solid var(--line-2);background:var(--surface-1);color:var(--text);border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:700;cursor:pointer;box-shadow:var(--elev-1)}
+.chat-admin-btn{border-color:#c8102e;color:#c8102e}
+.chat-blocked-msg{margin:6px auto;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:6px 12px;font-size:.82rem;display:flex;gap:10px;align-items:center}
+.chat-blocked-msg button{border:0;background:transparent;color:#ffd7da;font-weight:800;cursor:pointer;padding:2px}
+.chat-blocked-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.chat-blocked-row button{border:1px solid var(--line-2);background:var(--surface-1);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:700}
+.chat-pun-seal{background:#c8102e;color:#fff;padding:10px 14px;font-size:.92rem;font-weight:700;text-align:center}
+.chat-mod-sheet{padding:16px;max-height:88dvh;overflow-y:auto}
+.chat-mod-txt{color:var(--text);line-height:1.45}
+.chat-mod-evidence{background:var(--surface-2);border-left:4px solid #c8102e;border-radius:10px;padding:10px 12px;display:grid;gap:3px;margin:10px 0;color:var(--text)}
+.chat-mod-evidence small{color:var(--muted,#667781)}
+.chat-mod-q{font-weight:800;color:var(--text)}
+.chat-mod-opt{display:block;width:100%;text-align:left;border:2px solid var(--line-2);background:var(--surface-1);color:var(--text);border-radius:12px;padding:12px;margin:8px 0;font-size:1rem;cursor:pointer}
+.chat-mod-opt.on{border-color:#c8102e;background:rgba(200,16,46,.08);font-weight:800}
+.chat-mod-send{display:block;width:100%;border:0;border-radius:999px;background:#c8102e;color:#fff;padding:14px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:12px}
+.chat-mod-send:disabled{opacity:.45;cursor:default}
+.chat-mod-cancel{display:block;width:100%;border:0;background:transparent;color:var(--text);padding:12px;font-weight:700;cursor:pointer}
+.chat-mod-area,.chat-mod-input{width:100%;box-sizing:border-box;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-1);color:var(--text);padding:12px;font-size:1rem;font-family:inherit}
+.chat-admin-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 16px 12px}
+.chat-admin-tabs button{flex:1 1 auto;border:1px solid var(--line-2);background:var(--surface-1);color:var(--text);border-radius:999px;padding:10px 8px;font-weight:800;cursor:pointer;font-size:.9rem}
+.chat-admin-tabs button.on{background:#c8102e;border-color:#c8102e;color:#fff}
+.chat-admin-card{background:var(--surface-1);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 16px 12px;box-shadow:var(--elev-1)}
+.chat-admin-card header{display:flex;justify-content:space-between;gap:10px}
+.chat-admin-card--done{opacity:.75}
+.chat-admin-empty{padding:8px 16px;color:var(--muted,#667781)}
+.chat-admin-h{margin:16px 16px 10px;color:var(--text)}
+.chat-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.chat-admin-actions button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:999px;padding:9px 13px;font-weight:700;cursor:pointer}
+.chat-mod-dur{font-weight:700;color:var(--text)}
+.chat-mod-dur select{border:1px solid var(--line-2);border-radius:999px;background:var(--surface-1);color:var(--text);padding:8px 10px;font-weight:700}
