@@ -251,3 +251,9 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-msg-row.mine{flex-direction:row-reverse;justify-content:flex-start;padding-left:44px}
 .chat-msg-row .chat-bubble{flex:0 1 auto;min-width:0}
 .chat-msg-menu{flex:0 0 auto}
+
+/* v3d (2026-12-21, Zed): UM tique só — verde discreto quando
+   enviada ao grupo, relógio cinza apagado enquanto pendente. */
+.chat-tick{font-size:.78rem;font-weight:700;margin-left:3px}
+.chat-tick--sent{color:#1da851}
+.chat-tick--pending{color:#a7b3ba}
