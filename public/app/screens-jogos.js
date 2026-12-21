@@ -157,7 +157,8 @@
 
   /* ---------- estado da tela ---------- */
   var currentFilter = 'all';
-  var showTable = false;             /* tabela do campeonato selecionado */
+  var showTable = false;
+  var currentList = 'upcoming'; /* 'upcoming' | 'results' (menus grandes) */             /* tabela do campeonato selecionado */
   var panelResults = [];             /* resultados ordenados (mais recente 1º) */
   var panelUpcoming = [];            /* próximos ordenados (mais perto 1º) */
 
@@ -270,32 +271,54 @@
 
   /* Card enxuto da lista (2026-12-21): data/hora, campeonato,
      times, placar (se já foi) e estádio. Tocar abre o detalhe. */
-  function matchRowHtml(m, kind, idx) {
+  function infoLine(m) {
     var comp = pick(m, 'competition', 'competition') || '';
-    var venue = pick(m, 'venue', 'venue') || '';
     var date = pick(m, 'startsAt', 'starts_at');
+    var parts = [];
+    if (m.dateLabel) {
+      parts.push(m.dateLabel);
+      if (m.timeTbd) parts.push('horário a confirmar');
+    } else if (date) {
+      var d = new Date(date);
+      var wd = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).replace('.', '');
+      var dm = d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' });
+      parts.push(wd + ', ' + dm);
+      if (m.timeTbd) parts.push('horário a confirmar');
+      else {
+        var hm = fmtHour(date).split(':');
+        parts.push(hm[1] === '00' ? hm[0].replace(/^0/, '') + 'h' : hm[0].replace(/^0/, '') + 'h' + hm[1]);
+      }
+    } else parts.push('Data a confirmar');
+    if (m.round) parts.push(m.round + 'ª rodada');
+    if (comp) parts.push(comp);
+    return parts.join(' · ');
+  }
+
+  /* Card v16 (2026-12-21, pedido do Zed): 1ª linha os dois times
+     com escudos originais; embaixo de cada nome o seu placar
+     (número sob o seu time, x no meio); embaixo a linha de
+     informações. Sem quebra feia em 360/390px. */
+  function matchRowHtml(m, kind, idx) {
     var home = pick(m, 'homeTeam', 'home_team') || '';
     var away = pick(m, 'awayTeam', 'away_team') || '';
     var hs = m.homeScore, as = m.awayScore;
     var live = isLive(m);
-    var score = (hs != null && as != null) ? esc(hs) + ' × ' + esc(as) : null;
-    var when = date ? fmtDateHead(date) + ' · ' + fmtHour(date) : 'Data a confirmar';
-    var statusHtml;
-    if (live) statusHtml = '<span class="jogos-row-minute"><span class="live-dot" aria-hidden="true"></span>' + esc(liveMinute(m)) + '</span>';
-    else if (kind === 'result' && score) statusHtml = '<strong class="jogos-row-score">' + score + '</strong>';
-    else statusHtml = '<span class="jogos-row-hour">' + esc(fmtHour(date)) + '</span>';
-    return '<button type="button" class="jogos-row jogos-card' + (live ? ' is-live' : '') +
+    var hasScore = hs != null && as != null;
+    var scoreHome = hasScore ? esc(hs) : (live ? '–' : '');
+    var scoreAway = hasScore ? esc(as) : (live ? '–' : '');
+    var mid = live ? '<span class="jogos-card-live"><span class="live-dot" aria-hidden="true"></span>' + esc(liveMinute(m)) + '</span>'
+      : '<span class="jogos-card-x" aria-hidden="true">x</span>';
+    return '<button type="button" class="jogos-row jogos-card jogos-card-v16' + (live ? ' is-live' : '') +
       '" data-match-kind="' + kind + '" data-match-idx="' + idx + '" aria-label="Ver detalhes de ' +
       esc(home) + ' x ' + esc(away) + '">' +
-      '<span class="jogos-row-status">' + statusHtml + '</span>' +
-      '<span class="jogos-row-main">' +
-        '<span class="jogos-row-teams">' + teamWithCrest(home) +
-        ' <span class="vs" aria-hidden="true">x</span> ' + teamWithCrest(away) + '</span>' +
-        '<span class="jogos-row-meta"><span>' + esc(when) + '</span>' +
-          (comp ? '<span>' + esc(comp) + '</span>' : '') +
-          (venue ? '<span class="jogos-row-venue">' + esc(venue) + '</span>' : '') +
-        '</span>' +
-      '</span><span class="jogos-card-chevron" aria-hidden="true">›</span></button>';
+      '<span class="jogos-card-teams">' +
+        '<span class="jogos-card-team">' + App.crests.html(home, 'fh-crest') + '<span class="jogos-card-name">' + esc(home) + '</span></span>' +
+        '<span class="jogos-card-team">' + App.crests.html(away, 'fh-crest') + '<span class="jogos-card-name">' + esc(away) + '</span></span>' +
+      '</span>' +
+      '<span class="jogos-card-scores"><span class="jogos-card-score">' + scoreHome + '</span>' + mid +
+        '<span class="jogos-card-score">' + scoreAway + '</span></span>' +
+      '<span class="jogos-card-info">' + esc(infoLine(m)) + '</span>' +
+      '<span class="jogos-card-chevron" aria-hidden="true">›</span></button>';
   }
 
   /* Lista simples: um card abaixo do outro. */
@@ -500,7 +523,11 @@
     return '<p class="jogos-sheet-teams">' + teamWithCrest(home) +
       ' <strong>' + score + '</strong> ' + teamWithCrest(away) + '</p>' +
       (outcome ? '<p><span class="badge ' + outcome.cls + '">' + outcome.label + ' do Tricolor</span></p>' : '') +
-      (date ? '<p class="muted small">' + esc(fmtDateTimeBRT(date)) + ' (horário de Brasília)</p>' : '') +
+      (m.dateLabel ? '<p class="muted small">' + esc(m.dateLabel) + (m.timeTbd ? ' · horário a confirmar' : '') + '</p>'
+        : date ? '<p class="muted small">' + esc(fmtDateTimeBRT(date)) + (m.timeTbd ? ' · horário a confirmar' : ' (horário de Brasília)') + '</p>' : '') +
+      (Array.isArray(m.broadcasters) && m.broadcasters.length
+        ? '<p class="muted small">Onde assistir: ' + esc(m.broadcasters.map(function (b) { return b.name; }).join(' · ')) +
+          (m.broadcastNote ? ' · ' + esc(m.broadcastNote) : '') + '</p>' : '') +
       (venue ? '<p class="muted small">' + esc(venue) + '</p>' : '') +
       (comp ? '<p class="muted small">' + esc(comp) + '</p>' : '');
   }
@@ -532,8 +559,10 @@
     function renderUpcoming() {
       var date = pick(m, 'startsAt', 'starts_at');
       body.innerHTML = sheetBaseHtml(m) +
-        (date ? '<p class="countdown jogos-row-countdown" data-countdown="' + esc(date) + '">' + esc(countdownText(date)) + '</p>' : '') +
-        '<p class="muted small">Transmissão e escalação oficial aparecem aqui quando forem confirmadas.</p>';
+        (date && !m.timeTbd ? '<p class="countdown jogos-row-countdown" data-countdown="' + esc(date) + '">' + esc(countdownText(date)) + '</p>' : '') +
+        '<p class="muted small">' + (Array.isArray(m.broadcasters) && m.broadcasters.length
+          ? 'Escalação oficial aparece aqui quando for confirmada.'
+          : 'Transmissão e escalação oficial aparecem aqui quando forem confirmadas.') + '</p>';
       refreshCountdowns(body);
     }
     function renderFallback() {
@@ -627,13 +656,20 @@
 
     var html = '<h2>Jogos</h2>';
 
-    /* Selos de campeonato */
+    /* Selos de campeonato em grade (sem carrossel lateral) */
     html += '<div class="chips jogos-comp-filter" role="group" aria-label="Filtrar por campeonato">';
     CHIPS.forEach(function (c) {
       html += '<button type="button" class="chip' + (currentFilter === c[0] ? ' active' : '') +
         '" data-comp="' + esc(c[0]) + '" aria-pressed="' + (currentFilter === c[0]) + '">' + esc(c[1]) + '</button>';
     });
-    html += '</div>';
+    html += '</div><hr class="jogos-separator">';
+
+    /* Dois menus grandes vermelhos (pedido do Zed) */
+    html += '<div class="jogos-big-menus" role="group" aria-label="Jogos realizados ou próximos jogos">' +
+      '<button type="button" class="jogos-big-menu' + (currentList === 'results' ? ' active' : '') +
+        '" data-list="results" aria-pressed="' + (currentList === 'results') + '">Jogos realizados</button>' +
+      '<button type="button" class="jogos-big-menu' + (currentList === 'upcoming' ? ' active' : '') +
+        '" data-list="upcoming" aria-pressed="' + (currentList === 'upcoming') + '">Próximos jogos</button></div>';
 
     /* Tabela discreta, só com um campeonato selecionado */
     if (currentFilter !== 'all') {
@@ -659,23 +695,27 @@
     var compLabel = currentFilter === 'all' ? '' :
       (currentFilter === 'Copa Sul-Americana' ? 'Sul-Americana' : currentFilter);
 
-    html += '<h3 class="jogos-section-head">Próximos jogos</h3>';
-    html += fixturesUpdated ? '<p class="updated-line">' + esc(fmtUpdated(fixturesUpdated)) + '</p>' : '';
-    if (up.length === 0) {
-      html += '<div class="empty-state"><b>Nenhum jogo confirmado ainda</b>' +
-        (compLabel ? 'Os jogos do São Paulo no ' + esc(compLabel) + ' serão confirmados e aparecem aqui.'
-                   : 'Não há próximos jogos confirmados no momento.') + '</div>';
+    if (currentList === 'upcoming') {
+      html += fixturesUpdated ? '<p class="updated-line">' + esc(fmtUpdated(fixturesUpdated)) + '</p>' : '';
+      if (up.length === 0) {
+        var honest = currentFilter === 'Copa do Brasil'
+          ? 'O São Paulo entra na Copa do Brasil na 5ª fase, na semana de 24 de fevereiro de 2027. O adversário ainda não foi definido — quando sair a tabela, os jogos aparecem aqui.'
+          : currentFilter === 'Copa Sul-Americana'
+          ? 'O São Paulo entra na Sul-Americana na fase de grupos, em abril de 2027. Os adversários ainda não foram definidos — quando sair a tabela, os jogos aparecem aqui.'
+          : (compLabel ? 'Os jogos do São Paulo no ' + compLabel + ' serão confirmados e aparecem aqui.'
+                       : 'Não há próximos jogos confirmados no momento.');
+        html += '<div class="empty-state"><b>Nenhum jogo confirmado ainda</b>' + esc(honest) + '</div>';
+      } else {
+        html += matchListHtml(up, 'upcoming');
+      }
     } else {
-      html += matchListHtml(up, 'upcoming');
-    }
-
-    html += '<h3 class="jogos-section-head">Jogos realizados</h3>';
-    if (res.length === 0) {
-      html += '<div class="empty-state"><b>Nenhum jogo realizado ainda</b>' +
-        (compLabel ? 'Quando o São Paulo jogar no ' + esc(compLabel) + ', o resultado aparece aqui.'
-                   : 'Ainda não há resultados registrados.') + '</div>';
-    } else {
-      html += matchListHtml(res, 'result');
+      if (res.length === 0) {
+        html += '<div class="empty-state"><b>Nenhum jogo realizado ainda</b>' +
+          (compLabel ? 'Quando o São Paulo jogar no ' + esc(compLabel) + ', o resultado aparece aqui.'
+                     : 'Ainda não há resultados registrados.') + '</div>';
+      } else {
+        html += matchListHtml(res, 'result');
+      }
     }
     if (!(currentFilter !== 'all' && showTable)) {
       html += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
@@ -689,6 +729,12 @@
       btn.addEventListener('click', function () {
         currentFilter = btn.getAttribute('data-comp') || 'all';
         showTable = false;
+        renderJogos(el, true);
+      });
+    });
+    el.querySelectorAll('.jogos-big-menu[data-list]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentList = btn.getAttribute('data-list') || 'upcoming';
         renderJogos(el, true);
       });
     });
