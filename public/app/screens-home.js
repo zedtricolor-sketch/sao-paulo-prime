@@ -667,6 +667,182 @@
   var BROADCASTER_TYPES = {
     aberta: 'TV aberta', fechada: 'TV fechada', streaming: 'Streaming'
   };
+
+  /* ---------- Previsão do tempo no card do próximo jogo ----------
+     Fonte: Open-Meteo (grátis, sem chave; limite gratuito de
+     10.000 chamadas/dia por IP). Teto duro no aparelho: no máximo
+     1 busca por jogo por dia por usuário (cache em localStorage,
+     inclusive em caso de falha). Jogo além da janela de previsão
+     (~16 dias) ou sem local conhecido: aviso discreto, nunca
+     número inventado. Horário a confirmar: usa máxima/mínima do
+     dia; horário definido: temperatura da hora do jogo. */
+  var VENUE_COORDS = [
+    ['morumbi', -23.600, -46.720], ['morumbis', -23.600, -46.720],
+    ['caninde', -23.522, -46.623], ['neo quimica', -23.545, -46.474],
+    ['allianz parque', -23.527, -46.678], ['vila belmiro', -23.951, -46.338],
+    ['maracana', -22.912, -43.230], ['nilton santos', -22.893, -43.292],
+    ['sao januario', -22.891, -43.228], ['mineirao', -19.865, -43.971],
+    ['arena mrv', -19.865, -44.047], ['independencia', -19.908, -43.917],
+    ['beira-rio', -30.065, -51.236], ['beira rio', -30.065, -51.236],
+    ['arena do gremio', -29.974, -51.195], ['arena da baixada', -25.448, -49.277],
+    ['couto pereira', -25.421, -49.261], ['vila capanema', -25.438, -49.267],
+    ['fonte nova', -12.979, -38.504], ['barradao', -12.919, -38.426],
+    ['castelao', -3.807, -38.522], ['presidente vargas', -3.739, -38.536],
+    ['mangueirao', -1.381, -48.445], ['curuzu', -1.448, -48.476],
+    ['arena pantanal', -15.603, -56.121], ['serra dourada', -16.699, -49.233],
+    ['haile pinheiro', -16.708, -49.272], ['olimpico', -16.681, -49.256],
+    ['mane garrincha', -15.783, -47.899], ['arena das dunas', -5.827, -35.212],
+    ['ilha do retiro', -8.062, -34.903], ['aflitos', -8.043, -34.889],
+    ['arena pernambuco', -8.041, -35.008], ['brinco de ouro', -22.913, -47.075],
+    ['moises lucarelli', -22.895, -47.060], ['maiao', -20.818, -49.516],
+    ['novelli junior', -23.265, -47.299], ['nabi abi chedid', -22.962, -46.534],
+    ['jose liberatti', -23.524, -46.779], ['bruno jose daniel', -23.660, -46.546],
+    ['primeiro de maio', -23.693, -46.554], ['santa cruz', -21.188, -47.815],
+    ['palma travassos', -21.162, -47.799], ['alfredo jaconi', -29.163, -51.185],
+    ['heriberto hulse', -28.685, -49.369], ['ressacada', -27.671, -48.531],
+    ['orlando scarpelli', -27.597, -48.559], ['rei pele', -9.662, -35.735],
+    ['batistao', -10.936, -37.054], ['amigao', -7.230, -35.873],
+    ['jose do rego maciel', -8.025, -34.890], ['arruda', -8.025, -34.890],
+    ['pacaembu', -23.548, -46.665], ['mercado livre arena', -23.548, -46.665],
+    ['sao paulo', -23.551, -46.633], ['rio de janeiro', -22.907, -43.173],
+    ['belo horizonte', -19.917, -43.935], ['porto alegre', -30.034, -51.230],
+    ['curitiba', -25.429, -49.271], ['salvador', -12.971, -38.501],
+    ['fortaleza', -3.732, -38.527], ['recife', -8.054, -34.881],
+    ['goiania', -16.687, -49.265], ['brasilia', -15.794, -47.882],
+    ['belem', -1.456, -48.490], ['cuiaba', -15.602, -56.097],
+    ['campinas', -22.909, -47.063], ['santos', -23.961, -46.333],
+    ['mirassol', -20.819, -49.516], ['braganca paulista', -22.952, -46.542]
+  ];
+  function venueCoords(venue) {
+    var v = String(venue || '').toLowerCase()
+      .normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (!v) return null;
+    for (var i = 0; i < VENUE_COORDS.length; i++) {
+      if (v.indexOf(VENUE_COORDS[i][0]) !== -1) {
+        return { lat: VENUE_COORDS[i][1], lon: VENUE_COORDS[i][2] };
+      }
+    }
+    return null;
+  }
+  function weatherIcon(code) {
+    var sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+    var cloud = '<path d="M17.5 19a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 11 4 4 0 0 0 7 19z"/>';
+    var body;
+    if (code === 0 || code === 1) body = sun;
+    else if (code === 2) body = '<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1"/><path d="M18 20a3.8 3.8 0 0 0 .3-7.57A5 5 0 0 0 8.6 13.6 3.4 3.4 0 0 0 9.4 20z"/>';
+    else if (code === 45 || code === 48) body = cloud + '<path d="M5 22h14M7 19.5h10"/>';
+    else if (code >= 71 && code <= 77 || code === 85 || code === 86) body = cloud + '<path d="M8 21h.01M12 22h.01M16 21h.01"/>';
+    else if (code >= 95) body = cloud + '<path d="M12 15l-2 4h3l-2 4"/>';
+    else if (code >= 51) body = cloud + '<path d="M8 20l-.7 2M12.5 20l-.7 2M17 20l-.7 2"/>';
+    else body = cloud;
+    return '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+  }
+  function weatherLabel(code) {
+    if (code === 0) return 'Céu limpo';
+    if (code === 1 || code === 2) return 'Parcialmente nublado';
+    if (code === 3) return 'Nublado';
+    if (code === 45 || code === 48) return 'Neblina';
+    if (code >= 51 && code <= 57) return 'Garoa';
+    if (code >= 61 && code <= 67) return 'Chuva';
+    if (code >= 71 && code <= 77) return 'Neve';
+    if (code >= 80 && code <= 82) return 'Pancadas de chuva';
+    if (code >= 95) return 'Tempestade';
+    return 'Tempo no estádio';
+  }
+  function weatherBoxHtml(inner) {
+    return '<div class="home-weather" data-weather aria-label="Previsão do tempo para o jogo">' + inner + '</div>';
+  }
+  function weatherNoteHtml(note) {
+    return '<span class="home-weather-ic">' + weatherIcon(3) + '</span>' +
+      '<span class="home-weather-text"><strong>Tempo no jogo</strong>' +
+      '<small>' + esc(note) + '</small></span>';
+  }
+  function weatherDataHtml(d) {
+    var sub = esc(d.label) + (d.rain != null ? ' · chuva ' + Math.round(d.rain) + '%' : '');
+    return '<span class="home-weather-ic">' + weatherIcon(d.code) + '</span>' +
+      '<span class="home-weather-text"><strong>' + esc(d.temp) + '</strong>' +
+      '<small>' + sub + '</small>' +
+      '<small class="home-weather-src">Open-Meteo</small></span>';
+  }
+  function mountWeather(el, next) {
+    var box = el.querySelector('[data-weather]');
+    if (!box || !next) return;
+    var startsAt = pick(next, 'startsAt', 'starts_at');
+    var when = startsAt ? new Date(startsAt) : null;
+    if (!when || isNaN(when.getTime())) { box.innerHTML = weatherNoteHtml('data a confirmar'); return; }
+    var coords = venueCoords(pick(next, 'venue', 'venue'));
+    if (!coords) { box.innerHTML = weatherNoteHtml('local a confirmar'); return; }
+    var daysAhead = (when.getTime() - Date.now()) / 86400000;
+    if (daysAhead > 15.5) { box.innerHTML = weatherNoteHtml('previsão mais perto do jogo'); return; }
+    if (daysAhead < -0.25) { box.innerHTML = weatherNoteHtml('previsão mais perto do jogo'); return; }
+    var today = new Date();
+    var dayKey = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate();
+    var matchKey = startsAt + '|' + coords.lat + ',' + coords.lon + '|' + (next.timeTbd ? 'dia' : 'hora');
+    var cache = null;
+    try { cache = JSON.parse(localStorage.getItem('fanhub-weather-v1') || 'null'); } catch (e) {}
+    if (cache && cache.matchKey === matchKey && cache.day === dayKey) {
+      box.innerHTML = cache.data ? weatherDataHtml(cache.data)
+        : weatherNoteHtml('previsão indisponível agora');
+      return;
+    }
+    box.innerHTML = weatherNoteHtml('buscando previsão…');
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + coords.lat +
+      '&longitude=' + coords.lon +
+      '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code' +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code' +
+      '&timezone=America%2FSao_Paulo&forecast_days=16';
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('weather ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (j && j.error) throw new Error('weather api');
+      var data = null;
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      /* Data/hora do jogo em America/Sao_Paulo, como a API devolve. */
+      var parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit',
+        day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+      }).formatToParts(when).reduce(function (acc, p) { acc[p.type] = p.value; return acc; }, {});
+      var dateStr = parts.year + '-' + parts.month + '-' + parts.day;
+      if (next.timeTbd) {
+        var di = (j.daily && j.daily.time || []).indexOf(dateStr);
+        if (di !== -1) {
+          data = {
+            code: j.daily.weather_code[di],
+            label: weatherLabel(j.daily.weather_code[di]),
+            temp: Math.round(j.daily.temperature_2m_min[di]) + '°–' +
+              Math.round(j.daily.temperature_2m_max[di]) + '° no dia',
+            rain: j.daily.precipitation_probability_max[di]
+          };
+        }
+      } else {
+        var hourStr = dateStr + 'T' + pad(parseInt(parts.hour, 10)) + ':00';
+        var hi = (j.hourly && j.hourly.time || []).indexOf(hourStr);
+        if (hi !== -1) {
+          data = {
+            code: j.hourly.weather_code[hi],
+            label: weatherLabel(j.hourly.weather_code[hi]) + ' · sensação ' +
+              Math.round(j.hourly.apparent_temperature[hi]) + '°',
+            temp: Math.round(j.hourly.temperature_2m[hi]) + '° no jogo',
+            rain: j.hourly.precipitation_probability[hi]
+          };
+        }
+      }
+      try {
+        localStorage.setItem('fanhub-weather-v1', JSON.stringify(
+          { matchKey: matchKey, day: dayKey, data: data }));
+      } catch (e) {}
+      box.innerHTML = data ? weatherDataHtml(data)
+        : weatherNoteHtml('previsão mais perto do jogo');
+    }).catch(function () {
+      try {
+        localStorage.setItem('fanhub-weather-v1', JSON.stringify(
+          { matchKey: matchKey, day: dayKey, data: null }));
+      } catch (e) {}
+      box.innerHTML = weatherNoteHtml('previsão indisponível agora');
+    });
+  }
+
   function broadcastersOf(seed, next) {
     var list = next && Array.isArray(next.broadcasters) ? next.broadcasters : null;
     if ((!list || !list.length) && seed && seed.fixtures &&
@@ -1127,9 +1303,10 @@
           ? esc(next.dateLabel || (nextDate ? fmtDateTimeBRT(nextDate).split(' · ')[0] : '')) + ' · horário a confirmar'
           : (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '')) +
         (venue ? ' · ' + esc(venue) : '') + '</p>' +
-        '<div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
+        '<div class="home-next-row"><div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
         '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
         '<span class="cd-cell"><b>--</b><i>min</i></span><span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
+        weatherBoxHtml(weatherNoteHtml('previsão mais perto do jogo')) + '</div>' +
         broadcastersHtml(seed, next) +
         '<div class="home-next-actions">' +
         '<button type="button" class="home-share-btn pressable" data-share-match>' +
@@ -1278,6 +1455,7 @@
         shareMatchCard(seed, next, shareBtn);
       });
     }
+    mountWeather(el, next);
     startLiveMatch(el, seed, next);
     setupHeroParallax(el);
 
