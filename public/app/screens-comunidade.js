@@ -181,7 +181,12 @@ function msgHtml(m,r){
    return'<button type="button" class="chat-poll-opt'+(m.poll.myVote===i?' voted':'')+'" data-vote="'+m.id+':'+i+'"><span>'+esc(o.t)+'</span><b>'+pct+'%</b><i style="width:'+pct+'%"></i></button>';}).join('')
    +'<small>'+total+' voto(s)</small></div>';}
  else if(m.kind==='lineup')body='<div class="chat-lineup"><strong>📋 Minha escalação</strong><span>'+esc(m.text||'')+'</span></div>';
- else body='<div>'+linkify(m.text||'')+'</div>';
+ else{var urlM=(m.text||'').match(/https?:\/\/[^\s]+/);
+  body='<div>'+linkify(m.text||'')+'</div>';
+  if(urlM){var dom=urlM[0].replace(/^https?:\/\//,'').split('/')[0];
+   body='<a class="chat-linkprev" href="'+esc(urlM[0])+'" target="_blank" rel="noopener noreferrer">'
+    +'<span class="chat-linkprev-img">'+(dom.indexOf('fanhub')>=0?'<img src="/app/images/logo-fanhub-redonda.webp" alt="">':'🔗')+'</span>'
+    +'<span class="chat-linkprev-txt"><b>'+esc(dom)+'</b><small>🔗 '+esc(dom)+'</small></span></a>'+body;}}
  var quote=m.quote?'<div class="chat-quote"><b>'+esc(m.quote.author)+'</b><span>'+esc(m.quote.text)+'</span></div>':'';
  return '<div class="chat-msg-row '+(m.mine?'mine':'theirs')+'" data-msg="'+m.id+'">'
   +avatarHtml(m)
@@ -231,11 +236,11 @@ function paintChat(el){
   +'<div class="chat-head-main"><strong>'+esc(r.jogo?matchName():r.name)+'</strong>'
   +'<small>'+(r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?'🔒 Encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
   +'</small></div>'
-  +'<button type="button" class="chat-icon-btn" data-search-toggle aria-label="Buscar na conversa">🔍</button>'
-  +'<button type="button" class="chat-icon-btn" data-room-menu aria-label="Menu da sala">⋮</button></div>'
+  +'<button type="button" class="chat-icon-btn chat-head-menu" data-room-menu aria-label="Menu da sala">⋮</button></div>'
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
   +(view.panel==='roommenu'?'<div class="chat-roommenu">'
     +(isAdmin()?'<button type="button" data-slow>'+(room(r.id).slow?'🐢 Slow mode: ligado (10s)':'🐢 Slow mode: desligado')+'</button>':'')
+    +'<button type="button" data-search-toggle>🔍 Buscar na conversa</button>'
     +'<button type="button" data-clear-read>✓ Marcar como lida</button>'
     +'</div>':'')
   +hooks
@@ -268,7 +273,7 @@ function paintChat(el){
 function bindChat(el,r,canPost){
  function rerender(){paint(el);}
  el.querySelector('[data-back]').addEventListener('click',function(){view.mode='list';view.room=null;view.menuFor=null;rerender();});
- el.querySelector('[data-search-toggle]').addEventListener('click',function(){view.panel=view.panel==='search'?null:'search';rerender();});
+ var st=el.querySelector('[data-search-toggle]');if(st)st.addEventListener('click',function(){view.panel=view.panel==='search'?null:'search';rerender();});
  el.querySelector('[data-room-menu]').addEventListener('click',function(){view.panel=view.panel==='roommenu'?null:'roommenu';rerender();});
  var ins=el.querySelector('[data-insearch]');
  if(ins){ins.addEventListener('input',function(){view.search=ins.value;var v=ins.value;paintChat(el);
