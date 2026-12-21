@@ -323,13 +323,13 @@
 
   /* ---------- 7. Roteador por abas (#/) ---------- */
   // Navegação com 5 abas (rodada visual 2): home, noticias, jogos,
-  // escalacao, forum. "mais" saiu da nav e virou rota oculta válida
+  // escalacao. "mais" saiu da nav e virou rota oculta válida
   // (hub com assinatura/comunidade/admin — links #/mais antigos não
   // quebram). "elenco", "setoristas", "ingressos" e "historia"
   // também são rotas ocultas. Nenhum item de navegação fica ativo
   // numa rota oculta.
   var NAV_TABS = ['home', 'noticias', 'comunidade', 'jogos', 'escalacao'];
-  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'youtube', 'x', 'instagram', 'mais', 'ingressos', 'historia', 'habito', 'perfil', 'forum']);
+  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'youtube', 'x', 'instagram', 'mais', 'ingressos', 'historia', 'habito', 'perfil']);
   // Intenção de navegação para telas com subvisões (ex.: abrir o
   // hub "mais" já na subvisão admin). Quem renderiza pode ler
   // App.intent e limpar depois de usar.
@@ -452,7 +452,7 @@
     var labels = {
       home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
       elenco: 'Elenco', escalacao: 'Escalação',
-      setoristas: 'YouTube', youtube: 'YouTube', x: 'X · Setoristas', instagram: 'Instagram', mais: 'Mais', forum: 'Fórum da Torcida', comunidade: 'Comunidade',
+      setoristas: 'YouTube', youtube: 'YouTube', x: 'X · Setoristas', instagram: 'Instagram', mais: 'Mais', comunidade: 'Comunidade',
       ingressos: 'Ingressos', historia: 'São Paulo — História', habito: 'Hábito Tricolor', perfil: 'Meu perfil'
     };
     return labels[name] || 'Início';
@@ -542,26 +542,6 @@
     });
   };
 
-  /* Fórum como aba própria (rodada visual 2): a implementação do
-     fórum mora em screens-mais.js (subvisão do hub). Este stub
-     delega: renderiza o hub na seção do fórum e abre a subvisão
-     "forum" clicando no botão dela assim que ele aparecer. Se
-     screens-mais.js registrar 'forum' por cima, este stub some. */
-  function openMaisSubview(el, view) {
-    var tries = 0;
-    (function poll() {
-      var btn = el.querySelector('[data-action="mais-nav"][data-view="' + view + '"]');
-      if (btn) { btn.click(); return; }
-      if (++tries < 40) setTimeout(poll, 150);
-    })();
-  }
-  App.openMaisSubview = openMaisSubview;
-  App.renderForum = function (el) {
-    if (!renderers.mais) { showUnavailable('forum'); return; }
-    var out = renderers.mais(el);
-    openMaisSubview(el, 'forum');
-    return out;
-  };
   /* Ingressos/História: páginas completas são de screens-mais.js
      (registerScreen por cima). Estes stubs são o estado digno
      enquanto isso — conteúdo real, sem inventar preço/data. */
@@ -613,7 +593,6 @@
   App.registerScreen('escalacao', App.renderEscalacao);
   App.registerScreen('setoristas', App.renderSetoristas);
   App.registerScreen('mais', App.renderMais);
-  App.registerScreen('forum', App.renderForum);
   App.registerScreen('ingressos', App.renderIngressos);
   App.registerScreen('historia', App.renderHistoria);
 
@@ -760,7 +739,7 @@
   /* ---------- 10c. Menu hambúrguer (drawer) ----------
      Substitui o botão Sair do topo: Sair é o último item.
      Ordem aprovada pelo Zed: Meu perfil, Minha assinatura,
-     Minhas escalações, Comunidade WhatsApp, Notificações,
+     Minhas escalações, Comunidade, Notificações,
      Ajuda, Termos e privacidade, (Tema), Sair no fim.
      Destinos reais: assinatura = painel de gestão dentro do
      próprio drawer (a âncora antiga do Mais não existe mais);
@@ -806,7 +785,6 @@
     tema: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     admin: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M12 8v5M9.5 10.5h5"/>',
     gol: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2 14.6 10v3.1L12 15l-2.6-1.9V10z"/>',
-    forum: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
     sair: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/>'
   };
   function drawerItem(action, icon, title, sub, extraCls) {
@@ -830,8 +808,7 @@
       drawerItem('perfil', 'perfil', 'Meu perfil', 'Foto e nome de exibição') +
       drawerItem('assinatura', 'assinatura', 'Minha assinatura', 'Tricolor Premium') +
       drawerItem('escalacoes', 'escalacoes', 'Minhas escalações', 'Times que você montou') +
-      drawerItem('comunidade', 'comunidade', 'Comunidade WhatsApp', 'Conversa fechada de assinantes') +
-      drawerItem('forum', 'forum', 'Fórum da Torcida', 'Tópicos e debates da torcida') +
+      drawerItem('comunidade', 'comunidade', 'Comunidade', 'A conversa da torcida dentro do app') +
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
@@ -899,10 +876,10 @@
         'e estatísticas do Tricolor.</p>' +
         '<p><strong>Escalação</strong> — monte seu time ideal no campo, ' +
         'salve e compartilhe.</p>' +
-        '<p><strong>Fórum</strong> — a resenha da torcida organizada ' +
-        'por assunto. Na Início você encontra também Crias de Cotia, ' +
-        'São Paulo Feminino, Política Tricolor, elenco, ingressos e ' +
-        'a história do clube.</p>' +
+        '<p><strong>Comunidade</strong> — a conversa da torcida dentro do ' +
+        'app, com bolão, check-in e escalação do jogo. Na Início você ' +
+        'encontra também Crias de Cotia, São Paulo Feminino, Política ' +
+        'Tricolor, elenco, ingressos e a história do clube.</p>' +
         '<p>Algo não carregou? Feche e reabra o app; o conteúdo é ' +
         'atualizado ao longo do dia.</p>');
     }
@@ -915,7 +892,7 @@
         'original. Fotos e vídeos pertencem aos seus autores e são ' +
         'creditados.</p>' +
         '<p>Guardamos os dados da sua conta (e-mail, nome e foto de ' +
-        'perfil), suas escalações e suas participações no fórum, ' +
+        'perfil), suas escalações e suas mensagens na Comunidade, ' +
         'para o app funcionar. O tema escolhido fica ' +
         'salvos neste aparelho.</p>' +
         '<p>Não vendemos seus dados. Para sair da conta, use ' +
@@ -1184,8 +1161,7 @@
       }
       else if (action === 'gol') { closeDrawer(); App.celebrateGoal(); }
       else if (action === 'assinatura') renderDrawer('assinatura');
-      else if (action === 'comunidade') App.goToAnchor('mais', '[data-anchor="comunidade"]');
-      else if (action === 'forum') { closeDrawer(); App.goTo('forum'); }
+      else if (action === 'comunidade') { closeDrawer(); App.goTo('comunidade'); }
       else if (action === 'escalacoes') App.goToAnchor('escalacao', '[data-my-lineups]');
       else if (action === 'sair') { closeDrawer(); App.logout(); }
       else if (action === 'photo-pick') {
