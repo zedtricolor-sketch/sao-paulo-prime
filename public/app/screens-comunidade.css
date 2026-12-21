@@ -342,3 +342,25 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-emoji-grid>button{min-width:0;overflow:hidden;padding:7px 0}
 .chat-emoji-tabs{max-width:100%;box-sizing:border-box;touch-action:pan-x}
 .chat-emoji-search{max-width:100%}
+
+/* v25 (Zed): topo da Comunidade organizado + escolher chat ao
+   compartilhar escalação + imagem da escalação no balão */
+.chat-list-head{padding:14px 16px 10px}
+.chat-rules-seal{margin-left:auto;border:1.5px solid var(--red,#d92b20);background:var(--surface,#fff);color:var(--red,#d92b20);font-weight:800;font-size:12px;border-radius:999px;padding:7px 12px;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.08);white-space:nowrap}
+.chat-head-divider{height:1px;margin:0 16px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.14),transparent)}
+.chat-photo--lineup{display:block;width:100%;max-width:280px;border-radius:12px;overflow:hidden;margin-bottom:6px}
+.chat-photo--lineup img{width:100%;display:block}
+.chat-share-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.chat-share-sheet{background:var(--surface,#fff);color:var(--text,#111);width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.chat-share-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.chat-share-head strong{font-size:17px}
+.chat-share-close{border:0;background:rgba(0,0,0,.06);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;color:inherit}
+.chat-share-thumb{display:block;width:120px;border-radius:12px;margin:0 auto 12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.chat-share-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:11px 6px;cursor:pointer;font-family:inherit;color:inherit;border-bottom:1px solid rgba(0,0,0,.06)}
+.chat-share-row:last-child{border-bottom:0}
+.chat-share-main{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.chat-share-main strong{font-size:15px}
+.chat-share-main small{color:var(--muted,#8a8a93);font-size:12px}
+.chat-share-row--locked{opacity:.55;cursor:default}
+.chat-share-row--locked .chat-avatar{filter:grayscale(.8)}
+.chat-share-lock{font-size:15px}
