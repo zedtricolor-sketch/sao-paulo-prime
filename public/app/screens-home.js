@@ -799,6 +799,9 @@
           (b.type ? '<small>' + esc(BROADCASTER_TYPES[b.type]) + '</small>' : '') + '</span>';
       }).join('');
     }
+    if (list.length && next && next.broadcastNote) {
+      body += '<span class="home-broadcast-tbd">' + esc(next.broadcastNote) + '</span>';
+    }
     return '<div class="home-broadcast"><span class="home-broadcast-label">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8.5 3.5 12 7l3.5-3.5"/></svg>' +
       'Onde assistir</span><span class="home-broadcast-list">' + body + '</span></div>';
@@ -1227,10 +1230,11 @@
         '<img class="home-next-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
         '<div class="home-next-content">' +
         '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
-        (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span>' +
-        '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>' +
+        (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span></div>' +
         '<div class="home-next-teams"><strong>' + App.crests.teamHtml(homeTeam, 'fh-crest fh-crest--lg') + '</strong><span>×</span><strong>' + App.crests.teamHtml(awayTeam, 'fh-crest fh-crest--lg') + '</strong></div>' +
-        '<p class="home-next-meta">' + (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '') +
+        '<p class="home-next-meta">' + (next.timeTbd
+          ? esc(next.dateLabel || (nextDate ? fmtDateTimeBRT(nextDate).split(' · ')[0] : '')) + ' · horário a confirmar'
+          : (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '')) +
         (venue ? ' · ' + esc(venue) : '') + '</p>' +
         '<div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
         '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
@@ -1240,8 +1244,6 @@
         '<button type="button" class="home-share-btn pressable" data-share-match>' +
         '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>' +
         'Compartilhar jogo</button></div>' +
-        '<p class="hero-credit">Foto: Horcoff / Wikimedia Commons (CC BY 4.0)</p>' +
-        upcomingHtml(seed && seed.fixtures, next) +
         '</div></section>';
     } else {
       html += '<div class="empty-state"><b>Próximo jogo a definir</b>' +
