@@ -363,7 +363,7 @@
     });
     if (!hasYoutube) return '';
     return '<div class="video-carousel-wrap home-section" id="home-videos">' +
-      sectionHeadHtml('YOUTUBE', 'setoristas', 'Ver tudo', 'youtube') +
+      sectionHeadHtml('YOUTUBE', 'youtube', 'Ver tudo', 'youtube') +
       '<div data-home-youtube><div class="loading">Carregando vídeos…</div></div></div>';
   }
 
@@ -399,7 +399,7 @@
     if (!cards.length) cards = profileCards(media, 'instagram');
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="Instagram">' +
-      sectionHeadHtml('INSTAGRAM', 'setoristas', 'Ver tudo', 'instagram') + socialRows(cards) + '</section>';
+      sectionHeadHtml('INSTAGRAM', 'instagram', 'Ver tudo', 'instagram') + socialRows(cards) + '</section>';
   }
   function xHtml(media) {
     var posts = (media && media.xPosts) || [];
@@ -412,7 +412,7 @@
     cards = cards.concat(profileCards(media, 'x'));
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="X">' +
-      sectionHeadHtml('X · SETORISTAS', 'setoristas', 'Ver tudo', 'x') + socialRows(cards) + '</section>';
+      sectionHeadHtml('X · SETORISTAS', 'x', 'Ver tudo', 'x') + socialRows(cards) + '</section>';
   }
 
   function mountYoutubeSection(el, media) {
@@ -1267,8 +1267,14 @@
       newsBlock += '</div>';
     }
     sectionBlocks.push(newsBlock + '</section>');
-    /* Hábito Tricolor extinto da Home (2026-12-21, Zed):
-       bolão/quiz/check-in/notas moram na Comunidade. */
+    // Pacote do Hábito (2026-12-12): entrada logo apos Noticias.
+    sectionBlocks.push('<section class="home-section" aria-label="Hábito Tricolor">' +
+      sectionHeadHtml('Hábito Tricolor', 'habito', 'Jogar', 'escalacao') +
+      '<div class="reveal" style="padding:4px 2px 8px">' +
+      '<p style="margin:0 0 10px;line-height:1.55">🎯 Bolão sem dinheiro · ❓ Quiz do dia · 🏅 Check-in com medalha · ⭐ Notas da torcida</p>' +
+      '<a href="#/habito" data-goto="habito" style="display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:14px;background:var(--red-cta);color:#fff;font-weight:800;text-decoration:none">Entrar no Hábito ›</a>' +
+      '</div></section>');
+
     /* 2 — YouTube (duas linhas roláveis round-robin + rail de canais) */
     var videosBlock = videosHtml(media);
     if (videosBlock) sectionBlocks.push(videosBlock);
