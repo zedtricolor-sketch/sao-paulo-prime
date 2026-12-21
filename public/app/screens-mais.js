@@ -183,15 +183,14 @@
     if (results.length || upcoming.length) {
       html += '<div class="mais-fixtures">';
       upcoming.forEach(function (f) {
-        html += '<div class="card mais-fixture"><strong>' + esc(f.homeTeam) + ' x ' +
-          esc(f.awayTeam) + '</strong><span class="muted small">' +
+        html += '<div class="card mais-fixture"><strong class="fh-match">' + App.crests.matchHtml(f.homeTeam, f.awayTeam, 'x') + '</strong><span class="muted small">' +
           esc(f.competition || '') + (f.startsAt ? ' · ' + fmtDateTime(f.startsAt) : '') +
           (f.venue ? ' · ' + esc(f.venue) : '') + '</span></div>';
       });
       results.forEach(function (f) {
-        html += '<div class="card mais-fixture"><strong>' + esc(f.homeTeam) + ' ' +
+        html += '<div class="card mais-fixture"><strong class="fh-match">' + App.crests.teamHtml(f.homeTeam) + ' ' +
           (f.homeScore == null ? '–' : f.homeScore) + ' x ' +
-          (f.awayScore == null ? '–' : f.awayScore) + ' ' + esc(f.awayTeam) + '</strong>' +
+          (f.awayScore == null ? '–' : f.awayScore) + ' ' + App.crests.teamHtml(f.awayTeam) + '</strong>' +
           '<span class="muted small">' + esc(f.competition || '') +
           (f.startsAt ? ' · ' + fmtDate(f.startsAt) : '') + ' · encerrado</span></div>';
       });
@@ -455,8 +454,8 @@
           hour: '2-digit', minute: '2-digit' })
       : '';
     var meta = [next.competition, when, next.venue].filter(Boolean).join(' · ');
-    return '<div class="card"><h3>Próximo jogo</h3><p><strong>' +
-      esc(next.homeTeam) + ' × ' + esc(next.awayTeam) + '</strong></p>' +
+    return '<div class="card"><h3>Próximo jogo</h3><p class="fh-match"><strong>' +
+      App.crests.matchHtml(next.homeTeam, next.awayTeam) + '</strong></p>' +
       (meta ? '<p class="small">' + esc(meta) + '</p>' : '') + '</div>';
   }
   function ingressosHtml(seed) {
