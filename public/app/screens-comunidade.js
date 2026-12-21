@@ -9,29 +9,34 @@
 'use strict';
 var App=window.App; if(!App||!App.registerScreen) return;
 var LS='fanhub-chat-v1', UNREAD='fanhub-chat-unread-v1';
-/* Salas e ordem fixa (Zed, 2026-12-21 v7): Avisos e Resenha
+/* Salas e ordem fixa (Zed, 2026-12-21 v7/v8): Avisos e Resenha
    fixadas no topo; uma sala por campeonato; Sala do jogo sempre
-   por último. Para DESTRANCAR um campeonato quando ele começar,
-   mude locked:true para locked:false na sala abaixo e publique
-   (no servidor, o mesmo vale para chat_rooms.is_locked). */
+   por último.
+   DATAS DOS CAMPEONATOS (config única — ajustar aqui se CBF/
+   Conmebol mudar; calendário oficial 2027 pesquisado 2026-12-21):
+   Paulista 10/01/2027 · Brasileirão 27/01/2027 · Copa do Brasil:
+   São Paulo entra na 5ª fase, semana de 24/02/2027 · Sul-Americana
+   03/03/2027. A sala mostra cronômetro até startsAt e DESTRANCA
+   SOZINHA quando a data chega (locked:true + startsAt futuro).
+   Para destrancar antes, locked:false (servidor: is_locked=false). */
 var ROOMS=[
  {id:'avisos',name:'Avisos',desc:'Recados oficiais do FanHub',avatar:'📣',adminOnly:true,pinned:true,
   about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui; todo assinante lê.'},
  {id:'resenha',name:'Resenha',desc:'A conversa geral da torcida',avatar:'😂',pinned:true,
   about:'A conversa geral da torcida, todo dia: São Paulo em pauta, papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'},
- {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,locked:true,
+ {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,locked:true,startsAt:'2027-01-10T00:00:00-03:00',
   about:'A sala do Campeonato Paulista: abre quando o campeonato começar, para acompanhar o Tricolor rodada a rodada.'},
- {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,locked:true,
+ {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,locked:true,startsAt:'2027-02-24T00:00:00-03:00',startsLabel:'São Paulo entra em',
   about:'A sala da Copa do Brasil: abre quando o campeonato começar, jogo a jogo do mata-mata.'},
- {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,locked:true,
+ {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,locked:true,startsAt:'2027-03-03T00:00:00-03:00',
   about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
- {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,locked:true,
+ {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,locked:true,startsAt:'2027-01-27T00:00:00-03:00',
   about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
  {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
   about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'}];
 function roomDef(id){return ROOMS.filter(function(r){return r.id===id;})[0];}
 function roomLocked(r){
- if(r.campeonato)return !!r.locked;
+ if(r.campeonato)return !!r.locked&&(!r.startsAt||Date.now()<new Date(r.startsAt).getTime());
  if(r.jogo)return jogoState().state!=='open';
  return false;}
 var RULES=['Respeito sempre: sem xingamento, ataque pessoal ou preconceito.',
@@ -185,13 +190,14 @@ function jogoState(){
  if(now<w.open)return{state:'locked',w:w};
  if(now>w.close)return{state:'closed',w:w};
  return{state:'open',w:w};}
-function countdownText(){
- var j=jogoState();if(!j.w)return'';
- var target=j.state==='locked'?j.w.open:j.w.close;
+function fmtCountdown(target){
  var ms=Math.max(0,target-Date.now());
  var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
  var p=function(n){return(n<10?'0':'')+n;};
  return (d>0?d+'d ':'')+p(h)+':'+p(m)+':'+p(s);}
+function countdownText(){
+ var j=jogoState();if(!j.w)return'';
+ return fmtCountdown(j.state==='locked'?j.w.open:j.w.close);}
 function matchName(){return match?match.homeTeam+' x '+match.awayTeam:'Próximo jogo';}
 
 /* ---------- ações ---------- */
@@ -302,10 +308,8 @@ function paintList(el){
     +(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>'
       :j.state==='closed'?' · 🔒 Sala encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>');
   }else if(r.campeonato&&locked){
-   sub='🔒 Começa em breve';
-   /* Paulista: primeiro jogo já está no seed (próximo jogo). */
-   if(r.id==='paulista'&&match&&match.competition&&match.competition.indexOf('Paulista')>=0)
-    sub='🔒 Começa em breve · '+matchName()+' · '+new Date(match.startsAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+   var t0=r.startsAt?new Date(r.startsAt).getTime():0;
+   sub='🔒 '+(r.startsLabel||'Começa em')+' <b data-cd-to="'+t0+'">'+fmtCountdown(t0)+'</b>';
   }else sub=esc(preview(m));
   return '<button type="button" class="chat-row'+(locked?' chat-row--locked':'')+'" data-open="'+r.id+'"'+(locked?' aria-disabled="true" title="Sala trancada"':'')+'>'
    +'<span class="chat-avatar">'+r.avatar+'</span>'
@@ -339,7 +343,7 @@ function paintList(el){
    if(roomLocked(roomDef(id)))return;
    view.adminPreview=null;
    location.hash='#/comunidade/'+id;});});
- cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
+ cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});el.querySelectorAll('[data-cd-to]').forEach(function(x){x.textContent=fmtCountdown(parseInt(x.getAttribute('data-cd-to'),10));});},1000);
 }
 
 function msgHtml(m,r){
@@ -399,7 +403,7 @@ function paintInfo(el){
   +'<div class="chat-head-main"><strong>Informações do grupo</strong></div></div>'
   +'<div class="chat-info-scroll">'
   +'<div class="chat-info-hero"><span class="chat-info-avatar">'+r.avatar+'</span>'
-  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+' · Assinantes do FanHub</p></div>'
+  +'<h3>'+esc(name)+'</h3><p>'+esc(r.jogo?matchName():r.desc)+(r.campeonato&&r.startsAt?' · '+(r.startsLabel||'Começa em')+' '+new Date(r.startsAt).toLocaleDateString('pt-BR'):'')+' · Assinantes do FanHub</p></div>'
   +'<section class="chat-info-card"><h4>Descrição</h4><p>'+esc(r.about)+'</p></section>'
   +'<section class="chat-info-card"><h4>Regras do grupo</h4><ol>'
   +RULES.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></section>'
@@ -503,7 +507,7 @@ function paintChat(el){
   if(target)requestAnimationFrame(place);
  }
  hydrateAudio(el);
- cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
+ cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});el.querySelectorAll('[data-cd-to]').forEach(function(x){x.textContent=fmtCountdown(parseInt(x.getAttribute('data-cd-to'),10));});},1000);
 }
 
 var vvHandler=null;
