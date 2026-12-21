@@ -10,10 +10,20 @@
 var App=window.App; if(!App||!App.registerScreen) return;
 var LS='fanhub-chat-v1', UNREAD='fanhub-chat-unread-v1';
 var ROOMS=[
- {id:'avisos',name:'Avisos',desc:'Recados oficiais do FanHub',avatar:'📣',adminOnly:true},
- {id:'arquibancada',name:'Arquibancada',desc:'A conversa geral da torcida',avatar:'🇾🇪'},
- {id:'jogo-da-semana',name:'Jogo da semana',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true},
- {id:'resenha',name:'Resenha',desc:'Papo livre e figurinha',avatar:'😂'}];
+ {id:'avisos',name:'Avisos',desc:'Recados oficiais do FanHub',avatar:'📣',adminOnly:true,
+  about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui.'},
+ {id:'arquibancada',name:'Arquibancada',desc:'A conversa geral da torcida',avatar:'🇾🇪',
+  about:'A conversa geral da torcida, todo dia: notícias, mercado da bola, escalação e o São Paulo em pauta.'},
+ {id:'jogo-da-semana',name:'Jogo da semana',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
+  about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'},
+ {id:'resenha',name:'Resenha',desc:'Papo livre e figurinha',avatar:'😂',
+  about:'Papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'}];
+var RULES=['Respeito sempre: sem xingamento, ataque pessoal ou preconceito.',
+ 'Sem spam, propaganda ou divulgação sem autorização da administração.',
+ 'Sem conteúdo ilegal, pirataria ou material ofensivo.',
+ 'Texto, foto, áudio e figurinha — sem vídeo.',
+ 'O histórico da conversa apaga em 48 horas (Avisos fica).',
+ 'Quem desobedecer pode ser silenciado ou removido. Está nas regras do grupo. 🇾🇪'];
 var EMOJIS=['😀','😂','🤣','😍','🔥','🇾🇪','⚽','🏆','👏','🙏','😱','🤬','👎','❤️','🤍','🖤','💪','🎉','😴','🤔','👀','🍺','📸','⭐'];
 var STICKERS=[
  {id:'santo-gol',label:'Santo Paulo comemorando',img:'/images/santo-paulo.jpg',emoji:'🎉'},
@@ -73,6 +83,8 @@ function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(ra
  var s=seedState();save(s);return s;}
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){alert('Armazenamento do aparelho cheio: apague fotos antigas do chat.');}}
 var DB=load();
+if(!DB.mutedRooms)DB.mutedRooms=[];
+function isMuted(id){return DB.mutedRooms.indexOf(id)>=0;}
 function room(id){return DB.rooms[id];}
 function readUnread(){try{return JSON.parse(localStorage.getItem(UNREAD)||'{}')||{};}catch(e){return{};}}
 App.communityUnread={
@@ -155,7 +167,7 @@ function render(el){
 }
 function paint(el){
  clearInterval(cdTimer);
- if(view.mode==='chat'&&view.room)paintChat(el);else paintList(el);
+ if(view.mode==='info'&&view.room)paintInfo(el);else if(view.mode==='chat'&&view.room)paintChat(el);else paintList(el);
  App.communityUnread.refresh();
 }
 function paintList(el){
@@ -171,6 +183,7 @@ function paintList(el){
    +'<span class="chat-row-main"><span class="chat-row-top"><strong>'+esc(name)+'</strong>'
    +'<time class="'+(n?'chat-time--new':'')+'">'+(m?fmtTime(m.ts):'')+'</time></span>'
    +'<span class="chat-row-sub"><span class="chat-row-prev">'+sub+'</span>'
+   +(isMuted(r.id)?'<span class="chat-muted-ico" title="Notificações silenciadas">🔕</span>':'')
    +(n?'<span class="chat-badge">'+(n>99?'99+':n)+'</span>':'')+'</span></span></button>';
  }).join('');
  el.innerHTML='<div class="chat-wrap">'
@@ -235,6 +248,31 @@ function menuHtml(m){
    +'<button type="button" data-act="mute" data-id="'+m.id+'">🔇 Silenciar '+esc(m.author)+'</button>':'')
   +'</div>';
 }
+function paintInfo(el){
+ document.body.classList.add('chat-open');
+ var r=ROOMS.filter(function(x){return x.id===view.room;})[0];
+ var name=r.jogo?matchName():r.name, muted=isMuted(r.id);
+ el.innerHTML='<div class="chat-wrap chat-wrap--room chat-info-wrap">'
+  +'<div class="chat-head"><button type="button" class="chat-back" data-info-back aria-label="Voltar">←</button>'
+  +'<div class="chat-head-main"><strong>Informações do grupo</strong></div></div>'
+  +'<div class="chat-info-scroll">'
+  +'<div class="chat-info-hero"><span class="chat-info-avatar">'+r.avatar+'</span>'
+  +'<h3>'+esc(name)+'</h3><p>'+esc(r.desc)+' · Assinantes do FanHub</p></div>'
+  +'<section class="chat-info-card"><h4>Descrição</h4><p>'+esc(r.about)+'</p></section>'
+  +'<section class="chat-info-card"><h4>Regras do grupo</h4><ol>'
+  +RULES.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></section>'
+  +'<section class="chat-info-card chat-info-row"><div><h4>Silenciar notificações</h4>'
+  +'<p>'+(muted?'Você não recebe avisos desta sala.':'Receber avisos desta sala.')+'</p></div>'
+  +'<button type="button" class="chat-switch'+(muted?' on':'')+'" data-mute-room role="switch" aria-checked="'+muted+'" aria-label="Silenciar notificações"><i></i></button></section>'
+  +'</div></div>';
+ el.querySelector('[data-info-back]').addEventListener('click',function(){view.mode='chat';paint(el);});
+ el.querySelector('[data-mute-room]').addEventListener('click',function(){
+  var i=DB.mutedRooms.indexOf(r.id);
+  if(i>=0)DB.mutedRooms.splice(i,1);else DB.mutedRooms.push(r.id);
+  save(DB);paint(el);});
+ fitRoomViewport(el);
+}
+
 function paintChat(el){
  window.__chatEl=el;
  document.body.classList.add('chat-open');
@@ -257,10 +295,11 @@ function paintChat(el){
    +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo <b>'+DB.santo+'</b></button></div>':'';
  el.innerHTML='<div class="chat-wrap chat-wrap--room">'
   +'<div class="chat-head"><button type="button" class="chat-back" data-back aria-label="Voltar">←</button>'
+  +'<button type="button" class="chat-head-info" data-room-info aria-label="Informações do grupo">'
   +'<span class="chat-avatar chat-avatar--sm">'+r.avatar+'</span>'
-  +'<div class="chat-head-main"><strong>'+esc(r.jogo?matchName():r.name)+'</strong>'
+  +'<span class="chat-head-main"><strong>'+esc(r.jogo?matchName():r.name)+'</strong>'
   +'<small>'+(r.jogo?(j.state==='locked'?'🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?'🔒 Encerrada':'🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
-  +'</small></div>'
+  +'</small></span></button>'
   +'<button type="button" class="chat-icon-btn chat-head-menu" data-room-menu aria-label="Menu da sala">⋮</button></div>'
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
   +(view.panel==='roommenu'?'<div class="chat-roommenu">'
@@ -312,6 +351,8 @@ function fitRoomViewport(el){
 function bindChat(el,r,canPost){
  function rerender(){paint(el);}
  el.querySelector('[data-back]').addEventListener('click',function(){view.mode='list';view.room=null;view.menuFor=null;rerender();});
+ var ri=el.querySelector('[data-room-info]');
+ if(ri)ri.addEventListener('click',function(){view.mode='info';view.menuFor=null;rerender();});
  var st=el.querySelector('[data-search-toggle]');if(st)st.addEventListener('click',function(){view.panel=view.panel==='search'?null:'search';rerender();});
  el.querySelector('[data-room-menu]').addEventListener('click',function(){view.panel=view.panel==='roommenu'?null:'roommenu';rerender();});
  var ins=el.querySelector('[data-insearch]');
