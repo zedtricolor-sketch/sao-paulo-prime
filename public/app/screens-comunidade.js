@@ -24,7 +24,31 @@ var RULES=['Respeito sempre: sem xingamento, ataque pessoal ou preconceito.',
  'Texto, foto, áudio e figurinha — sem vídeo.',
  'O histórico da conversa apaga em 48 horas (Avisos fica).',
  'Quem desobedecer pode ser silenciado ou removido. Está nas regras do grupo. 🇾🇪'];
-var EMOJIS=['😀','😂','🤣','😍','🔥','🇾🇪','⚽','🏆','👏','🙏','😱','🤬','👎','❤️','🤍','🖤','💪','🎉','😴','🤔','👀','🍺','📸','⭐'];
+var EMOJI_CATS=[
+ {id:'recentes',label:'🕘 Recentes',items:[]},
+ {id:'carinhas',label:'😀 Carinhas',items:'😀 sorriso feliz|😁 alegria|😂 risada chorando rir|🤣 gargalhada|😊 fofo|😍 apaixonado amor|🥰 carinho|😘 beijo|😎 oculos estilo|🤩 estrela olhos|🥳 festa|😏 malicia|😌 alivio|😴 sono dormindo|🤤 babando|😜 lingua|🤪 maluco|😝 lingua olho|🤑 dinheiro|🤗 abraco|🤔 pensando duvida|🤨 desconfiado|😐 serio|😑 sem graca|🙄 revirando olhos|😬 tenso|🤐 calado segredo|🤫 silencio|🥱 bocejo cansado|😪 cansado|😷 mascara doente|🤒 doente febre|🤕 machucado|🥴 tonto bebado|😵 zonzo|🤯 cabeca explodindo choque|🥺 pidão fofo|😢 choro triste|😭 chorando muito|😱 grito medo susto|😤 raiva bufando|😡 raiva bravo|🤬 xingando palavrão|😈 diabo malvado|💀 caveira morto|💩 coco|🤡 palhaco|👻 fantasma|👽 alien|🤖 robo|🎃 abobora halloween|😺 gato|🙈 macaco nao vejo|🙉 nao ouco|🙊 nao falo'},
+ {id:'gestos',label:'👍 Gestos',items:'👍 positivo joinha|👎 negativo|👏 palmas aplauso|🙌 maos comemorar|🙏 rezando obrigado por favor|🤝 aperto mao acordo|💪 forca musculo|👊 soco|✊ punho|🤜 soco direita|🤛 soco esquerda|✌️ paz vitoria|🤞 dedos cruzados sorte|🤟 te amo|🤘 rock|👌 ok perfeito|🤏 pouquinho|👈 esquerda apontar|👉 direita apontar|👆 cima|👇 baixo|☝️ um|✋ mao parar|🤚 mao levantada|🖐️ mao aberta|👋 tchau oi|🤙 liga shaka|🫡 continencia respeito|👀 olhos olhando|🧠 cerebro|🦵 perna|🦶 pe|👂 orelha|👃 nariz|👄 boca|🫂 abraco pessoas|👤 pessoa|👥 pessoas|🗣️ falando|💃 dancando|🕺 dancando homem|🧎 ajoelhado|🏃 correndo|🚶 andando'},
+ {id:'coracoes',label:'❤️ Corações',items:'❤️ coracao vermelho amor|🤍 branco|🖤 preto|💔 partido quebrado|❤️‍🔥 fogo paixao|💖 brilhante|💗 crescendo|💓 batendo|💞 girando|💕 dois|💟 decoracao|💌 carta amor|💋 beijo labios|💘 flecha cupido|💝 presente|🧡 laranja|💛 amarelo|💚 verde|💙 azul|💜 roxo|🤎 marrom|🩷 rosa|🩵 azul claro|🩶 cinza|♥️ naipe copas|♦️ ouros|♠️ espadas|♣️ paus'},
+ {id:'futebol',label:'⚽ Futebol',items:'⚽ bola futebol|🏆 trofeu campeao taca|🥇 ouro primeiro|🥈 prata|🥉 bronze|🏅 medalha|🎖️ medalha militar|👟 chuteira tenis|🧤 luva goleiro|🥅 gol rede|🏟️ estadio morumbi|📣 megafone torcida|🎺 trompete|🥁 tambor bateria|🚩 bandeira|🏁 bandeira quadriculada|🇾🇪 sao paulo tricolor|🔴 vermelho circulo|⚪ branco circulo|⚫ preto circulo|🔥 fogo|⭐ estrela|🌟 estrela brilhante|✨ brilho|💥 explosao|⚡ raio|🎉 festa confete|🎊 confete|🎆 fogos|🧨 bombinha|🏀 basquete|🏐 volei|🎾 tenis|🏈 futebol americano|⚾ beisebol|🥊 boxe luva|🏋️ peso academia|🚴 bicicleta|🏊 natacao|🎯 alvo dardo|🎲 dado|🃏 carta coringa'},
+ {id:'comida',label:'🍺 Comida',items:'🍺 cerveja chopp|🍻 brindando cerveja|🥂 brinde taca|🍷 vinho|🥃 whisky|🍾 champanhe|🍕 pizza|🍔 hamburguer lanche|🍟 batata frita|🌭 cachorro quente|🍖 carne churrasco|🥩 bife|🍗 frango|🍿 pipoca|🥜 amendoim|🧀 queijo|🍞 pao|🥐 croissant|🍰 bolo|🎂 aniversario bolo|🍦 sorvete|🍫 chocolate|🍬 bala doce|☕ cafe|🧉 chimarrao mate|🥤 refrigerante suco|🧃 caixinha suco|🍎 maca|🍌 banana|🍓 morango|🍇 uva|🍉 melancia|🍍 abacaxi|🥑 abacate|🌽 milho|🥓 bacon|🍳 ovo frito|🍝 macarrao|🍣 sushi'},
+ {id:'objetos',label:'📱 Objetos',items:'📱 celular telefone|💻 computador notebook|📺 tv televisao|📸 camera foto|📷 camera|🎥 filmadora video|🎤 microfone|🎧 fone ouvido|🔊 som alto|🔇 mudo silencio|💡 lampada ideia|🔋 bateria|🔌 tomada|💰 dinheiro saco|💵 dolar nota|💸 dinheiro voando|💳 cartao|🎁 presente|🎈 balao|🔑 chave|🔒 cadeado trancado|🔓 aberto|⏰ relogio despertador|⌚ relogio pulso|📅 calendario|📌 alfinete fixado|📎 clipe anexo|✂️ tesoura|🔨 martelo|🛠️ ferramentas|🚗 carro|🚌 onibus|✈️ aviao viagem|🚀 foguete|🏠 casa|🌧️ chuva|☀️ sol|🌙 lua|🌈 arco iris|❄️ neve frio|🌊 onda mar|🌴 palmeira|🐶 cachorro|🐱 gato|🦁 leao|🐯 tigre|🦅 aguia|🐴 cavalo'},
+ {id:'simbolos',label:'✅ Símbolos',items:'✅ certo check ok|✔️ check|❌ errado x|❎ x quadrado|➕ mais|➖ menos|✖️ multiplicar|➗ dividir|❓ pergunta duvida|❗ exclamacao|‼️ dupla|⁉️ pergunta exclamacao|💯 cem nota maxima|🔞 proibido menor|🚫 proibido|⛔ nao entre|⚠️ aviso cuidado|♻️ reciclar|🔔 sino notificacao|🔕 sino mudo|💬 balao conversa|💭 pensamento|🗯️ raiva balao|🔴 vermelho|🟠 laranja|🟡 amarelo|🟢 verde|🔵 azul|🟣 roxo|⚫ preto|⚪ branco|🟤 marrom|⬛ quadrado preto|⬜ branco|🔺 triangulo cima|🔻 baixo|▶️ play|⏸️ pausa|⏩ avancar|⏪ voltar|🔀 aleatorio|🔁 repetir|#️⃣ hashtag|*️⃣ asterisco|0️⃣ zero|1️⃣ um|2️⃣ dois|3️⃣ tres'}];
+function emojiItems(cat){return typeof cat.items==='string'&&cat.items?cat.items.split('|').map(function(x){var i=x.indexOf(' ');return{e:x.slice(0,i),k:x.slice(i+1)};}):[];}
+function emojiPanelHtml(){
+ var q=(view.emojiSearch||'').toLowerCase().trim(),items=[],title='';
+ if(q){EMOJI_CATS.forEach(function(c){emojiItems(c).forEach(function(it){if(it.k.indexOf(q)>=0)items.push(it.e);});});title='Resultados';}
+ else if(view.emojiCat==='recentes'){items=(DB.emojiRecent||[]).slice();title='Recentes';
+  if(!items.length){items=emojiItems(EMOJI_CATS[1]).map(function(it){return it.e;});title='Carinhas';}}
+ else{var c=EMOJI_CATS.filter(function(x){return x.id===view.emojiCat;})[0]||EMOJI_CATS[1];
+  items=emojiItems(c).map(function(it){return it.e;});title=c.label;}
+ var tabs=EMOJI_CATS.map(function(c){return'<button type="button" class="chat-emoji-tab'+(!q&&view.emojiCat===c.id?' on':'')+'" data-emoji-cat="'+c.id+'">'+c.label+'</button>';}).join('');
+ var grid=items.length?items.map(function(e){return'<button type="button" data-emoji="'+e+'" aria-label="Emoji '+e+'">'+e+'</button>';}).join('')
+  :'<p class="chat-emoji-empty">Nenhum emoji encontrado.</p>';
+ return '<div class="chat-panel chat-emoji-panel"><input type="search" class="chat-emoji-search" placeholder="Buscar emoji (ex.: fogo, cerveja, gol)" value="'+esc(view.emojiSearch||'')+'" data-emoji-search>'
+  +'<div class="chat-emoji-tabs">'+tabs+'</div><div class="chat-emoji-title">'+esc(title)+'</div>'
+  +'<div class="chat-emoji-grid">'+grid+'</div></div>';
+}
+
 var STICKERS=[
  {id:'santo-gol',label:'Santo Paulo comemorando',img:'/images/santo-paulo.jpg',emoji:'🎉'},
  {id:'fh',label:'FanHub',img:'/app/images/logo-fanhub-redonda.webp',emoji:'🇾🇪'},
@@ -33,7 +57,7 @@ var STICKERS=[
 var ICON_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15C6.99 11.36 6.58 11 6.09 11c-.61 0-1.09.52-1 1.13.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.09c3.02-.43 5.42-2.78 5.91-5.78.1-.61-.39-1.13-1-1.13z"/></svg>';
 var ICON_DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
 var ICON_SEND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L17 12 3.39 13.87z"/></svg>';
-var view={mode:'list',room:null,search:'',quote:null,menuFor:null,panel:null,filter:'',unreadMark:null,pendingScroll:null,atBottom:true,lastScrollTop:0,newBelow:0};
+var view={mode:'list',room:null,search:'',quote:null,menuFor:null,panel:null,filter:'',unreadMark:null,pendingScroll:null,atBottom:true,lastScrollTop:0,newBelow:0,drafts:{},cursors:{},emojiCat:'recentes',emojiSearch:''};
 var match=null, serverMode=false, tickTimer=null, cdTimer=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function uid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
@@ -85,6 +109,7 @@ function load(){try{var raw=localStorage.getItem(LS);if(raw){var s=JSON.parse(ra
 function save(s){try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){alert('Armazenamento do aparelho cheio: apague fotos antigas do chat.');}}
 var DB=load();
 if(!DB.mutedRooms)DB.mutedRooms=[];
+if(!DB.emojiRecent)DB.emojiRecent=[];
 function isMuted(id){return DB.mutedRooms.indexOf(id)>=0;}
 /* Última lida por sala (Zed, v5): guardada local nesta etapa,
    pronta para o servidor (chat_reads). Sem registro, deriva do
@@ -185,7 +210,43 @@ function preview(m){
  return (m.mine?'Você: ':'')+(m.text||'');}
 
 /* ---------- render ---------- */
+/* Navegação com histórico de verdade (v6): lista #/comunidade,
+ conversa #/comunidade/<sala>, info #/comunidade/<sala>/info.
+ O voltar do aparelho anda nessa pilha: info→conversa→lista→tela
+ anterior. Tocar em Comunidade na barra sempre cai na lista. */
+function routeKey(){return (location.hash||'').replace(/^#\/?/,'');}
+function syncRoute(){
+ var parts=routeKey().split('/');
+ if(parts[0]!=='comunidade')return;
+ var room=parts[1]||null, info=parts[2]==='info';
+ if(room&&!ROOMS.some(function(r){return r.id===room;}))room=null;
+ var key='comunidade'+(room?'/'+room+(info?'/info':''):'');
+ if(view.routeKey===key)return;
+ var prevRoom=view.room;
+ view.routeKey=key;
+ if(!room){view.mode='list';view.room=null;view.menuFor=null;view.unreadMark=null;view.newBelow=0;return;}
+ if(prevRoom!==room||view.mode==='list'){
+  view.search='';view.quote=null;view.panel=null;view.menuFor=null;
+  var c=unreadCount(room);
+  view.unreadMark=c>0?{room:room,firstId:firstUnreadId(room),count:c}:null;
+  view.pendingScroll=c>0?'divider':'bottom';view.newBelow=0;view.atBottom=c<=0;
+ }
+ view.room=room;view.mode=info?'info':'chat';view.menuFor=null;
+}
+/* Deep-link direto numa conversa/info: monta a pilha lista→conversa
+   (→info) para o voltar do aparelho não sair do app. */
+(function(){
+ var parts=routeKey().split('/');
+ if(parts[0]==='comunidade'&&parts[1]&&ROOMS.some(function(r){return r.id===parts[1];})){
+  try{
+   history.replaceState(null,'','#/comunidade');
+   history.pushState(null,'','#/comunidade/'+parts[1]);
+   if(parts[2]==='info')history.pushState(null,'','#/comunidade/'+parts[1]+'/info');
+  }catch(e){}
+ }
+})();
 function render(el){
+ syncRoute();
  probeServer();
  if(App.data&&App.data.loadSeed)App.data.loadSeed().then(function(seed){
   if(seed&&seed.home&&seed.home.nextMatch){match=seed.home.nextMatch;paint(el);}}).catch(function(){});
@@ -221,11 +282,7 @@ function paintList(el){
  el.querySelector('[data-filter]').addEventListener('input',function(e){view.filter=e.target.value;paintList(el);
   var i=el.querySelector('[data-filter]');i.focus();i.setSelectionRange(i.value.length,i.value.length);});
  el.querySelectorAll('[data-open]').forEach(function(b){b.addEventListener('click',function(){
-  view.mode='chat';view.room=b.getAttribute('data-open');view.search='';view.quote=null;view.panel=null;view.menuFor=null;
-  var c=unreadCount(view.room);
-  view.unreadMark=c>0?{room:view.room,firstId:firstUnreadId(view.room),count:c}:null;
-  view.pendingScroll=c>0?'divider':'bottom';view.newBelow=0;view.atBottom=c<=0;
-  paint(el);});});
+  location.hash='#/comunidade/'+b.getAttribute('data-open');});});
  cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});},1000);
 }
 
@@ -294,7 +351,7 @@ function paintInfo(el){
   +'<p>'+(muted?'Você não recebe avisos desta sala.':'Receber avisos desta sala.')+'</p></div>'
   +'<button type="button" class="chat-switch'+(muted?' on':'')+'" data-mute-room role="switch" aria-checked="'+muted+'" aria-label="Silenciar notificações"><i></i></button></section>'
   +'</div></div>';
- el.querySelector('[data-info-back]').addEventListener('click',function(){view.mode='chat';paint(el);});
+ el.querySelector('[data-info-back]').addEventListener('click',function(){history.back();});
  el.querySelector('[data-mute-room]').addEventListener('click',function(){
   var i=DB.mutedRooms.indexOf(r.id);
   if(i>=0)DB.mutedRooms.splice(i,1);else DB.mutedRooms.push(r.id);
@@ -346,7 +403,7 @@ function paintChat(el){
   +'<button type="button" class="chat-jump" data-jump hidden aria-label="Voltar às mensagens recentes">'
   +ICON_DOWN+'<span class="chat-jump-badge" data-jump-badge hidden></span></button>'
   +(view.quote?'<div class="chat-quote-bar"><div><b>'+esc(view.quote.author)+'</b><span>'+esc(view.quote.text)+'</span></div><button type="button" data-cancel-quote>✕</button></div>':'')
-  +(view.panel==='emoji'?'<div class="chat-panel">'+EMOJIS.map(function(e){return'<button type="button" data-emoji="'+e+'">'+e+'</button>';}).join('')+'</div>':'')
+  +(view.panel==='emoji'?emojiPanelHtml():'')
   +(view.panel==='stickers'?'<div class="chat-panel chat-panel--stickers">'+STICKERS.map(function(s){
      return'<button type="button" data-sticker="'+s.id+'">'+(s.img?'<img src="'+s.img+'" alt="">':'<span>'+s.emoji+'</span>')+'<small>'+esc(s.label)+'</small></button>';}).join('')+'</div>':'')
   +(view.panel==='attach'?'<div class="chat-panel chat-panel--attach">'
@@ -358,7 +415,7 @@ function paintChat(el){
     ?'<div class="chat-rec" data-rec hidden><button type="button" class="chat-rec-cancel" data-rec-cancel aria-label="Cancelar gravação">🗑️</button><span class="chat-rec-dot"></span><b data-rec-time>0:00</b><span class="chat-rec-hint">Gravando áudio…</span><button type="button" class="chat-send" data-rec-send aria-label="Enviar áudio">'+ICON_SEND+'</button></div>'
      +'<form class="chat-composer" data-composer><div class="chat-field">'
      +'<button type="button" class="chat-icon-btn" data-emoji-toggle aria-label="Emoji">😀</button>'
-     +'<textarea rows="1" placeholder="Mensagem" data-input></textarea>'
+     +'<textarea rows="1" placeholder="Mensagem" data-input>'+esc(view.drafts[r.id]||'')+'</textarea>'
      +'<button type="button" class="chat-icon-btn" data-attach aria-label="Anexar">📎</button>'
      +'<button type="button" class="chat-icon-btn" data-camera aria-label="Câmera">📷</button></div>'
      +'<button type="submit" class="chat-send" data-send aria-label="Gravar áudio">'+ICON_MIC+'</button></form>'
@@ -414,9 +471,9 @@ function fitRoomViewport(el){
 }
 function bindChat(el,r,canPost){
  function rerender(){paint(el);}
- el.querySelector('[data-back]').addEventListener('click',function(){view.mode='list';view.room=null;view.menuFor=null;view.unreadMark=null;view.newBelow=0;rerender();});
+ el.querySelector('[data-back]').addEventListener('click',function(){history.back();});
  var ri=el.querySelector('[data-room-info]');
- if(ri)ri.addEventListener('click',function(){view.mode='info';view.menuFor=null;rerender();});
+ if(ri)ri.addEventListener('click',function(){location.hash='#/comunidade/'+r.id+'/info';});
  var st=el.querySelector('[data-search-toggle]');if(st)st.addEventListener('click',function(){view.panel=view.panel==='search'?null:'search';rerender();});
  el.querySelector('[data-room-menu]').addEventListener('click',function(){view.panel=view.panel==='roommenu'?null:'roommenu';rerender();});
  var ins=el.querySelector('[data-insearch]');
@@ -458,20 +515,37 @@ function bindChat(el,r,canPost){
  if(!canPost)return;
  var form=el.querySelector('[data-composer]'),input=el.querySelector('[data-input]'),send=el.querySelector('[data-send]');
  var lastSend=0;
- input.addEventListener('input',function(){
-  send.innerHTML=input.value.trim()?ICON_SEND:ICON_MIC;send.setAttribute('aria-label',input.value.trim()?'Enviar mensagem':'Gravar áudio');
-  input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';});
+ function syncSend(){send.innerHTML=input.value.trim()?ICON_SEND:ICON_MIC;send.setAttribute('aria-label',input.value.trim()?'Enviar mensagem':'Gravar áudio');
+  input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';}
+ function saveDraft(){view.drafts[r.id]=input.value;if(document.activeElement===input&&input.selectionStart!=null)view.cursors[r.id]=input.selectionStart;}
+ input.addEventListener('input',function(){saveDraft();syncSend();});
+ ['keyup','click','select'].forEach(function(ev){input.addEventListener(ev,saveDraft);});
+ syncSend();
  form.addEventListener('submit',function(e){e.preventDefault();
   var text=input.value.trim();if(!text){startRecording(el,r);return;}
   if(room(r.id).slow&&!isAdmin()&&Date.now()-lastSend<10000){alert('Slow mode: aguarde alguns segundos.');return;}
   lastSend=Date.now();
-  pushMsg(r.id,{text:text,quote:view.quote});view.quote=null;view.panel=null;rerender();});
- el.querySelector('[data-emoji-toggle]').addEventListener('click',function(){view.panel=view.panel==='emoji'?null:'emoji';rerender();});
+  pushMsg(r.id,{text:text,quote:view.quote});view.quote=null;view.panel=null;view.drafts[r.id]='';view.cursors[r.id]=0;rerender();});
+ el.querySelector('[data-emoji-toggle]').addEventListener('click',function(){
+  saveDraft();var opening=view.panel!=='emoji';view.panel=opening?'emoji':null;rerender();
+  if(!opening){var i=el.querySelector('[data-input]');if(i){i.focus();var c=view.cursors[r.id];if(c!=null)try{i.setSelectionRange(c,c);}catch(e){}}}});
  el.querySelector('[data-attach]').addEventListener('click',function(){view.panel=view.panel==='attach'?null:'attach';rerender();});
  el.querySelector('[data-camera]').addEventListener('click',function(){view.panel='attach';rerender();});
- el.querySelectorAll('[data-emoji]').forEach(function(b){b.addEventListener('click',function(){
-  var i=el.querySelector('[data-input]');i.value+=b.getAttribute('data-emoji');
-  i.dispatchEvent(new Event('input'));i.focus();});});
+ function bindEmojiButtons(){
+  el.querySelectorAll('[data-emoji]').forEach(function(b){b.addEventListener('click',function(){
+   var e=b.getAttribute('data-emoji'),i=el.querySelector('[data-input]');
+   var pos=(document.activeElement===i&&i.selectionStart!=null)?i.selectionStart:(view.cursors[r.id]!=null?view.cursors[r.id]:i.value.length);
+   i.value=i.value.slice(0,pos)+e+i.value.slice(pos);
+   view.cursors[r.id]=pos+e.length;view.drafts[r.id]=i.value;
+   DB.emojiRecent=[e].concat((DB.emojiRecent||[]).filter(function(x){return x!==e;})).slice(0,32);save(DB);
+   i.dispatchEvent(new Event('input'));view.cursors[r.id]=pos+e.length;view.drafts[r.id]=i.value;});});
+  el.querySelectorAll('[data-emoji-cat]').forEach(function(b){b.addEventListener('click',function(){
+   view.emojiCat=b.getAttribute('data-emoji-cat');view.emojiSearch='';saveDraft();rerender();});});
+  var es=el.querySelector('[data-emoji-search]');
+  if(es)es.addEventListener('input',function(){view.emojiSearch=es.value;saveDraft();rerender();
+   var n=el.querySelector('[data-emoji-search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}});
+ }
+ bindEmojiButtons();
  var so=el.querySelector('[data-stickers-open]');
  if(so)so.addEventListener('click',function(){view.panel='stickers';rerender();});
  el.querySelectorAll('[data-sticker]').forEach(function(b){b.addEventListener('click',function(){
