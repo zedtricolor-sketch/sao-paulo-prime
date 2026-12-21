@@ -9,9 +9,9 @@
 'use strict';
 var App=window.App; if(!App||!App.registerScreen) return;
 var LS='fanhub-chat-v1', UNREAD='fanhub-chat-unread-v1';
-/* Salas e ordem fixa (Zed, 2026-12-21 v7/v8): Avisos e Resenha
-   fixadas no topo; uma sala por campeonato; Sala do jogo sempre
-   por último.
+/* Salas e ordem fixa (Zed, 2026-12-21 v7/v8/v13): Avisos,
+   Resenha e Sala do jogo fixadas no topo (nessa ordem); depois
+   uma sala por campeonato.
    DATAS DOS CAMPEONATOS (config única — ajustar aqui se CBF/
    Conmebol mudar; calendário oficial 2027 pesquisado 2026-12-21):
    Paulista 10/01/2027 · Brasileirão 27/01/2027 · Copa do Brasil:
@@ -24,6 +24,8 @@ var ROOMS=[
   about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui; todo assinante lê.'},
  {id:'resenha',name:'Resenha',desc:'A conversa geral da torcida',avatar:'😂',pinned:true,
   about:'A conversa geral da torcida, todo dia: São Paulo em pauta, papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'},
+ {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,pinned:true,
+  about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'},
  {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,comp:'Campeonato Paulista',locked:true,startsAt:'2027-01-10T00:00:00-03:00',compStartsAt:'2027-01-10T00:00:00-03:00',spLabel:'São Paulo estreia em',
   about:'A sala do Campeonato Paulista: abre quando o campeonato começar, para acompanhar o Tricolor rodada a rodada.'},
  {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,comp:'Copa do Brasil',locked:true,startsAt:'2027-02-24T00:00:00-03:00',compStartsAt:'2027-01-06T00:00:00-03:00',spLabel:'São Paulo entra em',
@@ -32,8 +34,7 @@ var ROOMS=[
   about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
  {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,comp:'Brasileirão Série A',locked:true,startsAt:'2027-01-27T00:00:00-03:00',compStartsAt:'2027-01-27T00:00:00-03:00',spLabel:'São Paulo estreia em',
   about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
- {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
-  about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'}];
+}];
 function roomDef(id){return ROOMS.filter(function(r){return r.id===id;})[0];}
 function roomLocked(r){
  if(r.campeonato)return !!r.locked&&(!r.startsAt||Date.now()<new Date(r.startsAt).getTime());
