@@ -406,7 +406,7 @@ function msgHtml(m,r){
    :'<span class="chat-tick chat-tick--sent" title="Enviada">✓</span>'):'')+'</div>'
   +(react?'<div class="chat-reacts">'+react+'</div>':'')
   +'</div>'
-  +'<button type="button" class="chat-msg-menu" data-menu="'+m.id+'" aria-label="Opções da mensagem">⌄</button>'
+  +'<button type="button" class="chat-reply-btn" data-reply="'+m.id+'" aria-label="Responder a esta mensagem" title="Responder"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></button>'
   +(view.menuFor===m.id?menuHtml(m):'')
   +'</div>';
 }
@@ -591,8 +591,19 @@ function bindChat(el,r,canPost){
   else if(h==='santo'){DB.santo++;pushMsg(r.id,{kind:'sticker',label:'Santo Paulo comemorando 🎉',img:'/images/santo-paulo.jpg',text:''});save(DB);rerender();}
   else if(h==='share-xi'){shareLineup(el,r);}
  });});
- el.querySelectorAll('[data-menu]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();
-  var id=b.getAttribute('data-menu');view.menuFor=view.menuFor===id?null:id;rerender();});});
+ /* v28: flechinha curvada ao lado do balao responde citando (estilo WhatsApp);
+    reacoes/menu seguem no toque longo no balao. */
+ el.querySelectorAll('[data-reply]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();
+  var m=findMsg(r,b.getAttribute('data-reply'));if(!m)return;
+  view.quote={author:m.author,text:(m.text||preview(m)).slice(0,120)};view.menuFor=null;rerender();
+  var i=el.querySelector('[data-input]');if(i)i.focus();});});
+ el.querySelectorAll('[data-msg] .chat-bubble').forEach(function(bub){
+  var row=bub.closest('[data-msg]'),id=row&&row.getAttribute('data-msg'),timer=null;
+  function cancel(){if(timer){clearTimeout(timer);timer=null;}}
+  bub.addEventListener('pointerdown',function(){cancel();
+   timer=setTimeout(function(){view.menuFor=view.menuFor===id?null:id;rerender();},500);});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){bub.addEventListener(ev,cancel);});
+  bub.addEventListener('contextmenu',function(e){e.preventDefault();});});
  el.querySelectorAll('[data-react]').forEach(function(b){b.addEventListener('click',function(){
   var p=b.getAttribute('data-react').split(':'),m=findMsg(r,p[0]);
   if(m){m.reactions[p[1]]=(m.reactions[p[1]]||0)+1;save(DB);}view.menuFor=null;rerender();});});
