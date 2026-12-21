@@ -409,3 +409,10 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-locked{background:#fff;color:#333;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 :root:not([data-theme="light"]) .chat-locked{background:#1f2c34;color:#e9edef}
 .chat-admin-seal{background:rgba(255,255,255,.92)}
+
+/* v28 (Zed, 2026-12-21): flechinha curvada de responder ao lado do balao,
+   estilo WhatsApp, bem visivel sobre o fundo escuro; so responder ao lado
+   (sem compartilhar). Reacoes/menu no toque longo no balao. */
+.chat-reply-btn{align-self:center;flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#333338;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5);padding:0;-webkit-tap-highlight-color:transparent}
+.chat-reply-btn:active{background:#d92b20;color:#fff;transform:scale(.94)}
+:root:not([data-theme="light"]) .chat-reply-btn{background:rgba(31,44,52,.94);color:#e9edef}
