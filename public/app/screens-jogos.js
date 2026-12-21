@@ -761,7 +761,16 @@
     var standings = (seed && Array.isArray(seed.standings)) ? seed.standings : [];
     var standingsMeta = seed.standings_meta || null;
     var comps = competitionsOf(upcoming, results);
-    if (currentFilter !== 'all' && comps.indexOf(currentFilter) === -1) currentFilter = 'all';
+    /* Deep-link das salas de campeonato da Comunidade (v9): abre já
+       no campeonato certo (tabela do Brasileirão / jogos do resto). */
+    if (App.intent && App.intent.jogosComp) {
+      currentFilter = App.intent.jogosComp;
+      currentTab = App.intent.jogosTab || 'jogos';
+      App.intent = {};
+    }
+    if (currentFilter !== 'all' && comps.indexOf(currentFilter) === -1 &&
+        ['Campeonato Paulista','Copa do Brasil','Copa Sul-Americana','Brasileirão Série A'].indexOf(currentFilter) === -1)
+      currentFilter = 'all';
 
     var fixturesUpdated = (fixtures.status && fixtures.status.asOf) || seed.generated_at || null;
     var standingsUpdated = (standingsMeta && standingsMeta.status && standingsMeta.status.asOf) || fixturesUpdated;
@@ -786,6 +795,7 @@
     /* Filtro por campeonato — secundário, dentro do segmento Jogos. */
     html += '<div class="chips jogos-comp-filter" role="group" aria-label="Filtrar por campeonato">';
     html += '<button type="button" class="chip' + (currentFilter === 'all' ? ' active' : '') + '" data-comp="all">Todas</button>';
+    if (currentFilter !== 'all' && comps.indexOf(currentFilter) === -1) comps = comps.concat([currentFilter]);
     comps.forEach(function (c) {
       html += '<button type="button" class="chip' + (currentFilter === c ? ' active' : '') + '" data-comp="' + esc(c) + '">' + esc(c) + '</button>';
     });
@@ -820,9 +830,16 @@
     /* ============ painel Tabela ============ */
     html += '<div role="tabpanel" id="jogos-panel-tabela" aria-labelledby="jogos-tab-tabela"' +
       (currentTab === 'tabela' ? '' : ' hidden') + '>';
-    html += '<h3>Tabela — Brasileirão Série A</h3>';
-    html += standingsUpdated ? '<p class="updated-line">' + esc(fmtUpdated(standingsUpdated)) + '</p>' : '';
-    html += standingsHtml(standings, standingsMeta, results);
+    if (currentFilter !== 'all' && currentFilter !== 'Brasileirão Série A') {
+      html += '<h3>Tabela — ' + esc(currentFilter) + '</h3>';
+      html += '<div class="empty-state"><b>Tabela em breve</b>A tabela do ' +
+        esc(currentFilter) + ' entra aqui quando o campeonato começar. ' +
+        'Por enquanto, veja os jogos do São Paulo na aba Jogos.</div>';
+    } else {
+      html += '<h3>Tabela — Brasileirão Série A</h3>';
+      html += standingsUpdated ? '<p class="updated-line">' + esc(fmtUpdated(standingsUpdated)) + '</p>' : '';
+      html += standingsHtml(standings, standingsMeta, results);
+    }
     html += '<p class="spp-attribution">Football data provided by the Football-Data.org API</p>';
     html += '</div>'; /* /painel Tabela */
 
