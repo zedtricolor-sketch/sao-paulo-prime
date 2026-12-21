@@ -1262,3 +1262,5 @@ html.spp-theme-anim .app-drawer * {
 .fh-vs { opacity: .65; font-weight: 700; }
 .fh-match { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fh-match .fh-crest { width: 30px; height: 30px; }
+.fh-vs{display:inline-flex;align-items:center;line-height:1;align-self:center}
+.fh-match{align-items:center}
