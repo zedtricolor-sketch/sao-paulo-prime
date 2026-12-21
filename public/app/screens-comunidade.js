@@ -346,8 +346,9 @@ function paintList(el){
    +(n?'<span class="chat-badge">'+(n>99?'99+':n)+'</span>':'')+'</span></span></button>';
  }).join('');
  el.innerHTML='<div class="chat-wrap">'
-  +'<div class="chat-list-head"><div><h2>Comunidade</h2></div>'
-  +'<span class="chat-head-badge">🇾🇪</span></div>'
+  +'<div class="chat-list-head"><h2>Comunidade</h2>'
+  +'<button type="button" class="chat-rules-seal" data-rules-seal>📜 Regras e pontuação</button></div>'
+  +'<div class="chat-head-divider"></div>'
   +(App.ritual?App.ritual.stripHtml():'')
   +'<div class="chat-rows">'+rows+'</div>'
   +'</div>';
@@ -366,6 +367,8 @@ function paintList(el){
    if(roomLocked(roomDef(id)))return;
    view.adminPreview=null;
    location.hash='#/comunidade/'+id;});});
+ var seal=el.querySelector('[data-rules-seal]');
+ if(seal)seal.addEventListener('click',function(){location.hash='#/comunidade/regras';});
  if(App.ritual)App.ritual.bindStrip(el);
  cdTimer=setInterval(function(){el.querySelectorAll('[data-cd]').forEach(function(x){x.textContent=countdownText();});el.querySelectorAll('[data-cd-to]').forEach(function(x){x.textContent=fmtCountdown(parseInt(x.getAttribute('data-cd-to'),10));});},1000);
 }
@@ -385,7 +388,7 @@ function msgHtml(m,r){
    var pct=total?Math.round(o.votes/total*100):0;
    return'<button type="button" class="chat-poll-opt'+(m.poll.myVote===i?' voted':'')+'" data-vote="'+m.id+':'+i+'"><span>'+esc(o.t)+'</span><b>'+pct+'%</b><i style="width:'+pct+'%"></i></button>';}).join('')
    +'<small>'+total+' voto(s)</small></div>';}
- else if(m.kind==='lineup')body='<div class="chat-lineup"><strong>📋 Minha escalação</strong><span>'+esc(m.text||'')+'</span></div>';
+ else if(m.kind==='lineup')body=(m.image?'<button type="button" class="chat-photo chat-photo--lineup" data-photo="'+m.id+'"><img src="'+m.image+'" alt="Imagem da escalação compartilhada"></button>':'')+'<div class="chat-lineup"><strong>📋 Minha escalação</strong><span>'+esc(m.text||'')+'</span></div>';
  else{var urlM=(m.text||'').match(/https?:\/\/[^\s]+/);
   body='<div>'+linkify(m.text||'')+'</div>';
   if(urlM){var dom=urlM[0].replace(/^https?:\/\//,'').split('/')[0];
@@ -732,8 +735,43 @@ function shareLineup(el,r){
  var names=picks.map(function(id){
   var p=players.filter(function(x){return String(x.id)===String(id);})[0];
   return p?p.name:'Jogador '+id;});
- pushMsg(r.id,{kind:'lineup',text:'Minha escalação · '+(draft.formation||'')+' · '+names.join(', ')+' · Técnico: Rafael Guanaes'});
- paint(el);}
+ var text='Minha escalação · '+(draft.formation||'')+' · '+names.join(', ')+' · Técnico: Rafael Guanaes';
+ lineupImageData(draft,players).then(function(img){
+  pushMsg(r.id,{kind:'lineup',text:text,image:img||undefined});paint(el);});}
+/* Imagem leve do campinho para o chat (v25, Zed): reaproveita o
+   motor SPPShareImage da tela Escalação e reduz p/ JPEG ~720px. */
+function lineupImageData(draft,players){
+ return new Promise(function(resolve){
+  try{
+   if(!window.SPPShareImage||!draft||!draft.picks){resolve(null);return;}
+   var COORD={'4-3-3':[[50,88],[15,66],[38,70],[62,70],[85,66],[25,44],[50,48],[75,44],[18,18],[50,12],[82,18]],
+    '4-4-2':[[50,88],[15,66],[38,70],[62,70],[85,66],[15,42],[38,46],[62,46],[85,42],[35,16],[65,16]],
+    '4-2-3-1':[[50,88],[15,66],[38,70],[62,70],[85,66],[35,50],[65,50],[18,28],[50,32],[82,28],[50,12]],
+    '3-5-2':[[50,88],[25,68],[50,71],[75,68],[12,42],[32,48],[50,44],[68,48],[88,42],[35,16],[65,16]],
+    '5-3-2':[[50,88],[12,64],[31,68],[50,71],[69,68],[88,64],[25,44],[50,48],[75,44],[35,16],[65,16]]};
+   var KEYS=['GOL-1','DEF-1','DEF-2','DEF-3','DEF-4','MEI-1','MEI-2','MEI-3','ATA-1','ATA-2','ATA-3'];
+   var coords=COORD[draft.formation]||COORD['4-3-3'];
+   var entries=KEYS.map(function(k,i){
+    var p=players.filter(function(x){return String(x.id)===String(draft.picks[k]);})[0];
+    return{x:coords[i][0],y:coords[i][1],name:p?p.name:'',jersey:p?p.jersey:null,photoUrl:p?(p.photoUrl||null):null};})
+    .filter(function(e){return e.name;});
+   if(entries.length<11){ /* rascunho sem slots: ordem dos picks */
+    var ids=Object.keys(draft.picks).map(function(k){return draft.picks[k];});
+    entries=ids.map(function(id,i){var p=players.filter(function(x){return String(x.id)===String(id);})[0];
+     return{x:coords[i]?coords[i][0]:50,y:coords[i]?coords[i][1]:50,name:p?p.name:'Jogador '+id,jersey:p?p.jersey:null,photoUrl:p?(p.photoUrl||null):null};});}
+   entries.push({coach:true,name:'Guanaes',photoUrl:'images/players/guanaes.jpg'});
+   Promise.all(entries.map(function(e){
+    if(!e.photoUrl)return Promise.resolve(e);
+    return new Promise(function(res){var img=new Image();
+     img.onload=function(){e.photoImg=img;res(e);};img.onerror=function(){res(e);};img.src=e.photoUrl;});}))
+   .then(function(list){
+    var src=window.SPPShareImage.buildLineupCanvas(draft.formation||'4-3-3',list);
+    var c=document.createElement('canvas');c.width=720;c.height=900;
+    c.getContext('2d').drawImage(src,0,0,720,900);
+    resolve(c.toDataURL('image/jpeg',0.8));})
+   .catch(function(){resolve(null);});
+  }catch(e){resolve(null);}
+ });}
 function compressImage(file){
  return new Promise(function(resolve,reject){
   var img=new Image(),url=URL.createObjectURL(file);
@@ -755,13 +793,43 @@ window.addEventListener('hashchange',function(){
  if(location.hash.indexOf('comunidade')<0)document.body.classList.remove('chat-open');});
 /* Ponte da tela Escalacao (v18): posta o card na Resenha e
    devolve a sala; quem chama navega para a conversa. */
-App.communityPostLineup=function(payload){
- payload=payload||{};
- var text=(payload.title||'Minha escalação')+' · '+(payload.formation||'')+' · '+
+function lineupText(payload){
+ return (payload.title||'Minha escalação')+' · '+(payload.formation||'')+' · '+
   (payload.names||[]).join(', ')+
-  (payload.coach?' · Técnico: '+payload.coach:'');
- pushMsg('resenha',{kind:'lineup',text:text});
- return 'resenha';};
+  (payload.coach?' · Técnico: '+payload.coach:'');}
+App.communityPostLineup=function(payload,roomId){
+ payload=payload||{};
+ var room=roomId&&roomDef(roomId)&&!roomDef(roomId).adminOnly&&!roomLocked(roomDef(roomId))?roomId:'resenha';
+ pushMsg(room,{kind:'lineup',text:lineupText(payload),image:payload.image||undefined});
+ return room;};
+/* v25 (Zed): compartilhar escalação escolhendo o chat, estilo
+   WhatsApp — lista das salas (Avisos fora: só admin posta;
+   trancadas cinzas com cadeado, sem poder escolher). */
+App.communityShareLineup=function(payload){
+ payload=payload||{};
+ var ov=document.createElement('div');ov.className='chat-share-overlay';
+ var rows=ROOMS.filter(function(r){return !r.adminOnly;}).map(function(r){
+  var locked=roomLocked(r);
+  var sub=locked?(r.jogo?'🔒 Abre 12h antes do jogo':'🔒 Ainda não começou'):esc(r.desc||'');
+  return '<button type="button" class="chat-share-row'+(locked?' chat-share-row--locked':'')+'"'
+   +(locked?' disabled aria-disabled="true"':'')+' data-share-room="'+r.id+'">'
+   +'<span class="chat-avatar">'+r.avatar+'</span>'
+   +'<span class="chat-share-main"><strong>'+esc(r.name)+'</strong><small>'+sub+'</small></span>'
+   +(locked?'<span class="chat-share-lock">🔒</span>':'')+'</button>';}).join('');
+ ov.innerHTML='<div class="chat-share-sheet" role="dialog" aria-label="Escolher chat">'
+  +'<div class="chat-share-head"><strong>Compartilhar escalação em…</strong>'
+  +'<button type="button" class="chat-share-close" aria-label="Fechar">✕</button></div>'
+  +(payload.image?'<img class="chat-share-thumb" src="'+payload.image+'" alt="Prévia da escalação">':'')
+  +'<div class="chat-share-rows">'+rows+'</div></div>';
+ ov.addEventListener('click',function(e){
+  if(e.target===ov||e.target.closest('.chat-share-close')){ov.remove();return;}
+  var b=e.target.closest('[data-share-room]');if(!b||b.disabled)return;
+  var room=App.communityPostLineup(payload,b.getAttribute('data-share-room'));
+  ov.remove();
+  document.body.classList.remove('chat-open');
+  location.hash='#/comunidade/'+room;
+  if(App.showScreen)App.showScreen('comunidade');});
+ document.body.appendChild(ov);};
 App.registerScreen('comunidade',render);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',App.communityUnread.refresh);
 else App.communityUnread.refresh();
