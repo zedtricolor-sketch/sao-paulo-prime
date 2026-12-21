@@ -258,7 +258,7 @@ function syncRoute(){
  var parts=routeKey().split('/');
  if(parts[0]!=='comunidade')return;
  var room=parts[1]||null, info=parts[2]==='info';
- if(room==='bolao'||room==='regras'){
+ if(room==='bolao'||room==='regras'||room==='escalacao-bolao'){
   var rk='comunidade/'+room;
   if(view.routeKey!==rk){view.routeKey=rk;view.mode=room;view.room=null;view.menuFor=null;}
   return;
@@ -307,6 +307,7 @@ function paint(el){
  document.body.classList.toggle('chat-open',view.mode==='chat'||view.mode==='info');
  if(view.mode==='bolao'&&App.ritual)App.ritual.renderBolao(el);
  else if(view.mode==='regras'&&App.ritual)App.ritual.renderRegras(el);
+ else if(view.mode==='escalacao-bolao'&&App.ritual)App.ritual.renderEscalacaoBolao(el);
  else if(view.mode==='info'&&view.room)paintInfo(el);else if(view.mode==='chat'&&view.room)paintChat(el);else paintList(el);
  App.communityUnread.refresh();
 }
