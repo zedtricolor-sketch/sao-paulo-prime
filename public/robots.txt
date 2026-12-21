@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /app/images/
+Disallow: /app/
+Disallow: /login.html
+
+Sitemap: https://fanhubsaopaulo.pages.dev/sitemap.xml
