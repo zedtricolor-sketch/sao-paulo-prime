@@ -1214,3 +1214,40 @@ html.spp-theme-anim .app-drawer * {
   .nav-item { font-size: 10.5px; }
   .nav-item--comunidade .nav-label { font-size: 10px; }
 }
+
+
+/* ---------- v11 (2026-12-21): carrosséis + pull-to-refresh ----------
+   Gesto vertical sobre carrossel horizontal rola a PÁGINA; gesto
+   horizontal rola o carrossel. Sem isto o card do YouTube na Home
+   capturava o toque vertical e a tela não subia. */
+.video-carousel, .social-carousel, .spp-carousel, .spp-yt-channels,
+.chat-hooks, .chat-emoji-tabs {
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+.video-carousel img, .social-carousel img, .spp-carousel img,
+.spp-yt-channels img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* Indicador do puxar-para-atualizar: bolinha branca, spinner vermelho */
+.ptr-indicator {
+  position: fixed; top: 10px; left: 50%; z-index: 4000;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; opacity: 0; pointer-events: none;
+  transform: translate(-50%, -44px);
+  box-shadow: 0 4px 16px rgba(20,20,24,.22), 0 1px 4px rgba(20,20,24,.14);
+  display: flex; align-items: center; justify-content: center;
+}
+.ptr-indicator.ptr-settle { transition: transform .25s ease, opacity .25s ease; }
+.ptr-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid rgba(200,16,46,.18);
+  border-top-color: #c8102e;
+}
+.ptr-indicator.ptr-refreshing .ptr-spinner { animation: ptr-spin .7s linear infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ptr-indicator.ptr-refreshing .ptr-spinner { animation-duration: 1.6s; }
+}
