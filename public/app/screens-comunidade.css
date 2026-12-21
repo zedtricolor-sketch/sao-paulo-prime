@@ -437,3 +437,16 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-emoji-panel .chat-emoji-scroll{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;padding-bottom:10px}
 .chat-emoji-panel .chat-emoji-title{color:#667781}
 :root:not([data-theme="light"]) .chat-emoji-panel .chat-emoji-title{color:#8696a0}
+
+/* v30 (Zed, 2026-12-21): grade de emojis NAO pode abrir vazia.
+   Causa: .chat-emoji-section tinha content-visibility:auto
+   (v52) dentro do rolador aninhado do painel — no Android a
+   secao e "pulada" na pintura e a grade fica em branco ate
+   rolar, pior com o fechamento do teclado ao abrir (v29).
+   Correcao: renderizar sempre, altura da grade garantida com
+   fallback vh (sem depender de dvh) e fonte de emoji do
+   sistema. Primeira aba = Todos (JS). */
+.chat-panel.chat-emoji-panel{flex:0 0 auto;height:56vh;height:min(56dvh,540px);min-height:340px}
+.chat-emoji-panel .chat-emoji-scroll{flex:1 1 auto;min-height:180px}
+.chat-emoji-section{content-visibility:visible;contain:none}
+.chat-emoji-grid>button{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;color:inherit}
