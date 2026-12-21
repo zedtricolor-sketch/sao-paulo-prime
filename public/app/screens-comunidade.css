@@ -332,3 +332,13 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-row-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .chat-row-line--cd b{font-variant-numeric:tabular-nums}
 .chat-row-sub{align-items:center}
+
+/* Seletor de emojis v12 (2026-12-21): lista única gigante estilo WhatsApp,
+   rolagem só vertical (sem correr de lado), abas acompanham a rolagem */
+.chat-emoji-panel{overflow-x:hidden;max-width:100%;box-sizing:border-box}
+.chat-emoji-scroll{position:relative;max-height:300px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}
+.chat-emoji-section{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.chat-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:none;overflow:visible;padding:4px 0;width:100%;box-sizing:border-box}
+.chat-emoji-grid>button{min-width:0;overflow:hidden;padding:7px 0}
+.chat-emoji-tabs{max-width:100%;box-sizing:border-box;touch-action:pan-x}
+.chat-emoji-search{max-width:100%}
