@@ -71,7 +71,7 @@ a.spp-channel-card:hover { border-color: var(--red); }
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   padding-bottom: 8px;
   margin: 0 -16px;
   padding-left: 16px;
