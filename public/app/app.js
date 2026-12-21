@@ -243,8 +243,8 @@
   // quebram). "elenco", "setoristas", "ingressos" e "historia"
   // também são rotas ocultas. Nenhum item de navegação fica ativo
   // numa rota oculta.
-  var NAV_TABS = ['home', 'noticias', 'jogos', 'escalacao', 'forum'];
-  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'mais', 'ingressos', 'historia', 'habito', 'perfil']);
+  var NAV_TABS = ['home', 'noticias', 'comunidade', 'jogos', 'escalacao'];
+  var SCREENS = NAV_TABS.concat(['elenco', 'setoristas', 'mais', 'ingressos', 'historia', 'habito', 'perfil', 'forum']);
   // Intenção de navegação para telas com subvisões (ex.: abrir o
   // hub "mais" já na subvisão admin). Quem renderiza pode ler
   // App.intent e limpar depois de usar.
@@ -367,7 +367,7 @@
     var labels = {
       home: 'Início', noticias: 'Notícias', jogos: 'Jogos',
       elenco: 'Elenco', escalacao: 'Escalação',
-      setoristas: 'YouTube', mais: 'Mais', forum: 'Fórum da Torcida',
+      setoristas: 'YouTube', mais: 'Mais', forum: 'Fórum da Torcida', comunidade: 'Comunidade',
       ingressos: 'Ingressos', historia: 'São Paulo — História', habito: 'Hábito Tricolor', perfil: 'Meu perfil'
     };
     return labels[name] || 'Início';
@@ -721,6 +721,7 @@
     tema: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     admin: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M12 8v5M9.5 10.5h5"/>',
     gol: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2 14.6 10v3.1L12 15l-2.6-1.9V10z"/>',
+    forum: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
     sair: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/>'
   };
   function drawerItem(action, icon, title, sub, extraCls) {
@@ -745,6 +746,7 @@
       drawerItem('assinatura', 'assinatura', 'Minha assinatura', 'Tricolor Premium') +
       drawerItem('escalacoes', 'escalacoes', 'Minhas escalações', 'Times que você montou') +
       drawerItem('comunidade', 'comunidade', 'Comunidade WhatsApp', 'Conversa fechada de assinantes') +
+      drawerItem('forum', 'forum', 'Fórum da Torcida', 'Tópicos e debates da torcida') +
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
@@ -1098,6 +1100,7 @@
       else if (action === 'gol') { closeDrawer(); App.celebrateGoal(); }
       else if (action === 'assinatura') renderDrawer('assinatura');
       else if (action === 'comunidade') App.goToAnchor('mais', '[data-anchor="comunidade"]');
+      else if (action === 'forum') { closeDrawer(); App.goTo('forum'); }
       else if (action === 'escalacoes') App.goToAnchor('escalacao', '[data-my-lineups]');
       else if (action === 'sair') { closeDrawer(); App.logout(); }
       else if (action === 'photo-pick') {
