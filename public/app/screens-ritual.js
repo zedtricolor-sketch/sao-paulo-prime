@@ -308,48 +308,44 @@ function openNotas(){
 /* ---------- REGRAS ---------- */
 function renderRegras(el){
  var t=totals('ano');
- el.innerHTML='<div class="hab-wrap rit-wrap">'+backHead('📜 Regras e pontuação','Como cada ponto é ganho — sem letra miúda.')
-  +'<section class="hab-card rit-rules"><p class="hab-note">Seus pontos neste aparelho (ano): <b>'+t.total+' pts</b> · Bolão '+t.bolao+' · Quiz '+t.quiz+' · Check-in '+t.checkin+' · Notas '+t.notas+' · Escalação '+t.escalacao+'</p>'
-  +'<h4>🎯 Bolão — até 25 pts por jogo</h4><ul>'
-  +'<li>Placar exato: <b>10 pts</b> (substitui o ponto de vencedor, não soma com ele).</li>'
-  +'<li>Acertar vencedor ou empate: <b>5 pts</b>.</li>'
-  +'<li>Primeiro gol do São Paulo: <b>5 pts</b>. Se o Tricolor não marcar, ninguém pontua aqui; gol contra não conta como primeiro gol de jogador.</li>'
-  +'<li>Craque do jogo: <b>5 pts</b>, pelo craque oficial divulgado após a partida.</li>'
-  +'<li>Um palpite por jogo e por conta. Pode editar até o <b>apito inicial</b>; depois trava. Palpite atrasado não entra, mesmo por segundos.</li>'
-  +'<li>Jogo adiado: o palpite acompanha a nova data. Se o adversário mudar, o palpite é anulado e precisa ser refeito.</li></ul>'
-  +'<h4>❓ Quiz do dia — até 15 pts por dia</h4><ul>'
-  +'<li>Cada acerto: <b>2 pts</b> (5 perguntas). Dia perfeito (5/5): <b>+5 pts</b> de bônus.</li>'
-  +'<li>Sequência: a cada <b>7 dias seguidos</b> jogando, <b>+5 pts</b> de marco. Perdeu um dia, a sequência zera.</li>'
-  +'<li>Uma tentativa por dia, sem refazer: respondeu, travou. As 5 perguntas do dia são as mesmas para todo mundo.</li>'
-  +'<li>Pergunta anulada por erro nosso: todo mundo que respondeu ganha os 2 pts dela.</li></ul>'
-  +'<h4>🏅 Check-in — 5 pts por jogo</h4><ul>'
-  +'<li>Abre <b>00h do dia do jogo</b> e fecha <b>3h depois do apito inicial</b>. Fora da janela, não pontua.</li>'
-  +'<li>Um check-in por jogo. Trocar o lugar dentro da janela não dá ponto extra.</li></ul>'
-  +'<h4>⭐ Notas da torcida — 5 pts por jogo</h4><ul>'
-  +'<li>Abre no fim do jogo e fecha no <b>apito do próximo jogo</b>.</li>'
-  +'<li>Precisa avaliar <b>pelo menos 5 jogadores</b>. Uma vez por jogo; editar as notas não dá ponto extra.</li></ul>'
-  +'<h4>🧠 Escalação que pontua — até 22 pts por jogo</h4><ul>'
-  +'<li><b>2 pts</b> por titular que você acertou dos 11 oficiais.</li>'
-  +'<li>Vale a escalação salva antes da divulgação oficial/apito inicial, o que vier primeiro. Mexeu depois, não conta para aquele jogo.</li></ul>'
-  +'<h4>🏆 Ranking</h4><ul>'
-  +'<li>Top 10 da <b>semana</b> (segunda a domingo), do <b>mês</b> e do <b>ano</b>, somando todas as ações acima.</li>'
-  +'<li>Empate: fica na frente quem tem mais placares exatos; persistindo, quem chegou à pontuação primeiro.</li>'
-  +'<li>Conversa no chat <b>não dá ponto</b> — nada de farm de spam.</li></ul>'
-  +'<h4>🛡️ Anti-burla</h4><ul>'
-  +'<li>Cada ponto tem registro único: a mesma ação nunca pontua duas vezes, mesmo tocando de novo ou reabrindo o app.</li>'
-  +'<li>Valem os horários oficiais do jogo e o relógio do servidor quando a sincronização estiver ativa — adiantar o relógio do celular não libera nada.</li>'
-  +'<li>Ranking oficial só conta conta logada de assinante; uma conta por pessoa. Conta duplicada para farmar ponto pode ser zerada pela administração.</li>'
-  +'<li>Correção de resultado oficial (ex.: gol anulado no súmula) recalcula os pontos daquele jogo para todo mundo, para cima ou para baixo.</li>'
-  +'<li>Bolão é jogo social entre torcedores: sem dinheiro, sem prêmio, sem aposta.</li></ul>'
-  +'<p class="hab-note">Regras v'+RULES_VERSION+' (21/12/2026). Mudança de regra vale só para frente, nunca tira ponto já ganho honestamente.</p>'
-  +'</section></div>';
+ function linha(emoji,texto,pts){return '<div class="rit-regra"><span class="rit-regra-emoji">'+emoji+'</span><span class="rit-regra-texto">'+texto+'</span><b class="rit-regra-pts">'+pts+'</b></div>';}
+ function grupo(titulo,corpo){return '<section class="hab-card rit-regras-grupo"><h4>'+titulo+'</h4>'+corpo+'</section>';}
+ el.innerHTML='<div class="hab-wrap rit-wrap">'+backHead('📜 Regras e pontuação','Bateu o olho, entendeu. Simples assim.')
+  +'<section class="hab-card rit-regras-total"><span>🏆 Seus pontos neste ano</span><b>'+t.total+'</b></section>'
+  +grupo('🎯 Bolão — palpite do jogo',
+    linha('🎯','Acertou o placar certinho?','+10')
+    +linha('✅','Acertou quem ganhou (ou o empate)?','+5')
+    +linha('⚽','Acertou quem faz o 1º gol do São Paulo?','+5')
+    +linha('⭐','Acertou o craque do jogo?','+5')
+    +'<p class="hab-note">Exemplo: falou 2 a 0 e foi 2 a 0? São +10. Não soma com o +5 de quem ganhou.</p>'
+    +'<p class="hab-note">⏰ Pode mudar o palpite até a bola rolar. Depois, trava.</p>')
+  +grupo('❓ Quiz do dia — 5 perguntas',
+    linha('✅','Cada resposta certa','+2')
+    +linha('🌟','Acertou as 5? Bônus!','+5')
+    +linha('🔥','Jogou 7 dias seguidos? Bônus!','+5')
+    +'<p class="hab-note">É uma vez por dia. Respondeu, acabou. Faltou um dia? A sequência volta ao zero.</p>')
+  +grupo('🏅 Check-in — dia de jogo',
+    linha('📍','Disse onde vai assistir?','+5')
+    +'<p class="hab-note">Vale só no dia do jogo, até 3 horas depois que ele começa. Uma vez por jogo.</p>')
+  +grupo('⭐ Notas da torcida',
+    linha('⭐','Deu nota para 5 jogadores ou mais?','+5')
+    +'<p class="hab-note">Depois que o jogo acaba, até o próximo jogo começar. Uma vez por jogo.</p>')
+  +grupo('🧠 Escalação que pontua',
+    linha('👕','Cada titular que você acertou','+2')
+    +'<p class="hab-note">Acertou os 11? São +22! Vale a escalação salva antes do jogo começar.</p>')
+  +grupo('🏆 Ranking',
+    linha('🥇','Top 10 da semana, do mês e do ano','')
+    +'<p class="hab-note">Somam todos os pontos. Empatou? Fica na frente quem acertou mais placares certinhos.</p>'
+    +'<p class="hab-note">💬 Conversar no chat não dá ponto. Bolão é brincadeira entre torcedores: sem dinheiro, sem aposta.</p>')
+  +'<p class="hab-note">Cada ponto conta uma vez só. Se o resultado oficial mudar, os pontos são refeitos para todo mundo. Regras v'+RULES_VERSION+'.</p>'
+  +'</div>';
  bindHead(el);
 }
 
 /* fileira do ritual na lista da Comunidade */
 function stripHtml(){
  var s=load(),quizDone=!!(s.quiz&&s.quiz[todayKey()]);
- return '<div class="rit-strip-wrap"><div class="rit-strip-head"><span>RITUAL DO DIA</span>'
+ return '<div class="rit-strip-wrap"><div class="rit-strip-head rit-strip-head--sem-titulo">'
   +'<button type="button" class="rit-rules-link" data-rit-regras>📜 Regras e pontuação</button></div>'
   +'<div class="rit-strip">'
   +'<button type="button" class="rit-card" data-rit-go="bolao"><span>🎯</span><b>Bolão</b><small>Palpite aberto</small></button>'
