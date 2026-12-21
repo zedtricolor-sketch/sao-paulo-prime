@@ -489,3 +489,9 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-admin-actions button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:999px;padding:9px 13px;font-weight:700;cursor:pointer}
 .chat-mod-dur{font-weight:700;color:var(--text)}
 .chat-mod-dur select{border:1px solid var(--line-2);border-radius:999px;background:var(--surface-1);color:var(--text);padding:8px 10px;font-weight:700}
+
+/* v33 (Zed, 2026-12-21): circulo branco da setinha de responder
+   menor, proporcional a setinha atual (setinha mantem o tamanho);
+   area de toque invisivel confortavel preservada. */
+.chat-reply-btn{width:16px;height:16px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.chat-reply-btn::after{inset:-12px}
