@@ -1280,3 +1280,9 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 .home-jogos-sub{margin:14px 2px 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2,#b8b8bf)}
 .home-jogos-sub:first-of-type{margin-top:2px}
 #screen-home .last-result .last-result-head h3{display:none}
+
+/* v17b: x alinhado no centro dos nomes/escudos */
+.home-next-teams{align-items:center;line-height:1}
+.home-next-teams>span{display:inline-flex;align-items:center;line-height:1;transform:translateY(-1px)}
+.home-next-teams strong{display:inline-flex;align-items:center;line-height:1}
+.last-result-score{align-items:center}
