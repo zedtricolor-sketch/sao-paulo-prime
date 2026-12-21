@@ -24,13 +24,13 @@ var ROOMS=[
   about:'Canal oficial do FanHub: novidades do aplicativo, mudanças importantes e recados da administração. Só a administração posta aqui; todo assinante lê.'},
  {id:'resenha',name:'Resenha',desc:'A conversa geral da torcida',avatar:'😂',pinned:true,
   about:'A conversa geral da torcida, todo dia: São Paulo em pauta, papo livre, figurinha, meme e zoeira saudável entre são-paulinos.'},
- {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,locked:true,startsAt:'2027-01-10T00:00:00-03:00',
+ {id:'paulista',name:'Paulista',desc:'Campeonato Paulista',avatar:'🏆',campeonato:true,comp:'Campeonato Paulista',locked:true,startsAt:'2027-01-10T00:00:00-03:00',
   about:'A sala do Campeonato Paulista: abre quando o campeonato começar, para acompanhar o Tricolor rodada a rodada.'},
- {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,locked:true,startsAt:'2027-02-24T00:00:00-03:00',startsLabel:'São Paulo entra em',
+ {id:'copa-do-brasil',name:'Copa do Brasil',desc:'Copa do Brasil',avatar:'🏆',campeonato:true,comp:'Copa do Brasil',locked:true,startsAt:'2027-02-24T00:00:00-03:00',startsLabel:'São Paulo entra em',
   about:'A sala da Copa do Brasil: abre quando o campeonato começar, jogo a jogo do mata-mata.'},
- {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,locked:true,startsAt:'2027-03-03T00:00:00-03:00',
+ {id:'sul-americana',name:'Sul-Americana',desc:'Copa Sul-Americana',avatar:'🌎',campeonato:true,comp:'Copa Sul-Americana',locked:true,startsAt:'2027-03-03T00:00:00-03:00',
   about:'A sala da Sul-Americana: abre quando o campeonato começar, para acompanhar a campanha continental do Tricolor.'},
- {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,locked:true,startsAt:'2027-01-27T00:00:00-03:00',
+ {id:'brasileirao',name:'Brasileirão',desc:'Campeonato Brasileiro',avatar:'🇧🇷',campeonato:true,comp:'Brasileirão Série A',locked:true,startsAt:'2027-01-27T00:00:00-03:00',
   about:'A sala do Brasileirão: abre quando o campeonato começar, rodada a rodada na briga pelo título.'},
  {id:'sala-do-jogo',name:'Sala do jogo',desc:'A sala do próximo jogo',avatar:'⚽',jogo:true,
   about:'A sala do próximo jogo: abre 12 horas antes da partida e fecha 24 horas depois. Palpite, monte seu time e comemore com a torcida.'}];
@@ -438,11 +438,16 @@ function paintChat(el){
   html+=msgHtml(m,r);});
  if(!msgs.length)html='<div class="chat-empty">Nenhuma mensagem aqui ainda.<br>Seja o primeiro a falar! 🇾🇪</div>';
  var pinned=room(r.id).messages.filter(function(m){return m.id===room(r.id).pinnedId;})[0];
- var hooks=r.jogo?'<div class="chat-hooks">'
+ var hooks='';
+ if(r.jogo||r.campeonato){
+  hooks='<div class="chat-hooks">'
    +'<button type="button" data-hook="palpite">🎯 Palpite</button>'
    +'<button type="button" data-hook="time">⚽ Monte seu time</button>'
-   +'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>'
-   +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo <b>'+DB.santo+'</b></button></div>':'';
+   +'<button type="button" data-hook="tabela">🏆 Tabela/Jogos</button>'
+   +(r.jogo?'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>'
+           +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo <b>'+DB.santo+'</b></button>'
+          :'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>')
+   +'</div>';}
  el.innerHTML='<div class="chat-wrap chat-wrap--room">'
   +'<div class="chat-head"><button type="button" class="chat-back" data-back aria-label="Voltar">←</button>'
   +'<button type="button" class="chat-head-info" data-room-info aria-label="Informações do grupo">'
@@ -546,7 +551,13 @@ function bindChat(el,r,canPost){
  el.querySelectorAll('[data-hook]').forEach(function(b){b.addEventListener('click',function(){
   var h=b.getAttribute('data-hook');
   if(h==='time'){document.body.classList.remove('chat-open');App.goTo('escalacao');}
-  else if(h==='palpite'){createPoll(el,r,'Palpite: '+matchName()+' — quem vence?',['São Paulo','Empate',match?match.awayTeam:'Visitante']);}
+  else if(h==='palpite'){
+   if(r.jogo)createPoll(el,r,'Palpite: '+matchName()+' — quem vence?',['São Paulo','Empate',match?match.awayTeam:'Visitante']);
+   else createPoll(el,r,'Palpite: até onde o São Paulo vai no '+r.name+'?',['Campeão 🏆','Final','Semifinal','Cai antes']);}
+  else if(h==='tabela'){
+   var comp=r.comp||(match&&match.competition)||'all';
+   document.body.classList.remove('chat-open');
+   App.goTo('jogos',{jogosComp:comp,jogosTab:comp==='Brasileirão Série A'?'tabela':'jogos'});}
   else if(h==='santo'){DB.santo++;pushMsg(r.id,{kind:'sticker',label:'Santo Paulo comemorando 🎉',img:'/images/santo-paulo.jpg',text:''});save(DB);rerender();}
   else if(h==='share-xi'){shareLineup(el,r);}
  });});
