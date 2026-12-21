@@ -6,8 +6,6 @@
    Carregar DEPOIS de app.js.
 
    DESTINOS (rodada visual 2 — nenhum conteúdo órfão)
-   - Fórum: subvisão aqui + App.renderForum(el) p/ a aba nova
-     (worker A); rotas #/mais/forum e #/forum (fallback).
    - YouTube (ex-Setoristas): subvisão aqui embutindo
      App.renderYoutube; tela própria na rota interna
      'setoristas'; rotas #/mais/youtube e #/youtube.
@@ -30,15 +28,11 @@
    - Assinatura: propaganda REMOVIDA daqui (gestão fica no
      hambúrguer, worker A). A âncora antiga
      [data-anchor="assinatura"] NÃO existe mais.
-   - O conteúdo longo (listas de notícias, fórum) vive nas
      subvisões; o hub só tem menu e blocos curtos.
 
    REAPROVEITADO (não reconstruído)
-   - Fórum: tabelas forum_topics / forum_posts / forum_reports
-     (migração 001_forum.sql, já aplicada em produção).
    - YouTube: embute App.renderYoutube (screens-setoristas.js);
      se não existir, abre a tela 'setoristas'.
-   - Comunidade: slot do WhatsApp fechado, só para assinantes
      ativos (public.subscriptions); sem link inventado.
    - Admin: gating por App.data.isAdmin() (profiles.is_admin).
    - Comemoração: delega p/ App.celebrateGoal() (app.js —
@@ -46,7 +40,6 @@
      sintetizado). A comemoração antiga foi removida (integrador).
 
    Fontes de dados — nada inventado: seções e elenco vêm do
-   arquivo de dados do app; escalações e fórum vêm do Supabase
    via App.data.supa().
    ============================================================ */
 (function () {
@@ -69,18 +62,6 @@
 
   var SECTION_INITIAL = 8; // notícias mostradas antes de "ver mais"
 
-  var FORUM_CATEGORIES = [
-    { id: 'jogos', label: 'Jogos' },
-    { id: 'escalações', label: 'Escalações' },
-    { id: 'mercado', label: 'Mercado' },
-    { id: 'política-tricolor', label: 'Política Tricolor' },
-    { id: 'geral', label: 'Geral' }
-  ];
-  function forumCategoryLabel(id) {
-    var found = null;
-    FORUM_CATEGORIES.forEach(function (c) { if (c.id === id) found = c.label; });
-    return found || id;
-  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -225,62 +206,6 @@
     };
   }
 
-  /* ---------- Montador de escalação (formulário) ---------- */
-  /* ---------- Fórum: peças ---------- */
-  function reportFormHtml(target, id) {
-    return '<div class="mais-report-form" hidden>' +
-      '<label class="small">Motivo da denúncia ' +
-      '<select data-report-reason><option>Conteúdo ofensivo</option><option>Spam</option>' +
-      '<option>Informação falsa</option><option>Outro</option></select></label> ' +
-      '<button type="button" class="btn btn-small" data-action="forum-report-send" ' +
-      'data-report-target="' + esc(target) + '" data-report-id="' + esc(id) + '">Enviar denúncia</button>' +
-      '</div>';
-  }
-
-  function forumTopicCard(t, replyCount) {
-    return '<article class="card forum-topic" data-topic-id="' + esc(t.id) + '">' +
-      '<div class="row"><span class="badge grey">' + esc(forumCategoryLabel(t.category)) + '</span>' +
-      (t.is_pinned ? '<span class="badge">Fixado</span>' : '') +
-      (t.is_closed ? '<span class="badge grey">Fechado</span>' : '') +
-      '<span class="spacer"></span><span class="muted small">' + fmtDate(t.created_at) + '</span></div>' +
-      '<h4><button type="button" class="forum-topic-title" data-action="forum-open" ' +
-      'data-topic-id="' + esc(t.id) + '">' + esc(t.title) + '</button></h4>' +
-      '<p class="small muted">' + esc(t.body.length > 140 ? t.body.slice(0, 140) + '…' : t.body) + '</p>' +
-      '<p class="muted small">' + (replyCount === 1 ? '1 resposta' : replyCount + ' respostas') + '</p>' +
-      '</article>';
-  }
-
-  function forumPostHtml(p, user, isAdmin) {
-    var mine = user && p.author_id === user.id;
-    return '<article class="card forum-post" data-post-id="' + esc(p.id) + '">' +
-      '<p>' + esc(p.body) + '</p>' +
-      '<p class="muted small">' + fmtDateTime(p.created_at) +
-      (mine ? ' · sua resposta' : '') + '</p>' +
-      '<div class="row">' +
-      (mine
-        ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-edit" ' +
-          'data-post-id="' + esc(p.id) + '">Editar</button>' +
-          '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-delete" ' +
-            'data-post-id="' + esc(p.id) + '">Apagar</button>'
-        : (isAdmin
-          ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-post-delete" ' +
-            'data-post-id="' + esc(p.id) + '">Excluir (admin)</button>'
-          : '')) +
-      '<button type="button" class="btn btn-ghost btn-small" data-action="forum-report" ' +
-        'data-report-target="post" data-report-id="' + esc(p.id) + '">Denunciar</button>' +
-      '</div>' +
-      '<div class="forum-post-edit" hidden>' +
-        '<label class="mais-field"><span>Editar resposta (até 2000 caracteres)</span>' +
-        '<textarea rows="3" maxlength="2000" data-edit-body>' + esc(p.body) + '</textarea></label>' +
-        '<div class="row"><button type="button" class="btn btn-small" ' +
-        'data-action="forum-post-edit-save" data-post-id="' + esc(p.id) + '">Salvar</button> ' +
-        '<button type="button" class="btn btn-ghost btn-small" ' +
-        'data-action="forum-post-edit-cancel" data-post-id="' + esc(p.id) + '">Cancelar</button></div>' +
-      '</div>' +
-      reportFormHtml('post', p.id) +
-      '</article>';
-  }
-
   function showNotice(el, kind, text) {
     var box = el.querySelector('[data-notice]');
     if (!box) return;
@@ -304,8 +229,8 @@
       '<h3>Central do torcedor</h3>' +
       '<div class="mais-menu">' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--red" ' +
-        'data-action="mais-nav" data-view="forum"><span>FÓRUM</span>' +
-        '<small>Conversa da torcida por assunto</small></button>' +
+        'data-action="mais-goto" data-goto="comunidade"><span>COMUNIDADE</span>' +
+        '<small>A conversa da torcida dentro do app</small></button>' +
       '<button type="button" class="mais-menu-btn mais-menu-btn--black" ' +
         'data-action="mais-nav" data-view="youtube"><span>YOUTUBE</span>' +
         '<small>Vídeos dos canais do Tricolor, X e Instagram</small></button>' +
@@ -356,10 +281,14 @@
         '<small>Venda online no site oficial</small></button>' +
       '</div></section>';
 
-    /* ---- Comunidade (WhatsApp fechado, só assinantes) ---- */
+    /* ---- Comunidade: a conversa dentro do app ---- */
     h += '<section class="mais-hub-group" aria-label="Comunidade" data-anchor="comunidade">' +
       '<h3>Comunidade</h3>' +
-      '<div data-community><div class="loading">Verificando sua assinatura…</div></div>' +
+      '<div class="card"><p><strong>Comunidade FanHub</strong></p>' +
+      '<p class="small">A conversa da torcida acontece aqui dentro do app: ' +
+      'salas por campeonato, sala do jogo, bolão, check-in e escalação.</p>' +
+      '<p><button type="button" class="btn btn-block" data-action="mais-goto" ' +
+      'data-goto="comunidade">Entrar na Comunidade</button></p></div>' +
       '</section>';
 
     /* ---- Seu perfil ---- */
@@ -486,14 +415,6 @@
       'e não vende ingressos: apenas aponta para o canal oficial do clube.</p>';
   }
 
-  function forumViewHtml() {
-    return backButton() + '<h2>Fórum da Torcida</h2><div data-notice></div>' +
-      '<p class="muted small">Conversa por assunto: abra um tópico ou responda aos ' +
-      'que já existem. Seja respeitoso: tópicos e respostas podem ser denunciados ' +
-      'e moderados.</p>' +
-      '<div data-forum-list><div class="loading">Carregando fórum…</div></div>' +
-      '<div data-forum-detail hidden></div>';
-  }
 
   function youtubeViewHtml() {
     return backButton() + '<div data-notice></div>' +
@@ -508,10 +429,6 @@
       'Jogos: <strong>' + esc(admin.fixtureCount != null ? admin.fixtureCount : '—') + '</strong> · ' +
       'Jogadores: <strong>' + esc(admin.playerCount != null ? admin.playerCount : '—') + '</strong> · ' +
       'Escalações salvas: <strong>' + esc(admin.lineupCount != null ? admin.lineupCount : '—') + '</strong></p>' +
-      '<p class="small">Tópicos: <strong data-admin-forum-topics>…</strong> · ' +
-      'Respostas: <strong data-admin-forum-posts>…</strong> · ' +
-      'Denúncias abertas: <strong data-admin-forum-reports>…</strong></p>' +
-      '<div data-admin-forum-reports-list><div class="loading">Carregando denúncias do fórum…</div></div>' +
       '</div>';
   }
 
@@ -542,11 +459,10 @@
       'Abrir YouTube</button></div>';
   }
 
-  /* Visão inicial a partir da rota: #/mais/forum, #/mais/cotia,
+  /* Visão inicial a partir da rota: #/mais/cotia,
      #/mais/youtube, #/mais/historia, #/mais/ingressos,
      #/mais/admin, #/mais/comunidade e #/mais/perfil (hub
-     rolando até a seção). forcedView vem dos renderizadores
-     expostos (App.renderForum etc.) e das rotas fallback. */
+     rolando até a seção). forcedView vem dos renderizadores expostos. */
   function initialView(forcedView) {
     var name = forcedView || null;
     if (!name) {
@@ -560,7 +476,7 @@
     if (name === 'comunidade' || name === 'perfil') {
       return { name: 'hub', arg: null, anchor: name };
     }
-    if (['forum', 'youtube', 'admin', 'historia', 'ingressos'].indexOf(name) !== -1) {
+    if (['youtube', 'admin', 'historia', 'ingressos'].indexOf(name) !== -1) {
       return { name: name, arg: null, anchor: null };
     }
     return { name: 'hub', arg: null, anchor: null };
@@ -575,9 +491,6 @@
 
     var view = initialView(forcedView);
 
-    // Estado do fórum (só nesta renderização).
-    var forum = { filter: 'todas', topics: [], replyCounts: {}, notReady: false, openTopic: null };
-
     var ctx = {
       seed: seed, user: user, sections: sections, isAdmin: isAdmin
     };
@@ -585,14 +498,6 @@
     function renderView() {
       if (view.name === 'section') {
         el.innerHTML = sectionViewHtml(view.arg, sections[view.arg]);
-        return;
-      }
-      if (view.name === 'forum') {
-        el.innerHTML = forumViewHtml();
-        var parts = (window.location.hash || '').replace(/^#\/?/, '').split('/');
-        var topicId = (parts[0] === 'forum' && parts[1]) ? decodeURIComponent(parts[1]) : null;
-        if (topicId) { loadForum(); openTopic(topicId); }
-        else loadForum();
         return;
       }
       if (view.name === 'youtube') {
@@ -619,11 +524,9 @@
           return;
         }
         el.innerHTML = adminViewHtml((seed && seed.admin_status) || {});
-        loadAdmin();
         return;
       }
       el.innerHTML = hubHtml(ctx);
-      loadCommunity();
       if (view.anchor) {
         var anchor = view.anchor;
         view.anchor = null;
@@ -649,302 +552,6 @@
       }
       renderView();
       window.scrollTo({ top: 0 });
-    }
-
-    /* ---- Fórum: lista de tópicos ---- */
-    function renderForumList() {
-      var box = el.querySelector('[data-forum-list]');
-      var detail = el.querySelector('[data-forum-detail]');
-      if (!box) return;
-      if (detail) detail.hidden = true;
-      box.hidden = false;
-      if (forum.notReady) {
-        box.innerHTML = '<div class="empty-state"><b>O fórum está indisponível no momento</b>' +
-          'Tente novamente em breve.</div>';
-        return;
-      }
-      var chips = '<div class="forum-filters" role="group" aria-label="Filtrar por categoria">' +
-        ['todas'].concat(FORUM_CATEGORIES.map(function (c) { return c.id; })).map(function (cat) {
-          var label = cat === 'todas' ? 'Todas' : forumCategoryLabel(cat);
-          return '<button type="button" class="btn btn-ghost btn-small forum-chip' +
-            (forum.filter === cat ? ' forum-chip--active' : '') + '" data-action="forum-filter" ' +
-            'data-category="' + esc(cat) + '">' + esc(label) + '</button>';
-        }).join('') + '</div>';
-      var form = '<div class="card"><form data-form="forum-topic">' +
-        '<label class="mais-field"><span>Título do tópico (até 200 caracteres)</span>' +
-        '<input type="text" name="title" maxlength="200" required ' +
-        'placeholder="Ex.: O que acharam da escalação de hoje?"></label>' +
-        '<label class="mais-field"><span>Categoria</span><select name="category">' +
-        FORUM_CATEGORIES.map(function (c) {
-          return '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>';
-        }).join('') + '</select></label>' +
-        '<label class="mais-field"><span>Texto do tópico (até 5000 caracteres)</span>' +
-        '<textarea name="body" rows="4" maxlength="5000" required ' +
-        'placeholder="Escreva o assunto para a torcida debater…"></textarea></label>' +
-        '<button type="submit" class="btn btn-block">Criar tópico</button>' +
-        '</form></div>';
-      var list = forum.topics.filter(function (t) {
-        return forum.filter === 'todas' || t.category === forum.filter;
-      });
-      box.innerHTML = chips + form + (list.length
-        ? list.map(function (t) {
-            return forumTopicCard(t, forum.replyCounts[t.id] || 0);
-          }).join('')
-        : '<div class="empty-state"><b>Nenhum tópico nesta categoria</b>' +
-          'Seja a primeira pessoa a abrir um assunto por aqui.</div>');
-    }
-
-    function loadForum() {
-      var box = el.querySelector('[data-forum-list]');
-      if (!box) return Promise.resolve();
-      var client;
-      try { client = App.data.supa(); } catch (e) {
-        box.innerHTML = '<div class="notice error">Não foi possível carregar o fórum: ' +
-          esc(e.message) + '</div>';
-        return Promise.resolve();
-      }
-      return client.from('forum_topics')
-        .select('id,author_id,title,category,body,is_pinned,is_closed,is_deleted,created_at,updated_at')
-        .eq('is_deleted', false)
-        .order('is_pinned', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(100)
-        .then(function (res) {
-          if (res.error) {
-            if (isMissingTableError(res.error)) {
-              forum.notReady = true;
-              renderForumList();
-              return;
-            }
-            box.innerHTML = '<div class="notice error">Não foi possível carregar o fórum: ' +
-              esc(res.error.message) + '</div>';
-            return;
-          }
-          forum.topics = res.data || [];
-          // Contagem de respostas por tópico (posts não-apagados).
-          return client.from('forum_posts')
-            .select('topic_id')
-            .eq('is_deleted', false)
-            .limit(1000)
-            .then(function (res2) {
-              forum.replyCounts = {};
-              if (!res2.error) {
-                (res2.data || []).forEach(function (p) {
-                  forum.replyCounts[p.topic_id] = (forum.replyCounts[p.topic_id] || 0) + 1;
-                });
-              }
-              renderForumList();
-            });
-        });
-    }
-
-    /* ---- Fórum: dentro do tópico ---- */
-    function renderTopicDetail(topic, posts) {
-      var box = el.querySelector('[data-forum-detail]');
-      var list = el.querySelector('[data-forum-list]');
-      if (!box) return;
-      if (list) list.hidden = true;
-      box.hidden = false;
-      var mine = user && topic.author_id === user.id;
-      var h = '<button type="button" class="btn btn-ghost btn-small" data-action="forum-back">' +
-        '← Voltar ao fórum</button>' +
-        '<article class="card forum-topic-detail"><div class="row">' +
-        '<span class="badge grey">' + esc(forumCategoryLabel(topic.category)) + '</span>' +
-        (topic.is_pinned ? '<span class="badge">Fixado</span>' : '') +
-        (topic.is_closed ? '<span class="badge grey">Fechado</span>' : '') +
-        '<span class="spacer"></span><span class="muted small">' + fmtDateTime(topic.created_at) + '</span></div>' +
-        '<h4>' + esc(topic.title) + '</h4><p>' + esc(topic.body) + '</p>' +
-        '<p><a class="btn btn-ghost btn-small" href="#/perfil/' + esc(topic.author_id) + '">👤 Ver perfil do autor</a></p>' +
-        '<div class="row">' +
-        (mine
-          ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-edit" ' +
-            'data-topic-id="' + esc(topic.id) + '">Editar tópico</button>' +
-            '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-delete" ' +
-            'data-topic-id="' + esc(topic.id) + '">Apagar tópico</button>'
-          : '') +
-        (isAdmin ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-pin" ' +
-          'data-topic-id="' + esc(topic.id) + '" data-pinned="' + (topic.is_pinned ? '1' : '0') + '">' +
-          (topic.is_pinned ? 'Desafixar' : 'Fixar') + ' (admin)</button>' +
-          '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-close" ' +
-          'data-topic-id="' + esc(topic.id) + '" data-closed="' + (topic.is_closed ? '1' : '0') + '">' +
-          (topic.is_closed ? 'Reabrir' : 'Fechar') + ' (admin)</button>' +
-          (!mine ? '<button type="button" class="btn btn-ghost btn-small" data-action="forum-topic-delete" ' +
-            'data-topic-id="' + esc(topic.id) + '">Excluir (admin)</button>' : '') : '') +
-        '<button type="button" class="btn btn-ghost btn-small" data-action="forum-report" ' +
-          'data-report-target="topic" data-report-id="' + esc(topic.id) + '">Denunciar tópico</button>' +
-        '</div>' +
-        '<div class="forum-topic-edit" hidden>' +
-        '<label class="mais-field"><span>Título</span>' +
-        '<input type="text" maxlength="200" data-edit-title value="' + esc(topic.title) + '"></label>' +
-        '<label class="mais-field"><span>Texto</span>' +
-        '<textarea rows="4" maxlength="5000" data-edit-body>' + esc(topic.body) + '</textarea></label>' +
-        '<div class="row"><button type="button" class="btn btn-small" ' +
-        'data-action="forum-topic-edit-save" data-topic-id="' + esc(topic.id) + '">Salvar</button> ' +
-        '<button type="button" class="btn btn-ghost btn-small" ' +
-        'data-action="forum-topic-edit-cancel">Cancelar</button></div></div>' +
-        reportFormHtml('topic', topic.id) +
-        '</article>';
-      if (topic.is_closed) {
-        h += '<div class="notice warn">Tópico fechado pela moderação — novas respostas estão bloqueadas.</div>';
-      }
-      h += '<h4>Respostas (' + posts.length + ')</h4>';
-      h += posts.length
-        ? posts.map(function (p) { return forumPostHtml(p, user, isAdmin); }).join('')
-        : '<div class="empty-state"><b>Nenhuma resposta ainda</b>Seja a primeira pessoa a responder este tópico.</div>';
-      if (!topic.is_closed) {
-        h += '<div class="card"><form data-form="forum-reply" data-topic-id="' + esc(topic.id) + '">' +
-          '<label class="mais-field"><span>Sua resposta (até 2000 caracteres)</span>' +
-          '<textarea name="body" rows="3" maxlength="2000" required ' +
-          'placeholder="Escreva sua resposta…"></textarea></label>' +
-          '<button type="submit" class="btn btn-block">Responder</button>' +
-          '</form></div>';
-      }
-      box.innerHTML = h;
-    }
-
-    function openTopic(topicId) {
-      var box = el.querySelector('[data-forum-detail]');
-      var client;
-      try { client = App.data.supa(); } catch (e) {
-        showNotice(el, 'error', e.message); return Promise.resolve();
-      }
-      if (box) box.innerHTML = '<div class="loading">Carregando tópico…</div>';
-      return client.from('forum_topics')
-        .select('id,author_id,title,category,body,is_pinned,is_closed,is_deleted,created_at,updated_at')
-        .eq('id', topicId)
-        .eq('is_deleted', false)
-        .single()
-        .then(function (res) {
-          if (res.error || !res.data) {
-            showNotice(el, 'error', 'Não foi possível abrir o tópico: ' +
-              (res.error ? res.error.message : 'tópico não encontrado.'));
-            renderForumList();
-            return;
-          }
-          var topic = res.data;
-          forum.openTopic = topic;
-          return client.from('forum_posts')
-            .select('id,topic_id,author_id,body,is_deleted,created_at,updated_at')
-            .eq('topic_id', topicId)
-            .eq('is_deleted', false)
-            .order('created_at', { ascending: true })
-            .limit(200)
-            .then(function (res2) {
-              if (res2.error) {
-                if (isMissingTableError(res2.error)) {
-                  forum.notReady = true;
-                  renderForumList();
-                  return;
-                }
-                showNotice(el, 'error', 'Não foi possível carregar as respostas: ' + res2.error.message);
-                return;
-              }
-              renderTopicDetail(topic, res2.data || []);
-            });
-        });
-    }
-
-    /* ---- Comunidade: convite do WhatsApp só para assinantes ativos ---- */
-    function loadCommunity() {
-      var box = el.querySelector('[data-community]');
-      if (!box) return Promise.resolve();
-      var client;
-      try { client = App.data.supa(); } catch (e) {
-        box.innerHTML = communityLockedHtml('Não foi possível verificar sua assinatura agora.');
-        return Promise.resolve();
-      }
-      return client.from('subscriptions')
-        .select('status')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .then(function (res) {
-          if (res.error) {
-            box.innerHTML = communityLockedHtml('Não foi possível verificar sua assinatura: ' + res.error.message);
-            return;
-          }
-          var row = (res.data && res.data[0]) || null;
-          // Ativo = status 'active' na tabela subscriptions (espelho do
-          // Mercado Pago via webhook). 'authorized'/'pending' ainda não
-          // é assinatura ativa; 'paused'/'cancelled'/'expired' não é.
-          if (row && row.status === 'active') {
-            box.innerHTML = '<div class="card"><p><strong style="color:#128c4a">Comunidade fechada no WhatsApp</strong> ' +
-              '<span class="badge green">assinante ativo</span></p>' +
-              '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
-              'na comunidade fechada do WhatsApp para assinantes — é lá que rolam os ' +
-              'comentários durante os jogos, os bastidores e os avisos.</p>' +
-              '<p><a class="btn" style="background:#128c4a;color:#fff" target="_blank" rel="noopener" href=https://chat.whatsapp.com/DOL3XSIVjU7Kks6Dd0w30u?s=cl&p=a&iam=2">Ir para a comunidade</a></p>' +
-              '<p class="muted small">O grupo gratuito FanHub - São Paulo FC continua existindo ' +
-              'como porta de entrada; este aqui é o espaço fechado de quem assina.</p></div>';
-          } else {
-            box.innerHTML = communityLockedHtml(null);
-          }
-        });
-    }
-
-    function communityLockedHtml(note) {
-      return '<div class="card"><p><strong style="color:#128c4a">Comunidade fechada no WhatsApp</strong> ' +
-        '<span class="badge grey">só para assinantes</span></p>' +
-        '<p class="small">A conversa em tempo real da torcida acontece fora do app, ' +
-        'na comunidade fechada do WhatsApp para assinantes. O convite só aparece ' +
-        'aqui para quem tem assinatura ativa.</p>' +
-        '<p class="muted small">As assinaturas ainda não estão abertas. Quando ' +
-        'estiverem, assinar libera o convite aqui.</p>' +
-        (note ? '<p class="muted small">' + esc(note) + '</p>' : '') +
-        '</div>';
-    }
-
-    /* ---- Painel admin: números do fórum + denúncias abertas ---- */
-    function loadAdmin() {
-      if (!isAdmin) return Promise.resolve();
-      var client;
-      try { client = App.data.supa(); } catch (e) {
-        ['[data-admin-forum-topics]', '[data-admin-forum-posts]', '[data-admin-forum-reports]']
-          .forEach(function (sel) {
-            var n = el.querySelector(sel);
-            if (n) n.textContent = 'indisponível';
-          });
-        return Promise.resolve();
-      }
-      function setCount(sel, table, filters) {
-        var q = client.from(table).select('id', { count: 'exact', head: true });
-        (filters || []).forEach(function (f) { q = q.eq(f[0], f[1]); });
-        q.then(function (res) {
-          var n = el.querySelector(sel);
-          if (n) n.textContent = res.error ? 'indisponível' : String(res.count || 0);
-        });
-      }
-      setCount('[data-admin-forum-topics]', 'forum_topics', [['is_deleted', false]]);
-      setCount('[data-admin-forum-posts]', 'forum_posts', [['is_deleted', false]]);
-      setCount('[data-admin-forum-reports]', 'forum_reports', [['status', 'open']]);
-      var repBox = el.querySelector('[data-admin-forum-reports-list]');
-      if (repBox) {
-        client.from('forum_reports')
-          .select('id,topic_id,post_id,reason,status,created_at')
-          .eq('status', 'open')
-          .order('created_at', { ascending: false })
-          .limit(20)
-          .then(function (res) {
-            if (res.error) {
-              if (isMissingTableError(res.error)) {
-                repBox.innerHTML = '<p class="small muted">Denúncias indisponíveis no momento.</p>';
-                return;
-              }
-              repBox.innerHTML = '<p class="small muted">Denúncias indisponíveis: ' +
-                esc(res.error.message) + '</p>';
-              return;
-            }
-            var list = res.data || [];
-            repBox.innerHTML = '<h4>Denúncias abertas do fórum (' + list.length + ')</h4>' +
-              (list.length ? list.map(function (r) {
-                var target = r.topic_id ? 'tópico ' + String(r.topic_id).slice(0, 8) + '…'
-                  : 'post ' + String(r.post_id).slice(0, 8) + '…';
-                return '<p class="small">• ' + esc(r.reason) + ' — ' + esc(target) +
-                  ' · ' + fmtDate(r.created_at) + '</p>';
-              }).join('') : '<p class="small muted">Nenhuma denúncia aberta.</p>');
-          });
-      }
-      return Promise.resolve();
     }
 
     renderView();
@@ -999,297 +606,18 @@
         return;
       }
 
-      /* ---- Fórum: lista ---- */
-      if (action === 'forum-filter') {
-        forum.filter = t.getAttribute('data-category') || 'todas';
-        renderForumList();
-        return;
-      }
-
-      if (action === 'forum-open') {
-        openTopic(t.getAttribute('data-topic-id'));
-        return;
-      }
-
-      if (action === 'forum-back') {
-        forum.openTopic = null;
-        renderForumList();
-        return;
-      }
-
-      /* ---- Fórum: moderação do tópico ---- */
-      if (action === 'forum-topic-pin' || action === 'forum-topic-close') {
-        var topicId = t.getAttribute('data-topic-id');
-        var isPin = action === 'forum-topic-pin';
-        var currently = t.getAttribute(isPin ? 'data-pinned' : 'data-closed') === '1';
-        var patch = {};
-        patch[isPin ? 'is_pinned' : 'is_closed'] = !currently;
-        var c;
-        try { c = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c.from('forum_topics').update(patch).eq('id', topicId)
-          .then(function (res) {
-            if (res.error) {
-              showNotice(el, 'error', 'Não foi possível ' +
-                (isPin ? (currently ? 'desafixar' : 'fixar') : (currently ? 'reabrir' : 'fechar')) +
-                ': ' + res.error.message);
-            } else {
-              showNotice(el, 'ok', isPin
-                ? (currently ? 'Tópico desafixado.' : 'Tópico fixado.')
-                : (currently ? 'Tópico reaberto.' : 'Tópico fechado.'));
-              loadForum();
-              openTopic(topicId);
-              loadAdmin();
-            }
-          });
-        return;
-      }
-
-      if (action === 'forum-topic-edit') {
-        var editBox = el.querySelector('.forum-topic-edit');
-        if (editBox) editBox.hidden = !editBox.hidden;
-        return;
-      }
-
-      if (action === 'forum-topic-edit-cancel') {
-        var editBox2 = el.querySelector('.forum-topic-edit');
-        if (editBox2) editBox2.hidden = true;
-        return;
-      }
-
-      if (action === 'forum-topic-edit-save') {
-        var tid = t.getAttribute('data-topic-id');
-        var detail = el.querySelector('.forum-topic-detail');
-        var titleInput = detail ? detail.querySelector('[data-edit-title]') : null;
-        var bodyInput = detail ? detail.querySelector('[data-edit-body]') : null;
-        var newTitle = titleInput ? titleInput.value.trim() : '';
-        var newBody = bodyInput ? bodyInput.value.trim() : '';
-        if (!newTitle || !newBody) {
-          showNotice(el, 'warn', 'Título e texto do tópico não podem ficar vazios.');
-          return;
-        }
-        var c2;
-        try { c2 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c2.from('forum_topics').update({ title: newTitle, body: newBody }).eq('id', tid)
-          .then(function (res) {
-            if (res.error) showNotice(el, 'error', 'Não foi possível editar: ' + res.error.message);
-            else {
-              showNotice(el, 'ok', 'Tópico editado.');
-              loadForum();
-              openTopic(tid);
-            }
-          });
-        return;
-      }
-
-      if (action === 'forum-topic-delete') {
-        if (!window.confirm('Excluir este tópico? Todas as respostas dele somem junto.')) return;
-        var delTid = t.getAttribute('data-topic-id');
-        var c3;
-        try { c3 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c3.from('forum_topics').delete().eq('id', delTid)
-          .then(function (res) {
-            if (res.error) {
-              showNotice(el, 'error', 'Não foi possível excluir: ' + res.error.message);
-            } else {
-              showNotice(el, 'ok', 'Tópico excluído.');
-              forum.openTopic = null;
-              loadForum();
-              loadAdmin();
-            }
-          });
-        return;
-      }
-
-      /* ---- Fórum: posts ---- */
-      if (action === 'forum-post-edit') {
-        var postCard = t.closest ? t.closest('.forum-post') : null;
-        var editForm = postCard ? postCard.querySelector('.forum-post-edit') : null;
-        if (editForm) editForm.hidden = !editForm.hidden;
-        return;
-      }
-
-      if (action === 'forum-post-edit-cancel') {
-        var postCard2 = t.closest ? t.closest('.forum-post') : null;
-        var editForm2 = postCard2 ? postCard2.querySelector('.forum-post-edit') : null;
-        if (editForm2) editForm2.hidden = true;
-        return;
-      }
-
-      if (action === 'forum-post-edit-save') {
-        var postId = t.getAttribute('data-post-id');
-        var postCard3 = t.closest ? t.closest('.forum-post') : null;
-        var bodyArea = postCard3 ? postCard3.querySelector('[data-edit-body]') : null;
-        var newPostBody = bodyArea ? bodyArea.value.trim() : '';
-        if (!newPostBody) {
-          showNotice(el, 'warn', 'A resposta não pode ficar vazia.');
-          return;
-        }
-        var c4;
-        try { c4 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c4.from('forum_posts').update({ body: newPostBody }).eq('id', postId)
-          .then(function (res) {
-            if (res.error) showNotice(el, 'error', 'Não foi possível editar: ' + res.error.message);
-            else {
-              showNotice(el, 'ok', 'Resposta editada.');
-              if (forum.openTopic) openTopic(forum.openTopic.id);
-            }
-          });
-        return;
-      }
-
-      if (action === 'forum-post-delete') {
-        if (!window.confirm('Excluir esta resposta?')) return;
-        var delPid = t.getAttribute('data-post-id');
-        var c5;
-        try { c5 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c5.from('forum_posts').delete().eq('id', delPid)
-          .then(function (res) {
-            if (res.error) {
-              showNotice(el, 'error', 'Não foi possível excluir: ' + res.error.message);
-            } else {
-              showNotice(el, 'ok', 'Resposta excluída.');
-              loadForum();
-              if (forum.openTopic) openTopic(forum.openTopic.id);
-              loadAdmin();
-            }
-          });
-        return;
-      }
-
-      /* ---- Fórum: denúncias (tópico ou post) ---- */
-      if (action === 'forum-report') {
-        var scope = t.closest ? t.closest('.forum-topic-detail, .forum-post') : null;
-        var formEl = scope ? scope.querySelector('.mais-report-form') : null;
-        if (formEl) formEl.hidden = !formEl.hidden;
-        return;
-      }
-
-      if (action === 'forum-report-send') {
-        var target = t.getAttribute('data-report-target');
-        var targetId = t.getAttribute('data-report-id');
-        var scope2 = t.closest ? t.closest('.forum-topic-detail, .forum-post') : null;
-        var sel = scope2 ? scope2.querySelector('[data-report-reason]') : null;
-        var reason = sel ? sel.value : 'Outro';
-        var payload = { reporter_id: user.id, reason: reason };
-        if (target === 'topic') payload.topic_id = targetId;
-        else payload.post_id = targetId;
-        var c6;
-        try { c6 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c6.from('forum_reports').insert(payload)
-          .then(function (res) {
-            if (res.error) {
-              if (isMissingTableError(res.error)) {
-                showNotice(el, 'error', 'Denúncias indisponíveis no momento.');
-              } else {
-                showNotice(el, 'error', 'Não foi possível registrar a denúncia: ' + res.error.message);
-              }
-            } else {
-              showNotice(el, 'ok', 'Denúncia registrada. Obrigado — a moderação vai avaliar.');
-              if (scope2) { var f = scope2.querySelector('.mais-report-form'); if (f) f.hidden = true; }
-              loadAdmin();
-            }
-          });
-        return;
-      }
     };
 
-    el.onsubmit = function (ev) {
-      ev.preventDefault();
-      var form = ev.target;
-      if (!form || form.tagName !== 'FORM') return;
-
-      if (form.getAttribute('data-form') === 'forum-topic') {
-        var topicTitle = (form.title.value || '').trim();
-        var topicCategory = form.category.value;
-        var topicBody = (form.body.value || '').trim();
-        if (!topicTitle || !topicBody) {
-          showNotice(el, 'warn', 'Preencha o título e o texto do tópico.');
-          return;
-        }
-        var c7;
-        try { c7 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c7.from('forum_topics').insert({
-          author_id: user.id, title: topicTitle, category: topicCategory, body: topicBody
-        }).then(function (res) {
-          if (res.error) {
-            if (isMissingTableError(res.error)) {
-              showNotice(el, 'error', 'O fórum está indisponível no momento — volte em breve para criar tópicos.');
-            } else {
-              showNotice(el, 'error', 'Não foi possível criar o tópico: ' + res.error.message);
-            }
-          } else {
-            showNotice(el, 'ok', 'Tópico criado.');
-            form.reset();
-            loadForum();
-            loadAdmin();
-          }
-        });
-        return;
-      }
-
-      if (form.getAttribute('data-form') === 'forum-reply') {
-        var replyBody = (form.body.value || '').trim();
-        var replyTopicId = form.getAttribute('data-topic-id');
-        if (!replyBody) {
-          showNotice(el, 'warn', 'Escreva uma resposta antes de enviar.');
-          return;
-        }
-        if (replyBody.length > 2000) {
-          showNotice(el, 'warn', 'A resposta tem no máximo 2000 caracteres.');
-          return;
-        }
-        var c8;
-        try { c8 = App.data.supa(); } catch (e) {
-          showNotice(el, 'error', e.message); return;
-        }
-        c8.from('forum_posts').insert({
-          topic_id: replyTopicId, author_id: user.id, body: replyBody
-        }).then(function (res) {
-          if (res.error) {
-            if (isMissingTableError(res.error)) {
-              showNotice(el, 'error', 'O fórum está indisponível no momento — volte em breve para responder.');
-            } else {
-              // Inclui o caso de tópico fechado (policy do banco barra
-              // resposta em tópico fechado): erro honesto do banco.
-              showNotice(el, 'error', 'Não foi possível responder: ' + res.error.message);
-            }
-          } else {
-            showNotice(el, 'ok', 'Resposta publicada.');
-            form.reset();
-            loadForum();
-            if (forum.openTopic) openTopic(forum.openTopic.id);
-            loadAdmin();
-          }
-        });
-        return;
-      }
-    };
+    el.onsubmit = function (ev) { ev.preventDefault(); };
   }
 
   /* ---------- Renderizadores expostos (integrador / worker A) ----------
-     App.renderForum(el)      -> fórum completo dentro de el
-                                 (aba Fórum nova pode usar direto)
      App.renderIngressos(el)  -> página Ingressos
      App.renderHistoria(el)   -> página São Paulo – História
      App.renderMaisAdmin(el)  -> área do admin (hambúrguer);
                                  gating isAdmin dentro, como antes
      App.playGoalCelebration()-> apelido de App.celebrateGoal() */
   App.renderMais = renderMais;
-  App.renderForum = function (el) { return renderMais(el, 'forum'); };
   App.renderIngressos = function (el) {
     if (!el) return;
     el.innerHTML = '<h2>Ingressos</h2><div class="loading">Carregando…</div>';
@@ -1315,16 +643,12 @@
   if (document.getElementById('screen-historia')) {
     App.registerScreen('historia', App.renderHistoria);
   }
-  if (document.getElementById('screen-forum')) {
-    App.registerScreen('forum', App.renderForum);
-  }
 
   /* Rotas próprias sem seção no index.html (app.js só conhece
      as telas dele e cairia na Home): #/ingressos, #/historia,
-     #/forum, #/cotia, #/feminino, #/politica, #/comunidade e
      #/youtube renderizam aqui. Se a seção passar a existir
      (worker A), o router do app assume e isto não interfere. */
-  var EXTRA_ROUTES = ['ingressos', 'historia', 'forum', 'cotia',
+  var EXTRA_ROUTES = ['ingressos', 'historia', 'cotia',
     'feminino', 'politica', 'comunidade', 'youtube'];
   function handleExtraRoute() {
     var name = (window.location.hash || '').replace(/^#\/?/, '').split('/')[0];
