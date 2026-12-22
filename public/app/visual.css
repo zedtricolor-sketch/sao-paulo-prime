@@ -111,8 +111,8 @@
   #screen-home > .social-section,
   #screen-home > .empty-state { grid-column: 1 / -1; }
   #screen-home > .home-section[aria-label="Hábito Tricolor"],
-  #screen-home > .home-section[aria-label="Jogos"],
   #screen-home > .home-section[aria-label="Fórum da Torcida"] { grid-column: span 3; }
+  #screen-home > .home-section[aria-label="Jogos"] { grid-column: 1 / -1; }
   #screen-home > .home-section[aria-label="Escalação"],
   #screen-home > .home-section[aria-label="Comunidade"],
   #screen-home > .home-section[aria-label="Comunidade fechada"] { grid-column: span 3; }
