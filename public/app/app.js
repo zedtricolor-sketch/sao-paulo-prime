@@ -107,10 +107,16 @@
       return '<span class="fh-team">' + App.crests.html(name, cls) +
         '<span>' + crestEsc(name) + '</span></span>';
     },
+    /* visitante: nome + escudo (escudo do lado de fora do nome,
+       ordem do Zed 2026-12-22: escudo-nome × nome-escudo) */
+    teamHtmlRight: function (name, cls) {
+      return '<span class="fh-team fh-team--right"><span>' + crestEsc(name) +
+        '</span>' + App.crests.html(name, cls) + '</span>';
+    },
     matchHtml: function (home, away, sep, cls) {
       return App.crests.teamHtml(home, cls) +
         ' <span class="fh-vs" aria-hidden="true">' + crestEsc(sep || '×') + '</span> ' +
-        App.crests.teamHtml(away, cls);
+        App.crests.teamHtmlRight(away, cls);
     },
     loadImage: function (name) {
       var url = App.crests.url(name);
