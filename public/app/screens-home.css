@@ -1325,3 +1325,34 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
   .home-weather-text strong{font-size:13.5px}
   .home-weather-text small{font-size:10.5px}
 }
+
+/* v87 (2026-12-22): confronto do card Jogos numa linha so.
+   Defeito visto pelo Zed: "Sao Paulo" em cima, "x Mirassol" embaixo.
+   Causa: .fh-match com flex-wrap + escudos 30px + fonte 16px ao lado
+   da coluna da data nao cabiam em ~360px. Agora: nowrap, fonte e
+   escudo adaptativos, x alinhado ao centro, nome longo do adversario
+   encolhe com reticencias sem quebrar a linha (Sao Paulo nunca corta). */
+.home-match-row{gap:10px}
+.home-match-when{width:78px;font-size:11px;line-height:1.35}
+.home-match-main .fh-match{flex-wrap:nowrap;gap:6px;white-space:nowrap;font-size:clamp(12.5px,3.9vw,16px);line-height:1.2;min-width:0}
+.home-match-main .fh-match .fh-crest{width:24px;height:24px;flex:none}
+.home-match-main .fh-team{gap:5px;min-width:0}
+.home-match-main .fh-team:first-child{flex:none}
+.home-match-main .fh-team:last-child{flex:0 1 auto}
+.home-match-main .fh-team>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.home-match-main .fh-vs{flex:none;align-self:center;line-height:1}
+@media (max-width:380px){
+  .home-match-row{padding:13px 12px;gap:8px}
+  .home-match-when{width:70px;font-size:10.5px}
+  .home-match-main .fh-match{gap:5px;font-size:13px}
+  .home-match-main .fh-match .fh-crest{width:22px;height:22px}
+  .home-match-main .fh-team{gap:4px}
+}
+/* mesmo defeito no card "ultimo jogo" e no de ingressos: uma linha so */
+.last-result-score .fh-team{flex-wrap:nowrap;white-space:nowrap;justify-content:center;max-width:100%}
+.last-result-score .fh-team>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.last-result-score .fh-crest{width:24px;height:24px;flex:none}
+.home-tickets-match .fh-match{flex-wrap:nowrap;white-space:nowrap;gap:6px;min-width:0}
+.home-tickets-match .fh-team{min-width:0}
+.home-tickets-match .fh-team>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.home-tickets-match .fh-match .fh-crest{width:24px;height:24px;flex:none}
