@@ -1187,17 +1187,16 @@
 
   /* ---------- 10d. Comemoração de gol (rodada visual 2) ----------
      Santo Paulo animado (mesmo asset do splash) pulando, confetes
-     tricolores e som de estádio SINTETIZADO via WebAudio (solo de
-     guitarra original + grito de torcida) — nenhum hino/trecho
-     protegido. Disparo real (gol ao vivo) é
+     tricolores e som no vídeo: voz do Santo Paulo na frente, guitarra
+     elétrica real (domínio público, Wikimedia Commons) e torcida
+     abaixo. Reserva sem vídeo: só torcida sintetizada. Disparo real (gol ao vivo) é
      outra frente; aqui fica App.celebrateGoal() + teste no menu
      hambúrguer ("Comemoração de gol"). */
   var goalPlaying = false;
-  /* Som do gol (ajuste do Zed): SOLO DE GUITARRA elétrica — riff
-     original sintetizado com distorção (WaveShaper) — junto com
-     GRITO DE TORCIDA (rugido de multidão: ruído filtrado com
-     envelope de explosão e cauda). ~3,8s, energia de estádio.
-     Nada de gravação protegida nem trecho de hino. */
+  /* Som reserva do gol (sem vídeo): só GRITO DE TORCIDA
+     sintetizado. A guitarra sintetizada antiga soava como
+     corneta (Zed, 2026-12-22) e foi removida; a guitarra de
+     verdade vive na faixa do vídeo santo-gol.webm. */
   function playGoalSound() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -1237,43 +1236,6 @@
       crowdLayer('bandpass', 1500, 0.8, 0.20);   // vozes agudas
       crowdLayer('highpass', 3200, 0.7, 0.07);   // assobios/hiss
 
-      /* --- guitarra elétrica: riff original com distorção --- */
-      var shaper = ctx.createWaveShaper();
-      var curve = new Float32Array(512);
-      for (var k = 0; k < 512; k++) {
-        var x = k / 256 - 1;
-        curve[k] = Math.tanh(3.2 * x);
-      }
-      shaper.curve = curve;
-      var cab = ctx.createBiquadFilter();
-      cab.type = 'lowpass'; cab.frequency.value = 4200;
-      var gGain = ctx.createGain(); gGain.gain.value = 0.34;
-      shaper.connect(cab).connect(gGain).connect(master);
-      // Riff original em mi menor: ataque rápido e final sustentado.
-      var riff = [
-        { f: 329.63, t: 0.05, d: 0.16 }, { f: 392.00, t: 0.21, d: 0.16 },
-        { f: 440.00, t: 0.37, d: 0.16 }, { f: 493.88, t: 0.53, d: 0.24 },
-        { f: 587.33, t: 0.79, d: 0.16 }, { f: 493.88, t: 0.95, d: 0.16 },
-        { f: 440.00, t: 1.11, d: 0.16 }, { f: 392.00, t: 1.27, d: 0.16 },
-        { f: 329.63, t: 1.43, d: 0.30 }, { f: 659.25, t: 1.78, d: 1.15, bend: 739.99 }
-      ];
-      riff.forEach(function (n) {
-        [0, 4].forEach(function (detune) {
-          var o = ctx.createOscillator();
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(n.f, t0 + n.t);
-          if (n.bend) {
-            o.frequency.exponentialRampToValueAtTime(n.bend, t0 + n.t + 0.32);
-          }
-          o.detune.value = detune;
-          var g = ctx.createGain();
-          g.gain.setValueAtTime(0.0001, t0 + n.t);
-          g.gain.exponentialRampToValueAtTime(0.5, t0 + n.t + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.t + n.d);
-          o.connect(g).connect(shaper);
-          o.start(t0 + n.t); o.stop(t0 + n.t + n.d + 0.05);
-        });
-      });
       setTimeout(function () { ctx.close(); }, 4400);
     } catch (e) { /* sem som: só o visual */ }
   }
@@ -1307,7 +1269,7 @@
         '<img src="/app/images/santo-gol-poster.webp" alt="">' :
         '<video autoplay playsinline preload="auto" aria-hidden="true" ' +
         'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
-        '<source src="/app/images/santo-gol.webm" type="video/webm"></video>') +
+        '<source src="/app/images/santo-gol.webm?v=20261222-guitarra" type="video/webm"></video>') +
       '</div>' +
       '<div class="goal-word">GOOOL!</div>' +
       '<div class="goal-sub">DO SÃO PAULO!</div>' +
