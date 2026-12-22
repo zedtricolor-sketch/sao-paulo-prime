@@ -505,3 +505,34 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
    largura/min-width controlados. */
 .chat-panel.chat-emoji-panel{flex-wrap:nowrap}
 .chat-emoji-panel>.chat-emoji-search,.chat-emoji-panel>.chat-emoji-tabs,.chat-emoji-panel>.chat-emoji-scroll{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+
+/* Selo do jogo (Zed, 2026-12-22): barra fina colada ao topo da
+   Sala do jogo, o menor possível, sem competir com o chat. */
+.chat-selo{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 8px;margin-top:0;background:var(--surface-1);border-bottom:1px solid var(--line);font-size:.72rem;color:var(--text-2);overflow:hidden}
+.chat-selo-score{display:flex;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap}
+.chat-selo-crest{width:18px;height:18px;object-fit:contain;flex:0 0 auto}
+.chat-selo-score b{font-weight:800;color:var(--text);font-size:.72rem;letter-spacing:.02em}
+.chat-selo-score strong{font-weight:800;color:var(--text);font-size:.85rem}
+.chat-selo-state{color:var(--text-3);font-weight:700}
+.chat-selo-live{display:inline-flex;align-items:center;gap:4px;color:var(--red-text);font-weight:800}
+.chat-selo-live i{width:6px;height:6px;border-radius:50%;background:var(--red-cta);animation:chatSeloPulse 1.6s ease-in-out infinite}
+@keyframes chatSeloPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.chat-selo-events{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.chat-selo-events::-webkit-scrollbar{display:none}
+.chat-selo-chip{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 6px;font-size:.7rem;color:var(--text);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-selo-chip b{font-weight:800;color:var(--text-2)}
+.chat-selo-chip.is-corrected{opacity:.55;text-decoration:line-through}
+.chat-selo-ball{font-size:.68rem;line-height:1}
+.chat-selo-card{width:9px;height:12px;border-radius:2px;background:#f5c518;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.chat-selo-card.is-red{background:#d92d20}
+/* Enquete rápida: painel de criação no próprio chat. */
+.chat-panel--poll{display:grid;gap:8px}
+.chat-panel--poll strong{font-size:.95rem}
+.chat-poll-tpls{display:flex;flex-wrap:wrap;gap:6px}
+.chat-poll-tpl{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:999px;padding:7px 11px;font-size:.8rem;font-weight:700;cursor:pointer;text-align:left}
+.chat-panel--poll input{width:100%;box-sizing:border-box;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:10px;padding:10px 12px;font-size:.92rem;outline:none}
+.chat-panel--poll input:focus{border-color:var(--red-cta)}
+.chat-poll-actions{display:flex;justify-content:flex-end;gap:8px}
+.chat-poll-actions button{border:1px solid var(--line-2);background:transparent;color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.chat-poll-actions .chat-poll-go{background:var(--red-cta);border-color:transparent;color:#fff}
+.chat-poll-opt:disabled{cursor:default;opacity:.85}
