@@ -179,3 +179,9 @@
 .rit-card--locked{opacity:1;filter:none}
 .rit-card--locked small{color:var(--muted,#8a8a93)}
 .rit-admin-seal{display:inline-block;margin:8px 0;padding:6px 12px;border-radius:999px;background:rgba(217,43,32,.08);color:var(--red,#d92b20);font-weight:700;font-size:12px}
+
+/* v89 (Zed, 2026-12-22): Bolão/Check-in/Escalação colados logo
+   abaixo do cabeçalho da Comunidade, para os chats ganharem
+   visual abaixo. */
+.rit-strip-wrap{padding:10px 14px 6px}
+@media(min-width:768px){.rit-strip-wrap{padding-left:22px;padding-right:22px}}
