@@ -536,3 +536,18 @@ body.chat-open .bottom-nav,body.chat-open .app-header,body.chat-open .app-footer
 .chat-poll-actions button{border:1px solid var(--line-2);background:transparent;color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
 .chat-poll-actions .chat-poll-go{background:var(--red-cta);border-color:transparent;color:#fff}
 .chat-poll-opt:disabled{cursor:default;opacity:.85}
+
+/* v89 (Zed, 2026-12-22): topo da Comunidade no padrão das seções
+   da Home — título colado ao topo, chip vermelho, filete
+   tricolor de separação; selo Regras na mesma linha com
+   flechinha para baixo dentro dele. Relatar erro e Painel do
+   administrador moram agora no menu ☰ (app.js). */
+.chat-list-head{position:relative;display:flex;align-items:center;gap:11px;padding:8px 16px 12px}
+.chat-head-chip{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#e63329,#8f0d18);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),var(--elev-1)}
+.chat-list-head h2{flex:1;min-width:0;margin:0;font-size:clamp(17px,5vw,20px);font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-rules-seal{margin-left:0;flex:none;display:inline-flex;flex-direction:column;align-items:center;gap:0;padding:6px 14px 4px;line-height:1.15}
+.chat-rules-seal .fh-chev-down{margin-top:1px}
+.chat-head-filete{position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:999px;background:linear-gradient(90deg,#d5001c 0 33%,#f5f5f4 33% 66%,#26262a 66% 100%);opacity:.9}
+:root[data-theme="light"] .chat-head-filete{background:linear-gradient(90deg,#d5001c 0 33%,#cbbfa5 33% 66%,#1a1815 66% 100%)}
+@media(min-width:768px){.chat-list-head{padding-left:24px;padding-right:24px}.chat-head-filete{left:24px;right:24px}}
+.chat-list-head h2{color:var(--text)}
