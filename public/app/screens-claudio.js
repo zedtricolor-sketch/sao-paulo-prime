@@ -124,23 +124,37 @@ function showReminder(r,mk,close){
   el.querySelector('.fh-remind-x').addEventListener('click',function(){mark();el.remove();});
 }
 
-/* ---------- 3) Resumo do dia em 1 minuto + pós-jogo curto ---------- */
-function resumoHtml(seed){
+/* ---------- 3) Resumo de notícias do dia: selo flutuante + popup ----------
+   Pedido do Zed (2026-12-22): nada de card na Home empurrando as
+   notícias. Selo vermelho flutuante sobreposto entre o topo e o
+   primeiro card, só depois das 19h (America/Sao_Paulo), com x
+   discreto que dispensa naquele dia. Admin vê prévia a qualquer
+   hora para analisar (regra do torcedor não muda). */
+function spNow(){
+  try{
+    var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',
+      year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hour12:false})
+      .formatToParts(new Date());
+    var o={};parts.forEach(function(x){o[x.type]=x.value;});
+    return {date:o.year+'-'+o.month+'-'+o.day,hour:parseInt(o.hour,10)%24};
+  }catch(e){var d=new Date();return {date:d.toISOString().slice(0,10),hour:d.getHours()};}
+}
+function resumoItems(seed){
   var news=(seed&&Array.isArray(seed.news))?seed.news.slice():[];
   news.sort(function(a,b){return String(b.publishedAt||'').localeCompare(String(a.publishedAt||''));});
   var seen={},items=[];
   for(var i=0;i<news.length&&items.length<5;i++){
-    var n=news[i];
-    if(!n.headline)continue;
+    var n=news[i];if(!n.headline)continue;
     var src=n.sourceName||'';
     if(seen[src]>=2)continue; /* variedade de fontes, sem dedupe por assunto */
-    seen[src]=(seen[src]||0)+1;
-    items.push(n);
+    seen[src]=(seen[src]||0)+1;items.push(n);
   }
+  return items;
+}
+function resumoPopupHtml(seed){
+  var items=resumoItems(seed);
   if(!items.length)return '';
-  var html='<section class="fh-resumo" aria-label="Resumo do dia">'
-    +'<div class="fh-resumo-head"><h2>Resumo do dia</h2><span>1 minuto · com fontes</span></div>';
-  /* pós-jogo curto: só com resultado verificado e recente (48h) */
+  var html='<div class="fh-resumo-head"><h2>Resumo de notícias do dia</h2><span>1 minuto · com fontes</span></div>';
   var last=seed.home&&seed.home.lastResult;
   if(last&&last.status==='finished'&&last.homeScore!=null&&last.startsAt
      &&Date.now()-new Date(last.startsAt).getTime()<48*3600*1000){
@@ -152,23 +166,50 @@ function resumoHtml(seed){
     var sum=n.summary?String(n.summary):'';
     if(sum.length>180)sum=sum.slice(0,177).trim()+'…';
     return '<li><a href="'+esc(n.sourceUrl||'#/noticias')+'" target="_blank" rel="noopener">'
-      +'<b>'+esc(n.headline)+'</b>'
-      +(sum?'<span>'+esc(sum)+'</span>':'')
+      +'<b>'+esc(n.headline)+'</b>'+(sum?'<span>'+esc(sum)+'</span>':'')
       +'<small>'+esc(n.sourceName||'Fonte')+' · ler na fonte</small></a></li>';
-  }).join('')+'</ol></section>';
+  }).join('')+'</ol>';
   return html;
 }
+function openResumoPopup(seed){
+  if(document.querySelector('.fh-resumo-pop'))return;
+  var el=document.createElement('div');
+  el.className='fh-resumo-pop';el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Resumo de notícias do dia');
+  el.innerHTML='<div class="fh-resumo-card">'
+    +'<button type="button" class="fh-resumo-close" aria-label="Fechar resumo">×</button>'
+    +resumoPopupHtml(seed)+'</div>';
+  document.body.appendChild(el);
+  function close(){el.remove();document.removeEventListener('keydown',onKey);}
+  function onKey(e){if(e.key==='Escape')close();}
+  el.querySelector('.fh-resumo-close').addEventListener('click',close);
+  el.addEventListener('click',function(e){if(e.target===el)close();});
+  document.addEventListener('keydown',onKey);
+}
+var resumoHiddenSession=false;
 function maybeResumo(seed){
-  var home=document.querySelector('#screen-home')||document.querySelector('[data-screen="home"]');
+  var home=document.querySelector('#screen-home');
+  var old=home&&home.querySelector('.fh-resumo');if(old)old.remove(); /* card antigo fora */
   if(!home||home.hidden)return;
-  if(home.querySelector('.fh-resumo'))return;
-  var anchor=home.querySelector('.home-next');
-  if(!anchor)return;
-  var html=resumoHtml(seed);
-  if(!html)return;
-  var wrap=document.createElement('div');
-  wrap.innerHTML=html;
-  anchor.insertAdjacentElement('afterend',wrap.firstChild);
+  var now=spNow();
+  var admin=!!(App.data.isAdmin&&App.data.isAdmin());
+  var dismissed=lsGet(userKey('spp-resumo-dismissed-v1'));
+  var show=!resumoHiddenSession&&(admin||now.hour>=19)&&!(dismissed&&dismissed.date===now.date);
+  var seal=home.querySelector('.fh-resumo-selo');
+  if(!show||!resumoItems(seed).length){if(seal)seal.remove();return;}
+  if(seal)return;
+  seal=document.createElement('div');
+  seal.className='fh-resumo-selo';
+  seal.innerHTML='<button type="button" class="fh-resumo-selo-main" aria-haspopup="dialog">'
+    +'Resumo de notícias do dia <span aria-hidden="true">⌄</span></button>'
+    +'<button type="button" class="fh-resumo-selo-x" aria-label="Fechar resumo de hoje">×</button>';
+  home.appendChild(seal);
+  seal.querySelector('.fh-resumo-selo-main').addEventListener('click',function(){openResumoPopup(seed);});
+  seal.querySelector('.fh-resumo-selo-x').addEventListener('click',function(){
+    resumoHiddenSession=true;
+    if(!admin)lsSet(userKey('spp-resumo-dismissed-v1'),{date:now.date});
+    seal.remove();
+  });
 }
 
 /* ---------- arranque ---------- */
