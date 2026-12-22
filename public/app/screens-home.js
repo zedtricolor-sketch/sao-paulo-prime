@@ -536,7 +536,7 @@
     }).join('');
     return '<button type="button" class="home-next-toggle pressable" data-upcoming-toggle ' +
       'aria-expanded="false" aria-controls="home-upcoming-panel">' +
-      '<span>Próximos jogos</span><span class="home-next-chevron" aria-hidden="true">⌄</span></button>' +
+      '<span>Próximos jogos</span><span class="home-next-chevron" aria-hidden="true"><svg class="fh-chev-down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9.5 12 16.5 19 9.5"/></svg></span></button>' +
       '<div class="home-upcoming-panel" id="home-upcoming-panel" data-upcoming-panel aria-hidden="true">' +
       '<div class="home-upcoming-list">' + rows + '</div></div>';
   }
