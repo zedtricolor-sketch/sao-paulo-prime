@@ -1290,7 +1290,7 @@
         '<img src="/app/images/santo-gol-poster.webp" alt="">' :
         '<video autoplay playsinline preload="auto" aria-hidden="true" ' +
         'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
-        '<source src="/app/images/santo-gol.webm?v=20261222-grito-original" type="video/webm"></video>') +
+        '<source src="/app/images/santo-gol.webm?v=20261222-sem-corneta" type="video/webm"></video>') +
       '</div>' +
       '<div class="goal-word">GOOOL!</div>' +
       '<div class="goal-sub">DO SÃO PAULO!</div>' +
