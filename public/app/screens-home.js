@@ -1060,14 +1060,14 @@
       '<a class="see-all" href="#/jogos" data-goto="jogos">Jogos <span aria-hidden="true">›</span></a></div>';
     if (postponed) {
       html += '<div class="home-next-teams"><strong>' + App.crests.teamHtml(m.home_team || '', 'fh-crest fh-crest--lg') +
-        '</strong><span>×</span><strong>' + App.crests.teamHtml(m.away_team || '', 'fh-crest fh-crest--lg') + '</strong></div>' +
+        '</strong><span>×</span><strong>' + App.crests.teamHtmlRight(m.away_team || '', 'fh-crest fh-crest--lg') + '</strong></div>' +
         '<p class="home-next-meta">' + (m.status === 'cancelled'
           ? 'Jogo cancelado.' : 'Jogo adiado — nova data a confirmar.') + '</p>';
     } else {
       html += '<div class="spp-live-score">' +
         '<span class="spp-live-team">' + App.crests.teamHtml(m.home_team || '', 'fh-crest fh-crest--lg') + '</span>' +
         '<strong class="spp-live-numbers">' + esc(score) + '</strong>' +
-        '<span class="spp-live-team">' + App.crests.teamHtml(m.away_team || '', 'fh-crest fh-crest--lg') + '</span></div>' +
+        '<span class="spp-live-team">' + App.crests.teamHtmlRight(m.away_team || '', 'fh-crest fh-crest--lg') + '</span></div>' +
         '<p class="spp-live-state">' + esc(liveStatusLabel(m)) +
         (m.venue ? ' · ' + esc(m.venue) : '') + '</p>' +
         (notice ? '<p class="spp-live-notice" role="status">' + esc(notice) + '</p>' : '') +
@@ -1307,7 +1307,7 @@
         '<div class="home-next-content">' +
         '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
         (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span></div>' +
-        '<div class="home-next-teams"><strong>' + App.crests.teamHtml(homeTeam, 'fh-crest fh-crest--lg') + '</strong><span>×</span><strong>' + App.crests.teamHtml(awayTeam, 'fh-crest fh-crest--lg') + '</strong></div>' +
+        '<div class="home-next-teams"><strong>' + App.crests.teamHtml(homeTeam, 'fh-crest fh-crest--lg') + '</strong><span>×</span><strong>' + App.crests.teamHtmlRight(awayTeam, 'fh-crest fh-crest--lg') + '</strong></div>' +
         '<p class="home-next-meta">' + (next.timeTbd
           ? esc(next.dateLabel || (nextDate ? fmtDateTimeBRT(nextDate).split(' · ')[0] : '')) + ' · horário a confirmar'
           : (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '')) +
@@ -1367,7 +1367,7 @@
         '<div class="last-result-head">' +
         '<span class="result-badge">' + esc(badge.toUpperCase()) + '</span></div>' +
         '<p class="last-result-score"><span>' + App.crests.teamHtml(lHome) + '</span> <strong>' +
-        esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + App.crests.teamHtml(lAway) + '</span></p>' +
+        esc(last.homeScore) + ' × ' + esc(last.awayScore) + '</strong> <span>' + App.crests.teamHtmlRight(lAway) + '</span></p>' +
         '<p class="last-result-meta">' + (lDate ? esc(fmtResultDate(lDate)) : '') +
         (lVenue ? ' · ' + esc(lVenue) : '') + '</p>' + formDotsHtml(results) + '</section>';
     }
