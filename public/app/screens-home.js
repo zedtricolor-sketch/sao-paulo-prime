@@ -379,7 +379,7 @@
   function profileBallsHtml(media, platform) {
     var chans = (media.channels || []).filter(function (c) { return c.platform === platform; });
     if (!chans.length) return '';
-    return '<div class="home-profile-balls" aria-label="Perfis participantes">' + chans.map(function (c) {
+    return '<div class="balls-wrap"><button type="button" class="balls-arrow balls-arrow--prev" aria-label="Voltar perfis" onclick="this.parentElement.querySelector(\'.home-profile-balls\').scrollBy({left:-420,behavior:\'smooth\'})">‹</button><div class="home-profile-balls" aria-label="Perfis participantes">' + chans.map(function (c) {
       var initials = String(c.name || '?').split(' ').filter(Boolean).slice(0, 2)
         .map(function (w) { return w[0]; }).join('').toUpperCase();
       var ball = c.avatarUrl
@@ -387,7 +387,7 @@
         : '<span class="home-profile-ball-fb">' + esc(initials) + '</span>';
       return '<a class="home-profile-ball pressable" href="' + esc(c.profileUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(c.name) + '">' + ball +
         '<span>' + esc(c.name) + '</span></a>';
-    }).join('') + '</div>';
+    }).join('') + '</div><button type="button" class="balls-arrow balls-arrow--next" aria-label="Ver mais perfis" onclick="this.parentElement.querySelector(\'.home-profile-balls\').scrollBy({left:420,behavior:\'smooth\'})">›</button></div>';
   }
   function profileCards(media, platform) {
     return (media.channels || []).filter(function (c) { return c.platform === platform; })
@@ -1340,6 +1340,18 @@
     } else {
       newsBlock += '<div class="news-feed">';
       topNews.forEach(function (item, i) { newsBlock += newsCardHtml(item, i === 0); });
+      /* PC (Zé, 2026-12-22): completa a grade com mais notícias
+         (só aparecem >=1101px; mobile mantém as 5) */
+      var seenPc = {};
+      topNews.forEach(function (n) { seenPc[(n.sourceUrl || '') + '|' + (n.headline || '')] = true; });
+      var pcExtra = 0;
+      news.forEach(function (item) {
+        var k = (item.sourceUrl || '') + '|' + (item.headline || '');
+        if (pcExtra < 8 && !seenPc[k]) {
+          seenPc[k] = true; pcExtra++;
+          newsBlock += newsCardHtml(item, false).replace('news-row reveal', 'news-row reveal news-pc-extra');
+        }
+      });
       newsBlock += '</div>';
     }
     sectionBlocks.push(newsBlock + '</section>');
