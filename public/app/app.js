@@ -785,6 +785,7 @@
     tema: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     admin: '<path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M12 8v5M9.5 10.5h5"/>',
     gol: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2 14.6 10v3.1L12 15l-2.6-1.9V10z"/>',
+    erro: '<circle cx="12" cy="13" r="7"/><path d="M12 6V3M8.5 4.5 6 2.5M15.5 4.5 18 2.5M5.5 13H2.5M21.5 13h-3M6.5 18.5 4 21M17.5 18.5 20 21M12 10v6"/>',
     sair: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/>'
   };
   function drawerItem(action, icon, title, sub, extraCls) {
@@ -811,6 +812,7 @@
       drawerItem('comunidade', 'comunidade', 'Comunidade', 'A conversa da torcida dentro do app') +
       drawerItem('notificacoes', 'notificacoes', 'Notificações', 'Alertas de gol e de jogo') +
       drawerItem('ajuda', 'ajuda', 'Ajuda', 'Como o app funciona') +
+      drawerItem('relatar-erro', 'erro', 'Relatar erro do app', 'Algo não funcionou? Conta pra gente') +
       drawerItem('termos', 'termos', 'Termos e privacidade', 'Uso, dados e fontes') +
       '<hr class="drawer-sep">' +
       '<button type="button" class="drawer-item" data-drawer="tema">' +
@@ -821,7 +823,8 @@
       '</small></span><span class="drawer-item-chev" aria-hidden="true">›</span></button>' +
       drawerItem('gol', 'gol', 'Comemoração de gol', 'Testar confetes e som de estádio') +
       (state.isAdmin
-        ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno')
+        ? drawerItem('admin', 'admin', 'Área do Admin', 'Painel interno') +
+          drawerItem('painel-comunidade', 'comunidade', 'Painel do administrador', 'Denúncias, erros e punições da Comunidade')
         : '') +
       '<hr class="drawer-sep">' +
       drawerItem('sair', 'sair', 'Sair', '', ' drawer-item--logout') +
@@ -1158,6 +1161,17 @@
         } else {
           window.location.hash = '#/mais/admin';
         }
+      }
+      else if (action === 'relatar-erro') {
+        closeDrawer();
+        if (App.communityActions) App.communityActions.reportError();
+      }
+      else if (action === 'painel-comunidade') {
+        if (!state.isAdmin) return;
+        closeDrawer();
+        if (App.communityActions) App.communityActions.openAdminPanel();
+        else window.location.hash = '#/comunidade/admin';
+        App.showScreen('comunidade');
       }
       else if (action === 'gol') { closeDrawer(); App.celebrateGoal(); }
       else if (action === 'assinatura') renderDrawer('assinatura');
