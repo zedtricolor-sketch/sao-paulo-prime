@@ -1378,3 +1378,15 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
   .last-result-score .fh-crest{width:20px;height:20px}
   .last-result-score .fh-team{gap:4px}
 }
+
+/* v91: sem buraco nas secoes da Home (2026-12-22). Cotia/Feminino/
+   Politica: destaque largo + 4 cards = grade 2 colunas cheia no
+   celular, tablet e PC (antes destaque + 3 deixava celula vazia;
+   no PC a grade interna de 4 colunas dentro de secao estreita
+   tambem deixava buraco). Com menos itens no seed, o ultimo
+   estica e fecha a linha. */
+.home-universe .home-preview-grid{grid-template-columns:1fr 1fr}
+.home-universe .home-preview-card--feat{grid-column:1/-1}
+.home-universe .home-preview-grid[data-count="2"] .home-preview-card:last-child,
+.home-universe .home-preview-grid[data-count="4"] .home-preview-card:last-child{grid-column:1/-1}
+@media(min-width:1101px){.home-universe .home-preview-grid{grid-template-columns:1fr 1fr}.home-universe .home-preview-card--feat{grid-column:1/-1}}
