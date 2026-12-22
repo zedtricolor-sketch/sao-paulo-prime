@@ -424,3 +424,38 @@
   .mais-menu-btn:active,
   .mais-tricolor-card:active { transform: none; }
 }
+
+/* ---------- Área do administrador (v96) ---------- */
+#screen-mais .admin-head h2 { margin-bottom: 6px; }
+#screen-mais .admin-filete {
+  display: block; height: 4px; border-radius: 2px; margin: 0 0 14px;
+  background: linear-gradient(90deg, var(--mais-red) 0 38%, #e8e2d4 38% 62%, #161616 62% 100%);
+}
+#screen-mais .admin-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+#screen-mais .admin-shortcut {
+  text-align: left; cursor: pointer; font-family: var(--mais-font);
+  background: var(--mais-surface); color: var(--mais-text);
+  border: 1px solid var(--mais-border); border-radius: var(--mais-radius);
+  padding: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.07);
+  display: flex; flex-direction: column; gap: 4px;
+}
+#screen-mais .admin-shortcut strong { font-size: .98rem; font-weight: 800; }
+#screen-mais .admin-shortcut span { font-size: .82rem; color: var(--mais-muted); }
+#screen-mais .admin-stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px;
+}
+#screen-mais .admin-stat {
+  background: var(--mais-surface-2); border-radius: 12px; padding: 12px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+#screen-mais .admin-stat strong {
+  font-family: var(--mais-font); font-size: 1.5rem; font-weight: 800;
+  color: var(--mais-red); line-height: 1.1;
+}
+#screen-mais .admin-stat span { font-size: .8rem; color: var(--mais-muted); }
+@media (min-width: 768px) {
+  #screen-mais .admin-grid { grid-template-columns: repeat(4, 1fr); }
+  #screen-mais .admin-stats { grid-template-columns: repeat(5, 1fr); }
+}
