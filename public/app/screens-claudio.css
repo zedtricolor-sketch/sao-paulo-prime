@@ -1,0 +1,55 @@
+/* FanHub — onboarding, lembrete do ritual, resumo do dia (2026-12-22)
+   Tokens do app (claro padrão / escuro), 3D num nível só. */
+.fh-onb{position:fixed;inset:0;z-index:1200;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(10,10,12,.45);padding:16px;box-sizing:border-box}
+@media(min-width:720px){.fh-onb{align-items:center}}
+.fh-onb-card{background:var(--surface-1);color:var(--text);border:1px solid var(--line);
+  border-radius:var(--r-xl);box-shadow:0 18px 44px rgba(0,0,0,.28);
+  padding:24px 22px;max-width:440px;width:100%;box-sizing:border-box}
+.fh-onb-eyebrow{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--red-text)}
+.fh-onb-card h2{font-family:var(--font-display);font-size:26px;margin:0 0 8px}
+.fh-onb-sub{color:var(--text-2);line-height:1.55;margin:0 0 12px}
+.fh-onb-first{line-height:1.55;margin:0 0 18px}
+.fh-onb-go{display:block;width:100%;min-height:52px;border:0;border-radius:14px;cursor:pointer;
+  background:var(--red-cta);color:#fff;font-weight:800;font-size:16px}
+.fh-onb-go:active{transform:scale(.98)}
+.fh-onb-skip{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:transparent;
+  color:var(--text-2);font-weight:700;font-size:15px;cursor:pointer}
+
+.fh-remind{position:fixed;left:12px;right:12px;z-index:1100;
+  bottom:calc(var(--nav-h,64px) + var(--sab,0px) + 12px);
+  display:flex;align-items:center;gap:10px;padding:12px 14px;box-sizing:border-box;
+  background:var(--surface-1);color:var(--text);border:1px solid var(--line);
+  border-radius:var(--r-lg);box-shadow:0 12px 32px rgba(0,0,0,.24)}
+@media(min-width:720px){.fh-remind{left:auto;right:24px;max-width:460px}}
+.fh-remind p{flex:1;margin:0;font-size:14px;line-height:1.45}
+.fh-remind-go{border:0;border-radius:10px;background:var(--red-cta);color:#fff;
+  font-weight:800;font-size:14px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.fh-remind-x{border:0;background:transparent;color:var(--text-2);font-size:20px;
+  line-height:1;cursor:pointer;padding:6px}
+
+.fh-resumo{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--elev-1,0 6px 18px rgba(0,0,0,.18));padding:18px;margin:14px 0}
+.fh-resumo-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.fh-resumo-head h2{font-family:var(--font-display);font-size:20px;margin:0}
+.fh-resumo-head span{font-size:12.5px;font-weight:700;color:var(--red-text);white-space:nowrap}
+.fh-resumo-posjogo{margin:8px 0;padding:10px 12px;border-radius:var(--r-md);
+  background:var(--red-soft);line-height:1.5}
+.fh-resumo-list{margin:6px 0 0;padding:0;list-style:none;counter-reset:fhres}
+.fh-resumo-list li{counter-increment:fhres;border-top:1px solid var(--line)}
+.fh-resumo-list li:first-child{border-top:0}
+.fh-resumo-list a{display:block;padding:12px 0 12px 34px;position:relative;
+  color:var(--text);text-decoration:none}
+.fh-resumo-list a::before{content:counter(fhres);position:absolute;left:0;top:12px;
+  width:24px;height:24px;border-radius:50%;background:var(--red-cta);color:#fff;
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fh-resumo-list b{display:block;font-size:15.5px;line-height:1.4}
+.fh-resumo-list span{display:block;color:var(--text-2);font-size:14px;line-height:1.5;margin-top:3px}
+.fh-resumo-list small{display:block;color:var(--text-3);font-size:12.5px;margin-top:4px;font-weight:700}
+
+.fh-exit{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.fh-exit p{margin:0 0 10px;line-height:1.5}
+.fh-exit-opts{display:flex;flex-wrap:wrap;gap:8px}
+.fh-exit-opts button{border:1px solid var(--line);background:var(--surface-2,var(--bg));
+  color:var(--text);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.fh-exit-opts button:active{transform:scale(.97)}
