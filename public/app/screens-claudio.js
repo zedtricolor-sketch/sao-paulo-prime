@@ -142,12 +142,18 @@ function spNow(){
 function resumoItems(seed){
   var news=(seed&&Array.isArray(seed.news))?seed.news.slice():[];
   news.sort(function(a,b){return String(b.publishedAt||'').localeCompare(String(a.publishedAt||''));});
-  var seen={},items=[];
-  for(var i=0;i<news.length&&items.length<5;i++){
-    var n=news[i];if(!n.headline)continue;
+  var seen={},used={},items=[];
+  function key(n){return String(n.sourceUrl||'')+'|'+String(n.headline||'');}
+  for(var i=0;i<news.length&&items.length<10;i++){
+    var n=news[i];if(!n.headline||used[key(n)])continue;
     var src=n.sourceName||'';
     if(seen[src]>=2)continue; /* variedade de fontes, sem dedupe por assunto */
-    seen[src]=(seen[src]||0)+1;items.push(n);
+    seen[src]=(seen[src]||0)+1;used[key(n)]=1;items.push(n);
+  }
+  /* faltou variedade: completa com as mais recentes, sem repetir a materia */
+  for(var j=0;j<news.length&&items.length<10;j++){
+    var m=news[j];if(!m.headline||used[key(m)])continue;
+    used[key(m)]=1;items.push(m);
   }
   return items;
 }
@@ -201,7 +207,7 @@ function maybeResumo(seed){
   seal=document.createElement('div');
   seal.className='fh-resumo-selo';
   seal.innerHTML='<button type="button" class="fh-resumo-selo-main" aria-haspopup="dialog">'
-    +'Resumo de notícias do dia <span aria-hidden="true">⌄</span></button>'
+    +'Resumo de notícias do dia <svg class="fh-chev-down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>'
     +'<button type="button" class="fh-resumo-selo-x" aria-label="Fechar resumo de hoje">×</button>';
   home.appendChild(seal);
   seal.querySelector('.fh-resumo-selo-main').addEventListener('click',function(){openResumoPopup(seed);});
