@@ -415,7 +415,7 @@ function openNotas(){
   var body='';
   if(!last||last.homeScore==null)body='<p class="hab-note">As notas abrem depois do próximo jogo do Tricolor.</p>';
   else{
-   body='<p class="hab-match"><b class="fh-match">'+App.crests.teamHtml(last.homeTeam)+' '+last.homeScore+' × '+last.awayScore+' '+App.crests.teamHtml(last.awayTeam)+'</b></p>'
+   body='<p class="hab-match"><b class="fh-match">'+App.crests.teamHtml(last.homeTeam)+' '+last.homeScore+' × '+last.awayScore+' '+App.crests.teamHtmlRight(last.awayTeam)+'</b></p>'
     +'<p class="hab-note">Nota de 0 a 10 por jogador. Vale 5 pts avaliando pelo menos 5 jogadores, uma vez por jogo, até o apito do próximo jogo.</p>'
     +'<div class="hab-ratings rit-ratings">'+all.slice(0,18).map(function(p){
       var v=ratings[p.name];
