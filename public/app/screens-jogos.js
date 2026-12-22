@@ -589,7 +589,7 @@
         var h = data.stats.home;
         var a = data.stats.away;
         html += '<h4>Comparativo</h4><div class="jogos-compare">' +
-          '<p class="muted small jogos-compare-teams"><span>' + App.crests.teamHtml(data.home, 'fh-crest fh-crest--sm') + '</span><span>' + App.crests.teamHtml(data.away, 'fh-crest fh-crest--sm') + '</span></p>';
+          '<p class="muted small jogos-compare-teams"><span>' + App.crests.teamHtml(data.home, 'fh-crest fh-crest--sm') + '</span><span>' + App.crests.teamHtmlRight(data.away, 'fh-crest fh-crest--sm') + '</span></p>';
         html += statBarHtml('Posse de bola', h.possessionPct != null ? h.possessionPct + '%' : '—', a.possessionPct != null ? a.possessionPct + '%' : '—', data.home, data.away, true);
         html += statBarHtml('Chutes', h.totalShots, a.totalShots, data.home, data.away);
         html += statBarHtml('Chutes no alvo', h.shotsOnTarget, a.shotsOnTarget, data.home, data.away);
