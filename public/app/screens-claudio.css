@@ -34,8 +34,9 @@
   background:var(--red-cta,#d92323);color:#fff;border-radius:999px;
   box-shadow:0 8px 22px rgba(0,0,0,.28);white-space:nowrap}
 .fh-resumo-selo-main{border:0;background:transparent;color:#fff;cursor:pointer;
-  font-weight:800;font-size:13.5px;padding:9px 4px 9px 16px;min-height:36px}
-.fh-resumo-selo-main span{display:inline-block;font-size:15px;line-height:1}
+  font-weight:800;font-size:13.5px;padding:9px 4px 9px 16px;min-height:36px;
+  display:inline-flex;align-items:center;gap:6px}
+.fh-resumo-selo-main .fh-chev-down{display:block;flex:none}
 .fh-resumo-selo-x{border:0;background:transparent;color:rgba(255,255,255,.85);
   cursor:pointer;font-size:16px;line-height:1;padding:8px 12px 8px 6px;min-height:36px}
 .fh-resumo-pop{position:fixed;inset:0;z-index:1250;display:flex;align-items:flex-end;
