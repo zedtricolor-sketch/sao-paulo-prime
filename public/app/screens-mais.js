@@ -421,15 +421,94 @@
       '<div data-youtube-embed></div>';
   }
 
-  function adminViewHtml(admin) {
-    return backButton() + '<h2>Área do admin</h2><div data-notice></div>' +
-      '<div class="card">' +
-      '<p class="small muted">Conteúdo do app:</p>' +
-      '<p>Notícias: <strong>' + esc(admin.newsCount != null ? admin.newsCount : '—') + '</strong> · ' +
-      'Jogos: <strong>' + esc(admin.fixtureCount != null ? admin.fixtureCount : '—') + '</strong> · ' +
-      'Jogadores: <strong>' + esc(admin.playerCount != null ? admin.playerCount : '—') + '</strong> · ' +
-      'Escalações salvas: <strong>' + esc(admin.lineupCount != null ? admin.lineupCount : '—') + '</strong></p>' +
-      '</div>';
+  /* Painel do administrador (v96): dados reais do seed + atalhos
+     funcionais. Antes lia seed.admin_status, que o refresh nunca
+     gerou — a tela abria só com travessões (relato do Zed). */
+  function adminCount(v) { return Array.isArray(v) ? v.length : 0; }
+  function adminSectionItems(seed, key) {
+    var s = seed && seed.sections && seed.sections[key];
+    return s && Array.isArray(s.items) ? s.items.length : 0;
+  }
+  function adminStat(label, value) {
+    return '<div class="admin-stat"><strong>' + esc(value) + '</strong>' +
+      '<span>' + esc(label) + '</span></div>';
+  }
+  function adminShortcut(route, title, desc) {
+    return '<button type="button" class="admin-shortcut" data-action="mais-route" ' +
+      'data-route="' + esc(route) + '"><strong>' + esc(title) + '</strong>' +
+      '<span>' + esc(desc) + '</span></button>';
+  }
+  function adminViewHtml(seed) {
+    seed = seed || {};
+    var news = Array.isArray(seed.news) ? seed.news : [];
+    var fixtures = seed.fixtures || {};
+    var media = seed.media || {};
+    var next = (seed.home && seed.home.nextMatch) || null;
+    var newest = '';
+    news.forEach(function (n) {
+      if (n && n.publishedAt && n.publishedAt > newest) newest = n.publishedAt;
+    });
+    var nextHtml = next
+      ? '<p><strong>' + esc(next.homeTeam || '') + ' × ' + esc(next.awayTeam || '') +
+        '</strong></p><p class="small muted">' +
+        esc([next.competition, next.dateLabel, next.venue].filter(Boolean).join(' · ')) +
+        (next.timeTbd ? ' · horário a confirmar' : '') + '</p>' +
+        '<p class="small">Centro ao vivo: pronto, estreia neste jogo ' +
+        '(placar e lances entram sozinhos quando a bola rolar).</p>'
+      : '<p class="small muted">Nenhum próximo jogo no conteúdo atual.</p>';
+    return backButton() +
+      '<div class="admin-head"><h2>Área do administrador</h2>' +
+      '<span class="admin-filete" aria-hidden="true"></span></div>' +
+      '<div data-notice></div>' +
+
+      '<section class="mais-hub-group" aria-label="Comunidade">' +
+      '<h3>Comunidade</h3><div class="admin-grid">' +
+      adminShortcut('comunidade/admin', 'Painel da Comunidade',
+        'Denúncias, relatos de erro e punições') +
+      adminShortcut('comunidade/avisos', 'Avisos',
+        'Recados oficiais — só você posta') +
+      adminShortcut('comunidade/resenha', 'Resenha',
+        'A conversa geral da torcida') +
+      adminShortcut('comunidade/sala-do-jogo', 'Sala do jogo',
+        'Abre 12h antes, fecha 24h depois') +
+      '</div></section>' +
+
+      '<section class="mais-hub-group" aria-label="Conteúdo do app">' +
+      '<h3>Conteúdo do app</h3><div class="card">' +
+      '<p class="small muted">Última atualização do conteúdo: <strong>' +
+      esc(fmtDateTime(seed.generated_at) || '—') + '</strong>' +
+      (newest ? ' · notícia mais recente: ' + esc(fmtDateTime(newest)) : '') + '</p>' +
+      '<div class="admin-stats">' +
+      adminStat('notícias', news.length) +
+      adminStat('Crias de Cotia', adminSectionItems(seed, 'cotia')) +
+      adminStat('São Paulo Feminino', adminSectionItems(seed, 'feminino')) +
+      adminStat('Política Tricolor', adminSectionItems(seed, 'politica')) +
+      adminStat('jogos futuros', adminCount(fixtures.upcoming)) +
+      adminStat('resultados', adminCount(fixtures.results)) +
+      adminStat('jogadores no elenco', adminCount(seed.players)) +
+      adminStat('vídeos no app', adminCount(media.videos)) +
+      adminStat('posts do Instagram', adminCount(media.instagramPosts)) +
+      adminStat('posts do X', adminCount(media.xPosts)) +
+      '</div></div></section>' +
+
+      '<section class="mais-hub-group" aria-label="Próximo jogo">' +
+      '<h3>Próximo jogo</h3><div class="card">' + nextHtml + '</div></section>' +
+
+      '<section class="mais-hub-group" aria-label="Atalhos">' +
+      '<h3>Atalhos</h3><div class="admin-grid">' +
+      adminShortcut('noticias', 'Notícias', 'Como o torcedor vê') +
+      adminShortcut('jogos', 'Jogos e tabela', 'Calendário e classificação') +
+      adminShortcut('escalacao', 'Escalação', 'Monte seu time') +
+      adminShortcut('comunidade/regras', 'Regras e pontuação',
+        'Bolão, check-in e escalação') +
+      '</div></section>' +
+
+      '<section class="mais-hub-group" aria-label="Aguardando etapa servidor">' +
+      '<h3>Aguardando etapa servidor</h3><div class="card">' +
+      '<p class="small muted">Assinantes e usuários reais, moderação entre ' +
+      'aparelhos e pagamentos entram quando ligarmos o servidor ' +
+      '(sessão guiada: SQL + imagens). Até lá, nada aqui é inventado.</p>' +
+      '</div></section>';
   }
 
   /* Hook do renderizador do YouTube (screens-setoristas.js).
@@ -523,7 +602,7 @@
             'Esta área é só para administradores.</div>';
           return;
         }
-        el.innerHTML = adminViewHtml((seed && seed.admin_status) || {});
+        el.innerHTML = adminViewHtml(seed);
         return;
       }
       el.innerHTML = hubHtml(ctx);
