@@ -194,7 +194,7 @@
       /* ---- Avaliação pós-jogo ---- */
       html += '<section class="hab-card" id="hab-notas"><h3>⭐ Notas da torcida</h3>';
       if (last) {
-        html += '<p class="hab-match"><b class="fh-match">' + App.crests.teamHtml(last.homeTeam) + ' ' + last.homeScore + ' × ' + last.awayScore + ' ' + App.crests.teamHtml(last.awayTeam) + '</b><br>' +
+        html += '<p class="hab-match"><b class="fh-match">' + App.crests.teamHtml(last.homeTeam) + ' ' + last.homeScore + ' × ' + last.awayScore + ' ' + App.crests.teamHtmlRight(last.awayTeam) + '</b><br>' +
           esc(last.competition || '') + ' · ' + esc(fmtDate(last.startsAt)) + '</p>' +
           '<p class="hab-note">Nota de 0 a 10 por jogador, em 30 segundos. É a nota da torcida — não é estatística oficial.</p>' +
           '<div class="hab-ratings">' + allPlayers.slice(0, 18).map(function (p) {
