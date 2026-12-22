@@ -1207,9 +1207,10 @@
 
   /* ---------- 10d. Comemoração de gol (rodada visual 2) ----------
      Santo Paulo animado (mesmo asset do splash) pulando, confetes
-     tricolores e som no vídeo: voz do Santo Paulo na frente, guitarra
-     elétrica real (domínio público, Wikimedia Commons) e torcida
-     abaixo. Reserva sem vídeo: só torcida sintetizada. Disparo real (gol ao vivo) é
+     tricolores e som no vídeo: grito original do Santo Paulo na
+     frente, guitarra elétrica real (domínio público, Wikimedia
+     Commons) logo abaixo e torcida ao fundo (restaurado 2026-12-22
+     a pedido do Zed; sem voz TTS, sem corneta). Reserva sem vídeo: só torcida sintetizada. Disparo real (gol ao vivo) é
      outra frente; aqui fica App.celebrateGoal() + teste no menu
      hambúrguer ("Comemoração de gol"). */
   var goalPlaying = false;
@@ -1289,7 +1290,7 @@
         '<img src="/app/images/santo-gol-poster.webp" alt="">' :
         '<video autoplay playsinline preload="auto" aria-hidden="true" ' +
         'oncanplay="this.classList.add(\'is-ready\')" onerror="this.remove()">' +
-        '<source src="/app/images/santo-gol.webm?v=20261222-guitarra" type="video/webm"></video>') +
+        '<source src="/app/images/santo-gol.webm?v=20261222-grito-original" type="video/webm"></video>') +
       '</div>' +
       '<div class="goal-word">GOOOL!</div>' +
       '<div class="goal-sub">DO SÃO PAULO!</div>' +
@@ -1301,8 +1302,8 @@
     }
     overlay.addEventListener('click', done);
     document.body.appendChild(overlay);
-    /* Som embutido no vídeo: voz do Santo Paulo na frente, guitarra +
-       grito da torcida um pouco abaixo, os três em sintonia. Se o
+    /* Som embutido no vídeo: grito original do Santo Paulo na frente,
+       guitarra + torcida um pouco abaixo, os três em sintonia. Se o
        navegador bloquear som sem gesto, toca mudo e usa o som
        sintetizado como reserva. */
     var gv = overlay.querySelector('video');
