@@ -913,9 +913,10 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
 }
 .home-next-chevron {
   flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(0,0,0,.34); font-size: 22px; line-height: 1;
+  background: rgba(0,0,0,.34); line-height: 1;
   transition: transform 320ms cubic-bezier(.05,.7,.1,1);
 }
+.home-next-chevron .fh-chev-down { display: block; width: 17px; height: 17px; }
 .home-next-toggle.is-open .home-next-chevron { transform: rotate(180deg); }
 .home-upcoming-panel {
   max-height: 0; opacity: 0; overflow: hidden; visibility: hidden;
