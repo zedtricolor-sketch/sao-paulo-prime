@@ -171,7 +171,7 @@
       results.forEach(function (f) {
         html += '<div class="card mais-fixture"><strong class="fh-match">' + App.crests.teamHtml(f.homeTeam) + ' ' +
           (f.homeScore == null ? '–' : f.homeScore) + ' x ' +
-          (f.awayScore == null ? '–' : f.awayScore) + ' ' + App.crests.teamHtml(f.awayTeam) + '</strong>' +
+          (f.awayScore == null ? '–' : f.awayScore) + ' ' + App.crests.teamHtmlRight(f.awayTeam) + '</strong>' +
           '<span class="muted small">' + esc(f.competition || '') +
           (f.startsAt ? ' · ' + fmtDate(f.startsAt) : '') + ' · encerrado</span></div>';
       });
