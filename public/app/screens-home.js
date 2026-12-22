@@ -631,7 +631,8 @@
     if (!items.length) {
       body = calloutHtml({ gotoName: route, variant: 'plain', icon: 'SP', title: title, text: subtitle });
     } else {
-      body = '<div class="home-preview-grid">' + items.slice(0, 4).map(function (item, idx) {
+      var shown = items.slice(0, 5);
+      body = '<div class="home-preview-grid" data-count="' + shown.length + '">' + shown.map(function (item, idx) {
         var img = pick(item, 'imageUrl', 'image_url');
         var url = pick(item, 'sourceUrl', 'source_url');
         var media = '<span class="home-preview-media' + (isUsableImg(img) ? '' : ' show-fallback') +
@@ -1274,6 +1275,14 @@
     var results = (seed && seed.fixtures && Array.isArray(seed.fixtures.results)) ? seed.fixtures.results : [];
     var topNews = (home && Array.isArray(home.topNews) && home.topNews.length)
       ? home.topNews.slice(0, 5) : news.slice(0, 5);
+    if (topNews.length < 5) {
+      var seenNews = {};
+      topNews.forEach(function (n) { seenNews[(n.sourceUrl || '') + '|' + (n.headline || '')] = true; });
+      news.forEach(function (n) {
+        var k = (n.sourceUrl || '') + '|' + (n.headline || '');
+        if (topNews.length < 5 && !seenNews[k]) { seenNews[k] = true; topNews.push(n); }
+      });
+    }
     var sections = (seed && seed.sections) || {};
     var updatedIso = seed.generated_at || (home.status && home.status.asOf) || null;
     var updatedLine = updatedIso
@@ -1393,7 +1402,7 @@
         .forEach(function (p) { picks.push(p); });
     });
     var elencoBody = '<a class="home-squad-preview reveal pressable" href="#/elenco" data-goto="elenco">' +
-      '<span class="home-squad-faces">' + picks.slice(0, 8).map(function (p) {
+      '<span class="home-squad-faces">' + picks.slice(0, picks.length >= 8 ? 8 : 4).map(function (p) {
         return '<span class="home-squad-player"><img src="' + esc(p.photoUrl) + '" alt="" loading="lazy" ' +
           'decoding="async" width="96" height="96" onerror="this.remove()">' +
           '<strong>' + esc(p.name) + '</strong><small>' + esc(posLabel[p.positionGroup] || '') +
