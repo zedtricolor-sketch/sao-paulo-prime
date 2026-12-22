@@ -127,9 +127,10 @@ function showReminder(r,mk,close){
 /* ---------- 3) Resumo de notícias do dia: selo flutuante + popup ----------
    Pedido do Zed (2026-12-22): nada de card na Home empurrando as
    notícias. Selo vermelho flutuante sobreposto entre o topo e o
-   primeiro card, só depois das 19h (America/Sao_Paulo), com x
-   discreto que dispensa naquele dia. Admin vê prévia a qualquer
-   hora para analisar (regra do torcedor não muda). */
+   primeiro card, só na janela 19h–07h (America/Sao_Paulo) para
+   TODOS, inclusive admin (pedido do Zed 2026-12-22: de dia não
+   aparece nem para ele), com x discreto que dispensa naquela
+   janela/noite. Surge e some sozinho (tick de 1 min). */
 function spNow(){
   try{
     var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',
@@ -198,9 +199,13 @@ function maybeResumo(seed){
   var old=home&&home.querySelector('.fh-resumo');if(old)old.remove(); /* card antigo fora */
   if(!home||home.hidden)return;
   var now=spNow();
-  var admin=!!(App.data.isAdmin&&App.data.isAdmin());
+  var inWindow=now.hour>=19||now.hour<7;
+  /* chave da noite: depois da meia-noite continua a janela que
+     abriu às 19h do dia anterior (dispensar vale a noite toda) */
+  var winKey=now.date;
+  if(now.hour<7){var d=new Date(now.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-1);winKey=d.toISOString().slice(0,10);}
   var dismissed=lsGet(userKey('spp-resumo-dismissed-v1'));
-  var show=!resumoHiddenSession&&(admin||now.hour>=19)&&!(dismissed&&dismissed.date===now.date);
+  var show=inWindow&&!(dismissed&&dismissed.date===winKey);
   var seal=home.querySelector('.fh-resumo-selo');
   if(!show||!resumoItems(seed).length){if(seal)seal.remove();return;}
   if(seal)return;
@@ -213,7 +218,7 @@ function maybeResumo(seed){
   seal.querySelector('.fh-resumo-selo-main').addEventListener('click',function(){openResumoPopup(seed);});
   seal.querySelector('.fh-resumo-selo-x').addEventListener('click',function(){
     resumoHiddenSession=true;
-    if(!admin)lsSet(userKey('spp-resumo-dismissed-v1'),{date:now.date});
+    lsSet(userKey('spp-resumo-dismissed-v1'),{date:winKey});
     seal.remove();
   });
 }
