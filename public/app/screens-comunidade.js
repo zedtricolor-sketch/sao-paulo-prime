@@ -235,6 +235,78 @@ function countdownText(){
  return fmtCountdown(j.state==='locked'?j.w.open:j.w.close);}
 function matchName(){return match?match.homeTeam+' x '+match.awayTeam:'Próximo jogo';}
 function matchHtml(){return match?App.crests.matchHtml(match.homeTeam,match.awayTeam,'x','fh-crest fh-crest--sm'):esc(matchName());}
+/* ---------- selo do jogo (Zed, 2026-12-22) ----------
+   Barra FINA colada ao topo da Sala do jogo, menor possível,
+   sem competir com o chat: escudos pequenos nas pontas do
+   placar compacto e lances (gol/cartões) em selinhos com
+   minuto+nome rolando ao lado. Dados da MESMA fonte do centro
+   ao vivo (live_match/live_events) — zero cota nova. Sem jogo
+   ao vivo: confronto + data, sem placar inventado. */
+var seloTimer=null,seloData=null,seloSig='';
+function teamShort(n){if(!n)return'???';if(/são paulo/i.test(n))return'SPFC';
+ return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z ]/g,'').replace(/ /g,'').slice(0,3).toUpperCase();}
+function seloChip(ev){
+ var icon=ev.type==='goal'?'<span class="chat-selo-ball" aria-hidden="true">⚽</span>'
+  :'<span class="chat-selo-card'+(/red/i.test(ev.detail||'')?' is-red':'')+'" aria-hidden="true"></span>';
+ var min=ev.minute!=null?ev.minute+(ev.minute_extra?'+'+ev.minute_extra:'')+"'":'';
+ var name=ev.player_name||'';
+ return '<span class="chat-selo-chip'+(ev.corrected?' is-corrected':'')+'" title="'+esc(ev.text_pt||name)+'">'
+  +icon+'<b>'+esc(min)+'</b>'+esc(name)+'</span>';}
+function seloInner(){
+ var m=seloData&&seloData.m,evs=(seloData&&seloData.events)||[];
+ var home=m?m.home_team:(match&&match.homeTeam),away=m?m.away_team:(match&&match.awayTeam);
+ if(!home||!away)return'';
+ var live=m&&(m.status==='live'||m.status==='halftime');
+ var finished=m&&m.status==='finished';
+ var score=(live||finished)&&m.home_score!=null&&m.away_score!=null
+  ?m.home_score+' × '+m.away_score:'×';
+ var state='';
+ if(live)state='<span class="chat-selo-live"><i></i>'+esc(m.status==='halftime'?'Intervalo':(m.elapsed!=null?m.elapsed+"'":'Ao vivo'))+'</span>';
+ else if(finished)state='<span class="chat-selo-state">Fim</span>';
+ else if(match&&match.startsAt){var d=new Date(match.startsAt);
+  state='<span class="chat-selo-state">'+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})
+   +(match.timeTbd?'':' · '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</span>';}
+ var chips=evs.filter(function(e){return e.type==='goal'||e.type==='card';}).map(seloChip).join('');
+ return '<span class="chat-selo-score">'+App.crests.html(home,'chat-selo-crest')
+  +'<b>'+esc(teamShort(home))+'</b><strong>'+esc(score)+'</strong><b>'+esc(teamShort(away))+'</b>'
+  +App.crests.html(away,'chat-selo-crest')+state+'</span>'
+  +(chips?'<span class="chat-selo-events">'+chips+'</span>':'');}
+function seloHtml(){return '<div class="chat-selo" data-selo aria-label="Placar e lances do jogo">'+seloInner()+'</div>';}
+function seloPaint(el){var n=el.querySelector('[data-selo]');if(!n)return;
+ var html=seloInner();if(html!==seloSig){seloSig=html;n.innerHTML=html;
+  var ev=n.querySelector('.chat-selo-events');if(ev)ev.scrollLeft=ev.scrollWidth;}}
+function seloFetch(el){
+ if(!App.data||!App.data.supa)return;
+ var client;try{client=App.data.supa();}catch(e){return;}
+ client.from('live_match').select('*').order('kickoff_at',{ascending:false}).limit(1)
+ .then(function(res){
+  if(res.error||!res.data||!res.data.length)return;
+  var m=res.data[0],kick=m.kickoff_at?new Date(m.kickoff_at).getTime():NaN;
+  var seedKick=match&&match.startsAt?new Date(match.startsAt).getTime():NaN;
+  var live=m.status==='live'||m.status==='halftime';
+  var finRecent=m.status==='finished'&&!isNaN(kick)&&Date.now()-kick<6*36e5;
+  var sameGame=!isNaN(kick)&&!isNaN(seedKick)&&Math.abs(kick-seedKick)<48*36e5;
+  if(!live&&!finRecent&&!sameGame)return; /* linha de outro jogo não entra */
+  if(m.status==='scheduled'&&!live){seloData=null;seloPaint(el);return;}
+  client.from('live_events').select('*').eq('live_match_id',m.id)
+   .order('minute',{ascending:true}).order('minute_extra',{ascending:true})
+   .order('created_at',{ascending:true})
+   .then(function(evRes){seloData={m:m,events:(!evRes.error&&Array.isArray(evRes.data))?evRes.data:[]};
+    seloPaint(el);}).catch(function(){seloData={m:m,events:[]};seloPaint(el);});
+ }).catch(function(){});}
+function startSelo(el,r){
+ if(seloTimer){clearInterval(seloTimer);seloTimer=null;}
+ if(!r.jogo)return;
+ seloSig='';seloPaint(el);seloFetch(el);
+ /* Atualiza só com a sala aberta e visível, e só perto/durante o
+    jogo — leitura leve da mesma tabela, sem cota nova da API. */
+ seloTimer=setInterval(function(){
+  if(!el.isConnected||document.hidden||view.room!==r.id||view.mode!=='chat')return;
+  var m=seloData&&seloData.m;
+  var near=match&&match.startsAt&&Math.abs(Date.now()-new Date(match.startsAt).getTime())<3*36e5;
+  if((m&&(m.status==='live'||m.status==='halftime'))||near)seloFetch(el);
+ },25000);}
+
 
 /* ---------- ações ---------- */
 function pushMsg(roomId,msg){
@@ -425,8 +497,8 @@ function msgHtml(m,r){
   var total=m.poll.options.reduce(function(a,o){return a+o.votes;},0);
   body='<div class="chat-poll"><strong>📊 '+esc(m.poll.q)+'</strong>'+m.poll.options.map(function(o,i){
    var pct=total?Math.round(o.votes/total*100):0;
-   return'<button type="button" class="chat-poll-opt'+(m.poll.myVote===i?' voted':'')+'" data-vote="'+m.id+':'+i+'"><span>'+esc(o.t)+'</span><b>'+pct+'%</b><i style="width:'+pct+'%"></i></button>';}).join('')
-   +'<small>'+total+' voto(s)</small></div>';}
+   return'<button type="button" class="chat-poll-opt'+(m.poll.myVote===i?' voted':'')+'" data-vote="'+m.id+':'+i+'"'+(m.poll.closed?' disabled':'')+'><span>'+(m.poll.myVote===i?'✓ ':'')+esc(o.t)+'</span><b>'+pct+'%</b><i style="width:'+pct+'%"></i></button>';}).join('')
+   +'<small>'+(m.poll.closed?'Enquete encerrada · ':'')+total+(total===1?' voto':' votos')+'</small></div>';}
  else if(m.kind==='lineup')body=(m.image?'<button type="button" class="chat-photo chat-photo--lineup" data-photo="'+m.id+'"><img src="'+m.image+'" alt="Imagem da escalação compartilhada"></button>':'')+'<div class="chat-lineup"><strong>📋 Minha escalação</strong><span>'+esc(m.text||'')+'</span></div>';
  else{var urlM=(m.text||'').match(/https?:\/\/[^\s]+/);
   body='<div>'+linkify(m.text||'')+'</div>';
@@ -455,6 +527,7 @@ function menuHtml(m){
  return '<div class="chat-pop"><div class="chat-pop-react">'+opts+'</div>'
   +'<button type="button" data-act="quote" data-id="'+m.id+'">↩️ Responder</button>'
   +(isAdmin()?'<button type="button" data-act="pin" data-id="'+m.id+'">📌 Fixar</button>':'')
+  +(m.kind==='poll'&&m.poll&&!m.poll.closed&&(m.mine||isAdmin())?'<button type="button" data-act="poll-close" data-id="'+m.id+'">📊 Encerrar enquete</button>':'')
   +((m.mine||isAdmin())&&!m.deleted?'<button type="button" data-act="delete" data-id="'+m.id+'">🗑️ Apagar</button>':'')
   +(!m.mine?'<button type="button" data-act="report" data-id="'+m.id+'">🚩 Denunciar ao administrador</button>'
    +'<button type="button" data-act="block" data-id="'+m.id+'">🚫 Bloquear '+esc(m.author)+'</button>':'')
@@ -520,11 +593,14 @@ function paintChat(el){
  if(!msgs.length)html='<div class="chat-empty">Nenhuma mensagem aqui ainda.<br>Seja o primeiro a falar! 🇾🇪</div>';
  var pinned=room(r.id).messages.filter(function(m){return m.id===room(r.id).pinnedId;})[0];
  var hooks='';
+ if(r.id==='resenha'){
+  hooks='<div class="chat-hooks"><button type="button" data-hook="enquete">📊 Enquete rápida</button></div>';}
  if(r.jogo||r.campeonato){
   hooks='<div class="chat-hooks">'
    +'<button type="button" data-hook="palpite">🎯 Palpite</button>'
    +'<button type="button" data-hook="time">⚽ Monte seu time</button>'
    +'<button type="button" data-hook="tabela">🏆 Tabela/Jogos</button>'
+   +'<button type="button" data-hook="enquete">📊 Enquete rápida</button>'
    +(r.jogo?'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>'
            +'<button type="button" class="chat-santo-btn" data-hook="santo">🎉 Santo Paulo <b>'+DB.santo+'</b></button>'
           :'<button type="button" data-hook="share-xi">📋 Compartilhar escalação</button>')
@@ -537,6 +613,7 @@ function paintChat(el){
   +'<small>'+(r.jogo?matchHtml()+(j.state==='locked'?' · 🔒 Abre em <b data-cd>'+countdownText()+'</b>':j.state==='closed'?' · 🔒 Encerrada':' · 🟢 Aberta · fecha em <b data-cd>'+countdownText()+'</b>'):esc(r.desc))
   +'</small></span></button>'
   +'<button type="button" class="chat-icon-btn chat-head-menu" data-room-menu aria-label="Menu da sala">⋮</button></div>'
+  +(r.jogo?seloHtml():'')
   +(view.panel==='search'?'<label class="chat-search chat-search--in">🔍<input type="search" placeholder="Buscar na conversa" value="'+esc(view.search)+'" data-insearch></label>':'')
   +(view.panel==='roommenu'?'<div class="chat-roommenu">'
     +(isAdmin()?'<button type="button" data-slow>'+(room(r.id).slow?'🐢 Slow mode: ligado (10s)':'🐢 Slow mode: desligado')+'</button>':'')
@@ -557,6 +634,7 @@ function paintChat(el){
   +(view.panel==='emoji'?emojiPanelHtml():'')
   +(view.panel==='stickers'?'<div class="chat-panel chat-panel--stickers">'+STICKERS.map(function(s){
      return'<button type="button" data-sticker="'+s.id+'">'+(s.img?'<img src="'+s.img+'" alt="">':'<span>'+s.emoji+'</span>')+'<small>'+esc(s.label)+'</small></button>';}).join('')+'</div>':'')
+  +(view.panel==='pollnew'?pollSheetHtml(r):'')
   +(view.panel==='attach'?'<div class="chat-panel chat-panel--attach">'
      +'<label>🖼️ Foto<input type="file" accept="image/*" data-photo-input hidden></label>'
      +'<label>📷 Câmera<input type="file" accept="image/*" capture="environment" data-photo-input hidden></label>'
@@ -625,6 +703,8 @@ function fitRoomViewport(el){
 }
 function bindChat(el,r,canPost){
  function rerender(){paint(el);}
+ startSelo(el,r);
+ bindPollSheet(el,r,rerender);
  el.querySelector('[data-back]').addEventListener('click',function(){history.back();});
  var ri=el.querySelector('[data-room-info]');
  if(ri)ri.addEventListener('click',function(){location.hash='#/comunidade/'+r.id+'/info';});
@@ -648,6 +728,7 @@ function bindChat(el,r,canPost){
    document.body.classList.remove('chat-open');
    App.goTo('jogos',{jogosComp:comp,jogosTab:comp==='Brasileirão Série A'?'tabela':'jogos'});}
   else if(h==='santo'){DB.santo++;pushMsg(r.id,{kind:'sticker',label:'Santo Paulo comemorando 🎉',img:'/images/santo-paulo.jpg',text:''});save(DB);rerender();}
+  else if(h==='enquete'){if(!canPost)return;view.panel=view.panel==='pollnew'?null:'pollnew';rerender();}
   else if(h==='share-xi'){shareLineup(el,r);}
  });});
  /* v28: flechinha curvada ao lado do balao responde citando (estilo WhatsApp);
@@ -671,6 +752,7 @@ function bindChat(el,r,canPost){
   if(!m)return rerender();
   if(act==='quote')view.quote={author:m.author,text:(m.text||preview(m)).slice(0,120)};
   if(act==='pin'){room(r.id).pinnedId=m.id;save(DB);}
+  if(act==='poll-close'&&m.poll){m.poll.closed=true;save(DB);}
   if(act==='delete'){m.deleted=true;m.text='';m.image=null;if(m.kind==='audio')audioDel(m.id);save(DB);}
   if(act==='report'){rerender();openReportSheet(el,r,m);return;}
   if(act==='block'){rerender();openBlockSheet(el,m.author);return;}
@@ -680,7 +762,7 @@ function bindChat(el,r,canPost){
   save(DB);rerender();});});
  el.querySelectorAll('[data-vote]').forEach(function(b){b.addEventListener('click',function(){
   var p=b.getAttribute('data-vote').split(':'),m=findMsg(r,p[0]),i=parseInt(p[1],10);
-  if(m&&m.poll&&m.poll.myVote!==i){if(m.poll.myVote!=null)m.poll.options[m.poll.myVote].votes--;
+  if(m&&m.poll&&!m.poll.closed&&m.poll.myVote!==i){if(m.poll.myVote!=null)m.poll.options[m.poll.myVote].votes--;
    m.poll.myVote=i;m.poll.options[i].votes++;save(DB);rerender();}});});
  el.querySelectorAll('[data-photo]').forEach(function(b){b.addEventListener('click',function(){
   var m=findMsg(r,b.getAttribute('data-photo'));if(m&&m.image)openPhoto(m.image);});});
@@ -748,10 +830,7 @@ function bindChat(el,r,canPost){
   pushMsg(r.id,{kind:'sticker',label:s.label,img:s.img||null,emoji:s.emoji,text:''});
   view.panel=null;save(DB);rerender();});});
  var pn=el.querySelector('[data-poll-new]');
- if(pn)pn.addEventListener('click',function(){
-  var q=prompt('Pergunta da enquete:');if(!q)return;
-  var opts=prompt('Opções separadas por vírgula (2 a 4):','Sim,Não');if(!opts)return;
-  createPoll(el,r,q,opts.split(',').map(function(x){return x.trim();}).filter(Boolean).slice(0,4));});
+ if(pn)pn.addEventListener('click',function(){view.panel='pollnew';rerender();});
  el.querySelectorAll('[data-photo-input]').forEach(function(inp){
   inp.addEventListener('change',function(){
    var f=inp.files&&inp.files[0];if(!f)return;
@@ -806,6 +885,49 @@ function startRecording(el,r){
   alert('Microfone não liberado. Toque no cadeado da barra do navegador, permita o microfone para este site e tente de novo.');});
 }
 function findMsg(r,id){return room(r.id).messages.filter(function(m){return m.id===id;})[0];}
+/* Enquete rápida (2026-12-22): painel no próprio chat, modelos
+   de um toque p/ Resenha e Sala do jogo, voto com toque e
+   resultado em %. Estado local nesta fase, como o resto da
+   Comunidade. Admin cria como qualquer um; autor/admin encerra. */
+function pollTemplates(r){
+ if(r.jogo)return[
+  {q:'Quem vence o jogo?',o:['São Paulo','Empate',match?match.awayTeam:'Adversário']},
+  {q:'Vai ter gol do Tricolor no 1º tempo?',o:['Sim','Não']},
+  {q:'O craque do jogo vai ser do São Paulo?',o:['Sim','Não']}];
+ return[
+  {q:'Você confia no Tricolor para a temporada?',o:['Confio','Com reforços','Não']},
+  {q:'Qual é o setor mais forte do time hoje?',o:['Defesa','Meio-campo','Ataque']},
+  {q:'A torcida lota o Morumbi no próximo jogo em casa?',o:['Lota','Quase','Não']}];}
+function pollSheetHtml(r){
+ var tpls=pollTemplates(r).map(function(t,i){
+  return '<button type="button" class="chat-poll-tpl" data-poll-tpl="'+i+'">'+esc(t.q)+'</button>';}).join('');
+ return '<div class="chat-panel chat-panel--poll">'
+  +'<strong>📊 Enquete rápida</strong>'
+  +'<div class="chat-poll-tpls">'+tpls+'</div>'
+  +'<input type="text" data-poll-q maxlength="120" placeholder="Pergunta da enquete">'
+  +'<input type="text" data-poll-o maxlength="60" placeholder="Opção 1">'
+  +'<input type="text" data-poll-o maxlength="60" placeholder="Opção 2">'
+  +'<input type="text" data-poll-o maxlength="60" placeholder="Opção 3 (opcional)">'
+  +'<input type="text" data-poll-o maxlength="60" placeholder="Opção 4 (opcional)">'
+  +'<div class="chat-poll-actions"><button type="button" data-poll-cancel>Cancelar</button>'
+  +'<button type="button" class="chat-poll-go" data-poll-go>Criar enquete</button></div></div>';}
+function bindPollSheet(el,r,rerender){
+ var sheet=el.querySelector('.chat-panel--poll');if(!sheet)return;
+ var q=sheet.querySelector('[data-poll-q]'),
+     opts=sheet.querySelectorAll('[data-poll-o]');
+ sheet.querySelectorAll('[data-poll-tpl]').forEach(function(b){
+  b.addEventListener('click',function(){
+   var t=pollTemplates(r)[parseInt(b.getAttribute('data-poll-tpl'),10)];if(!t)return;
+   q.value=t.q;opts.forEach(function(inp,i){inp.value=t.o[i]||'';});q.focus();});});
+ sheet.querySelector('[data-poll-cancel]').addEventListener('click',function(){
+  view.panel=null;rerender();});
+ sheet.querySelector('[data-poll-go]').addEventListener('click',function(){
+  var question=q.value.trim();
+  var options=[];opts.forEach(function(inp){var v=inp.value.trim();if(v)options.push(v);});
+  if(!question){q.focus();return;}
+  if(options.length<2){opts[0].focus();return;}
+  createPoll(el,r,question,options.slice(0,4));});
+ q.focus();}
 function createPoll(el,r,q,options){
  if(!options||options.length<2)return;
  pushMsg(r.id,{kind:'poll',text:q,poll:{q:q,myVote:null,options:options.map(function(t){return{t:t,votes:0};})}});
