@@ -193,7 +193,7 @@
   }
 
   function channelRailHtml(channels, activeKey) {
-    var html = '<div class="spp-yt-channels" role="group" aria-label="Filtrar vídeos por canal">' +
+    var html = '<div class="balls-wrap"><button type="button" class="balls-arrow balls-arrow--prev" aria-label="Voltar canais" onclick="this.parentElement.querySelector(\'.spp-yt-channels\').scrollBy({left:-420,behavior:\'smooth\'})">‹</button><div class="spp-yt-channels" role="group" aria-label="Filtrar vídeos por canal">' +
       '<button type="button" class="spp-yt-channel' + (!activeKey ? ' is-active' : '') + '" ' +
         'data-yt-filter="" aria-pressed="' + (!activeKey ? 'true' : 'false') + '" ' +
         'aria-label="Mostrar vídeos de todos os canais">' +
@@ -207,7 +207,7 @@
         avatarHtml(ch, 'spp-yt-channel-circle') +
         '<span class="spp-yt-channel-name">' + esc(ch.name) + '</span></button>';
     });
-    return html + '</div>';
+    return html + '</div><button type="button" class="balls-arrow balls-arrow--next" aria-label="Ver mais canais" onclick="this.parentElement.querySelector(\'.spp-yt-channels\').scrollBy({left:420,behavior:\'smooth\'})">›</button></div>';
   }
 
   function carouselHtml(list, emptyText) {
