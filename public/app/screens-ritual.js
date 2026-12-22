@@ -545,7 +545,7 @@ function renderRegras(el){
  var t=totals('ano');
  function linha(emoji,texto,pts){return '<div class="rit-regra"><span class="rit-regra-emoji">'+emoji+'</span><span class="rit-regra-texto">'+texto+'</span><b class="rit-regra-pts">'+pts+'</b></div>';}
  function grupo(titulo,corpo){return '<section class="hab-card rit-regras-grupo"><h4>'+titulo+'</h4>'+corpo+'</section>';}
- el.innerHTML='<div class="hab-wrap rit-wrap">'+backHead('📜 Regras e pontuação','Bateu o olho, entendeu. Simples assim.')
+ el.innerHTML='<div class="hab-wrap rit-wrap">'+backHead('📜 Regras e pontuação','')
   +'<section class="hab-card rit-regras-total"><span>🏆 Seus pontos neste ano</span><b>'+t.total+'</b></section>'
   +grupo('🎯 Bolão — palpite do jogo',
     linha('🎯','Acertou o placar exato?','+10')
