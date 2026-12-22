@@ -447,14 +447,16 @@ function paintList(el){
    +(isMuted(r.id)?'<span class="chat-muted-ico" title="Notificações silenciadas">🔕</span>':'')
    +(n?'<span class="chat-badge">'+(n>99?'99+':n)+'</span>':'')+'</span></span></button>';
  }).join('');
+ /* v89 (Zed, 2026-12-22): topo redesenhado no padrão das seções
+    da Home — título colado ao topo + filete tricolor; selo Regras
+    na mesma linha com flechinha para baixo dentro dele; Relatar
+    erro e Painel do administrador saíram daqui para o menu ☰. */
  el.innerHTML='<div class="chat-wrap">'
-  +'<div class="chat-list-head"><h2>Comunidade</h2>'
-  +'<button type="button" class="chat-rules-seal" data-rules-seal>📜 Regras e pontuação</button></div>'
-  +'<div class="chat-list-actions">'
-  +(isAdmin()?'<button type="button" class="chat-admin-btn" data-admin-panel>👑 Painel do administrador'
-    +(openCount()?' <b class="chat-badge">'+openCount()+'</b>':'')+'</button>':'')
-  +'<button type="button" class="chat-error-btn" data-report-error>🐞 Relatar erro do app</button></div>'
-  +'<div class="chat-head-divider"></div>'
+  +'<div class="chat-list-head"><span class="chat-head-chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-4.4-7.6L21 3l-1.2 4.1c.8 1.4 1.2 3 1.2 4.9z"/></svg></span>'
+  +'<h2>Comunidade</h2>'
+  +'<button type="button" class="chat-rules-seal" data-rules-seal aria-label="Regras e pontuação — ver minha pontuação"><span>📜 Regras e pontuação</span>'
+  +'<svg class="fh-chev-down" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 9.5 12 16.5 19 9.5"/></svg></button>'
+  +'<span class="chat-head-filete" aria-hidden="true"></span></div>'
   +(App.ritual?App.ritual.stripHtml():'')
   +'<div class="chat-rows">'+rows+'</div>'
   +'</div>';
@@ -473,9 +475,6 @@ function paintList(el){
    if(roomLocked(roomDef(id))&&!isAdmin())return;
    view.adminPreview=null;
    location.hash='#/comunidade/'+id;});});
- var ap=el.querySelector('[data-admin-panel]');
- if(ap)ap.addEventListener('click',function(){location.hash='#/comunidade/admin';});
- bindErrorBtn(el);
  var seal=el.querySelector('[data-rules-seal]');
  if(seal)seal.addEventListener('click',function(){location.hash='#/comunidade/regras';});
  if(App.ritual)App.ritual.bindStrip(el);
@@ -1082,9 +1081,8 @@ function openBlockSheet(el,author){
    ov.querySelector('[data-do-block]').addEventListener('click',function(){
     if(!isBlocked(author))DB.blocks.push(author);
     save(DB);close();paint(el);});});}
-function bindErrorBtn(el){
- el.querySelectorAll('[data-report-error]').forEach(function(b){
-  b.addEventListener('click',function(){
+function openErrorSheet(){
+   {
    openSheet('Relatar erro do app',
     '<p class="chat-mod-txt">Conte o que não funcionou, do seu jeito mesmo. '
     +'Cai direto no painel do administrador para a gente consertar.</p>'
@@ -1096,7 +1094,14 @@ function bindErrorBtn(el){
       var t=ov.querySelector('[data-error-text]').value.trim();
       if(!t){alert('Escreva o que aconteceu, rapidinho.');return;}
       DB.errors.unshift({id:uid(),reporter:me(),text:t.slice(0,1000),ts:Date.now(),status:'aberta'});
-      save(DB);close();alert('✅ Relato enviado! Obrigado por avisar.');});});});});}
+      save(DB);close();alert('✅ Relato enviado! Obrigado por avisar.');});});}}
+function bindErrorBtn(el){
+ el.querySelectorAll('[data-report-error]').forEach(function(b){
+  b.addEventListener('click',openErrorSheet);});}
+/* Menu ☰ (app.js) abre o relato e o painel daqui (v89). */
+App.communityActions={reportError:openErrorSheet,
+ openAdminPanel:function(){location.hash='#/comunidade/admin';},
+ openCount:openCount};
 function durSelect(id){return '<label class="chat-mod-dur">Prazo '
  +'<select data-dur="'+id+'"><option value="3">3 dias</option>'
  +'<option value="7">1 semana</option><option value="30">1 mês</option></select></label>';}
