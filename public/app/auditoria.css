@@ -195,3 +195,67 @@ html.spp-reveal-on .reveal.in{animation:none}
   #screen-home .news-feed > .news-hero{grid-row:span 2}
   #screen-home .news-feed > *{align-self:stretch}
 }
+
+/* ===== Home nova (2026-12-30): grade PC das seções novas ===== */
+@media(min-width:768px){
+  #screen-home > .home-greeting{grid-column:1/-1}
+  #screen-home > .home-viva{grid-column:span 3}
+  #screen-home > .home-superliga{grid-column:span 3}
+  #screen-home > .home-meuid{grid-column:1/-1}
+  #screen-home > .home-section[aria-label="Últimas notícias"]{order:0}
+  #screen-home > .home-section[aria-label="Jogos"]{order:0}
+}
+@media(min-width:768px){
+  #screen-home > .home-greeting{order:0}
+  #screen-home > .home-next{order:1}
+  #screen-home > .home-viva{order:2}
+  #screen-home > .home-superliga{order:3}
+  #screen-home > .home-meuid{order:4}
+  #screen-home > .home-section[aria-label="Últimas notícias"]{order:5}
+  #screen-home > .video-carousel-wrap{order:6}
+  #screen-home > .social-section[aria-label="Instagram"]{order:7}
+  #screen-home > .social-section[aria-label="X"]{order:8}
+  #screen-home > .home-section[aria-label="Jogos"]{order:9}
+  #screen-home > .home-section[aria-label="Crias de Cotia"]{order:10}
+  #screen-home > .home-section[aria-label="São Paulo Feminino"]{order:11}
+  #screen-home > .home-section[aria-label="Política Tricolor"]{order:12}
+  #screen-home > .home-section[aria-label="Elenco"]{order:13}
+  #screen-home > .home-section[aria-label="Ingressos"]{order:14}
+  #screen-home > .home-section[aria-label="São Paulo — História"]{order:15}
+}
+@media(min-width:768px){
+  #screen-home > .home-viva,#screen-home > .home-superliga{grid-column:span 3!important}
+  #screen-noticias .noticias-list > .news-fmt--tall,
+  #screen-noticias .noticias-list > .news-fmt--square{grid-column:span 1}
+  #screen-noticias .noticias-list > .news-fmt--wide,
+  #screen-noticias .noticias-list > .news-row{grid-column:span 2}
+}
+@media(min-width:1101px){
+  #screen-home > .home-viva,#screen-home > .home-superliga{grid-column:span 6!important}
+  #screen-home > .home-meuid{grid-column:1/-1}
+  #screen-home > .home-section[aria-label="Últimas notícias"]{grid-column:1/-1;grid-row:auto}
+  #screen-home > .home-section[aria-label="Jogos"]{grid-column:1/-1}
+  #screen-noticias .news-fmt--wide .news-media{aspect-ratio:16/8}
+  #screen-noticias .news-fmt--tall .news-media{aspect-ratio:3/4}
+  #screen-noticias .news-fmt--square .news-media{aspect-ratio:1/1}
+}
+
+/* ===== Home idêntica ao mockup (2026-12-30, 2ª rodada): grade PC ===== */
+@media(min-width:768px){
+  #screen-home > .home-next-wrap{grid-column:1/-1;order:1}
+  #screen-home > .home-viva{order:2}
+  #screen-home > .home-superliga{order:3}
+  #screen-home > .home-meuid{grid-column:1/-1;order:4}
+  #screen-home > .home-noticias-topo{grid-column:1/-1;order:5}
+  #screen-home > .home-canais-topo{grid-column:1/-1;order:6}
+  #screen-home > .video-carousel-wrap{order:7}
+  #screen-home > .social-section[aria-label="Instagram"]{order:8}
+  #screen-home > .social-section[aria-label="X"]{order:9}
+  #screen-home > .home-section[aria-label="Jogos"]{order:10}
+  #screen-home > .home-section[aria-label="Crias de Cotia"]{order:11}
+  #screen-home > .home-section[aria-label="São Paulo Feminino"]{order:12}
+  #screen-home > .home-section[aria-label="Política Tricolor"]{order:13}
+  #screen-home > .home-section[aria-label="Elenco"]{order:14}
+  #screen-home > .home-section[aria-label="Ingressos"]{order:15}
+  #screen-home > .home-section[aria-label="São Paulo — História"]{order:16}
+}
