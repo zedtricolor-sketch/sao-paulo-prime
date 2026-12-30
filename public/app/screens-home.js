@@ -295,10 +295,9 @@
     function tick() {
       var diff = target - Date.now();
       if (isNaN(target) || diff <= 0) {
-        el.innerHTML = '<span class="cd-cell"><b>00</b><i>dias</i></span>' +
-          '<span class="cd-cell"><b>00</b><i>horas</i></span>' +
-          '<span class="cd-cell"><b>00</b><i>min</i></span>' +
-          '<span class="cd-cell"><b>00</b><i>seg</i></span>';
+        el.innerHTML = '<span class="cd-cell"><b>00d</b><i>dias</i></span>' +
+          '<span class="cd-cell"><b>00h</b><i>horas</i></span>' +
+          '<span class="cd-cell"><b>00m</b><i>min</i></span>';
         stopCountdown();
         return;
       }
@@ -306,10 +305,9 @@
       var hours = Math.floor((diff % 86400000) / 3600000);
       var mins = Math.floor((diff % 3600000) / 60000);
       var secs = Math.floor((diff % 60000) / 1000);
-      el.innerHTML = '<span class="cd-cell"><b>' + pad2(days) + '</b><i>dias</i></span>' +
-        '<span class="cd-cell"><b>' + pad2(hours) + '</b><i>horas</i></span>' +
-        '<span class="cd-cell"><b>' + pad2(mins) + '</b><i>min</i></span>' +
-        '<span class="cd-cell"><b>' + pad2(secs) + '</b><i>seg</i></span>';
+      el.innerHTML = '<span class="cd-cell"><b>' + pad2(days) + 'd</b><i>dias</i></span>' +
+        '<span class="cd-cell"><b>' + pad2(hours) + 'h</b><i>horas</i></span>' +
+        '<span class="cd-cell"><b>' + pad2(mins) + 'm</b><i>min</i></span>';
     }
     tick();
     countdownTimer = setInterval(tick, 1000);
@@ -363,7 +361,7 @@
     });
     if (!hasYoutube) return '';
     return '<div class="video-carousel-wrap home-section" id="home-videos">' +
-      sectionHeadHtml('YOUTUBE', 'youtube', 'Ver tudo', 'youtube') +
+      sectionHeadHtml('YOUTUBE', 'youtube', 'Ver mais', 'youtube') +
       '<div data-home-youtube><div class="loading">Carregando vídeos…</div></div></div>';
   }
 
@@ -409,7 +407,7 @@
     if (!cards.length) cards = profileCards(media, 'instagram');
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="Instagram">' +
-      sectionHeadHtml('INSTAGRAM', 'instagram', 'Ver tudo', 'instagram') + socialRows(cards) + profileBallsHtml(media, 'instagram') + '</section>';
+      sectionHeadHtml('INSTAGRAM', 'instagram', 'Ver mais', 'instagram') + socialRows(cards) + profileBallsHtml(media, 'instagram') + '</section>';
   }
   function xHtml(media) {
     var posts = (media && media.xPosts) || [];
@@ -422,7 +420,7 @@
     if (!cards.length) cards = profileCards(media, 'x');
     if (!cards.length) return '';
     return '<section class="home-section social-section" aria-label="X">' +
-      sectionHeadHtml('X · SETORISTAS', 'x', 'Ver tudo', 'x') + socialRows(cards) + profileBallsHtml(media, 'x') + '</section>';
+      sectionHeadHtml('X · SETORISTAS', 'x', 'Ver mais', 'x') + socialRows(cards) + profileBallsHtml(media, 'x') + '</section>';
   }
 
   function mountYoutubeSection(el, media) {
@@ -582,7 +580,7 @@
       '<span class="section-chip" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic + '</svg></span>' +
       '<h2>' + esc(title) + '</h2>' +
       (gotoName ? '<a class="see-all" href="#/' + esc(gotoName) + '" data-goto="' + esc(gotoName) + '">' +
-        esc(label || 'Ver tudo') + ' <span aria-hidden="true">›</span></a>' : '') +
+        esc(label || 'Ver mais') + ' <span aria-hidden="true">›</span></a>' : '') +
       '<span class="section-filete" aria-hidden="true"></span></div>';
   }
 
@@ -656,7 +654,7 @@
       'Ver todas as notícias de ' + esc(title) + ' ›</a></p>';
     }
     return '<section class="home-section home-universe home-universe--' + esc(route) + '" aria-label="' + esc(title) + '">' +
-      sectionHeadHtml(title, route, 'Ver tudo', icon) + body + '</section>';
+      sectionHeadHtml(title, route, 'Ver mais', icon) + body + '</section>';
   }
 
   /* ---------- Onde assistir + compartilhar o card do jogo ----------
@@ -755,15 +753,15 @@
   }
   function weatherNoteHtml(note) {
     return '<span class="home-weather-ic">' + weatherIcon(3) + '</span>' +
-      '<span class="home-weather-text"><strong>Tempo no jogo</strong>' +
-      '<small>' + esc(note) + '</small></span>';
+      '<span class="home-weather-text"><small>Tempo no jogo</small>' +
+      '<strong>—</strong><small>' + esc(note) + '</small></span>';
   }
   function weatherDataHtml(d) {
     var sub = esc(d.label) + (d.rain != null ? ' · chuva ' + Math.round(d.rain) + '%' : '');
     return '<span class="home-weather-ic">' + weatherIcon(d.code) + '</span>' +
-      '<span class="home-weather-text"><strong>' + esc(d.temp) + '</strong>' +
-      '<small>' + sub + '</small>' +
-      '<small class="home-weather-src">Open-Meteo</small></span>';
+      '<span class="home-weather-text"><small>Tempo no jogo</small>' +
+      '<strong>' + esc(d.temp) + '</strong>' +
+      '<small>' + sub + '</small></span>';
   }
   function mountWeather(el, next) {
     var box = el.querySelector('[data-weather]');
@@ -1242,6 +1240,315 @@
   }
   App.stopLiveMatch = stopLiveMatch;
 
+
+  /* ---------- Home nova (2026-12-30): ID local + Comunidade Viva ----------
+     Ofensiva/XP são locais nesta fase (aparelho), derivados de
+     abertura diária + pontos/check-ins/medalhas já existentes.
+     Comunidade Viva lê o estado local da Resenha (fanhub-chat-v1);
+     quando o servidor do chat ligar, a fonte troca sem mudar a cara.
+     Nenhum número inventado: sem dado, convite honesto. */
+  function todayKey() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo',
+        year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function streakInfo() {
+    var key = 'fanhub-id-v1', today = todayKey(), days = [];
+    try {
+      var raw = JSON.parse(window.localStorage.getItem(key) || '{}');
+      days = Array.isArray(raw.days) ? raw.days : [];
+    } catch (e) {}
+    if (days.indexOf(today) === -1) {
+      days.push(today); days.sort(); days = days.slice(-400);
+      try { window.localStorage.setItem(key, JSON.stringify({ days: days })); } catch (e) {}
+    }
+    var set = {}; days.forEach(function (d) { set[d] = true; });
+    var streak = 0, cursor = new Date(today + 'T12:00:00Z');
+    while (set[cursor.toISOString().slice(0, 10)]) {
+      streak++; cursor.setUTCDate(cursor.getUTCDate() - 1);
+    }
+    return { streak: streak, totalDays: days.length };
+  }
+  function habitoState() {
+    try { return JSON.parse(window.localStorage.getItem('spp-habito-v1') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function idInfo() {
+    var st = habitoState(), sk = streakInfo();
+    var points = (st.points || []).reduce(function (a, p) { return a + (p.pts || 0); }, 0);
+    var checkins = Object.keys(st.checkins || {});
+    var byPlace = { morumbi: 0, casa: 0, bar: 0 };
+    checkins.forEach(function (k) { if (byPlace[st.checkins[k]] != null) byPlace[st.checkins[k]]++; });
+    var preds = Object.keys(st.bolao || {}).length;
+    var medals = [
+      { icon: '🏟️', name: 'Presença no Morumbi', got: byPlace.morumbi >= 1 },
+      { icon: '🔥', name: 'Torcida fiel · 5 jogos', got: checkins.length >= 5 },
+      { icon: '⭐', name: 'Torcida de ouro · 10 jogos', got: checkins.length >= 10 },
+      { icon: '🛋️', name: 'Sofá tricolor', got: byPlace.casa >= 3 },
+      { icon: '🍻', name: 'Resenha tricolor', got: byPlace.bar >= 3 },
+      { icon: '🎯', name: 'Palpiteiro', got: preds >= 5 }
+    ];
+    var got = medals.filter(function (m) { return m.got; });
+    var xp = points + sk.totalDays * 10;
+    var levels = [0, 50, 120, 250, 450, 700, 1000, 1400, 1900, 2500];
+    var level = 1;
+    levels.forEach(function (min, i) { if (xp >= min) level = i + 1; });
+    var curMin = levels[level - 1], nextMin = levels[level] || null;
+    return { streak: sk.streak, xp: xp, level: level, curMin: curMin, nextMin: nextMin,
+      points: points, checkins: checkins.length, medalsGot: got.length,
+      medal: got.length ? got[got.length - 1] : null };
+  }
+  /* Cabeçalho de seção compacto do mockup aprovado: filete
+     vermelho + título pequeno em caixa alta + "Ver todos ›". */
+  function hnHead(title, gotoName, label, extra) {
+    return '<div class="hn-head"><h2>' + esc(title) + '</h2>' + (extra || '') +
+      (gotoName ? '<a class="hn-see" href="#/' + esc(gotoName) + '" data-goto="' +
+        esc(gotoName) + '">' + esc(label || 'Ver mais') +
+        ' <span aria-hidden="true">›</span></a>' : '') + '</div>';
+  }
+  function flameLabel(id) {
+    return id.streak > 1 ? id.streak + ' dias'
+      : (id.streak === 1 ? '1 dia' : 'Comece hoje');
+  }
+  function greetingHtml(id) {
+    var name = (App.data.getDisplayName && App.data.getDisplayName()) || '';
+    var first = name ? String(name).trim().split(/\s+/)[0] : 'torcedor';
+    /* Mobile: saudação + chama moram no header global (mockup);
+       PC: linha própria acima do próximo jogo. */
+    var greet = document.querySelector('[data-hn-greet]');
+    if (greet) greet.innerHTML = '<strong>Olá, ' + esc(first) + '!</strong><span>Vamos, Tricolor!</span>';
+    var flame = document.querySelector('[data-hn-flame]');
+    if (flame) flame.innerHTML = '<span aria-hidden="true">🔥</span><span><b>' +
+      esc(flameLabel(id)) + '</b><small>de sequência</small></span>';
+    return '<div class="home-greeting hn-greet-row reveal in"><div><strong>Olá, ' +
+      esc(first) + '!</strong><span>Vamos, Tricolor!</span></div>' +
+      '<a class="home-flame" href="#/perfil" data-goto="perfil" aria-label="Sua ofensiva">' +
+      '🔥 ' + esc(flameLabel(id)) + '<small>de sequência</small></a></div>';
+  }
+  function chatPreview() {
+    try {
+      var db = JSON.parse(window.localStorage.getItem('fanhub-chat-v1') || 'null');
+      var msgs = db && db.rooms && db.rooms.resenha && db.rooms.resenha.messages;
+      if (!Array.isArray(msgs)) return { msgs: [], poll: null, unread: 0 };
+      var alive = msgs.filter(function (m) { return m && !m.deleted; });
+      var poll = null;
+      for (var i = alive.length - 1; i >= 0; i--) {
+        if (alive[i].kind === 'poll' && alive[i].poll && !alive[i].poll.closed) { poll = alive[i]; break; }
+      }
+      var lastRead = db.lastRead && db.lastRead.resenha;
+      var idx = -1;
+      alive.forEach(function (m, i) { if (m.id === lastRead) idx = i; });
+      var unread = alive.slice(idx + 1).filter(function (m) { return !m.mine; }).length;
+      var texts = alive.filter(function (m) { return m.kind !== 'poll'; });
+      return { msgs: texts.slice(-2), poll: poll, unread: unread };
+    } catch (e) { return { msgs: [], poll: null, unread: 0 }; }
+  }
+  function msgPreviewText(m) {
+    if (m.kind === 'poll') return '📊 ' + ((m.poll && m.poll.q) || 'Enquete');
+    if (m.kind === 'image') return '📷 Foto';
+    if (m.kind === 'audio') return '🎙️ Áudio';
+    if (m.kind === 'sticker') return m.label || 'Figurinha';
+    return m.text || '';
+  }
+  function initialsOf(name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2)
+      .map(function (w) { return w[0]; }).join('').toUpperCase();
+  }
+  function comunidadeVivaHtml() {
+    var data = chatPreview();
+    var extra = '<span class="hn-live-pill"><i aria-hidden="true"></i>Resenha</span>' +
+      (data.unread ? '<span class="hn-badge" aria-label="' + data.unread +
+        ' mensagens não lidas">' + data.unread + '</span>' : '');
+    var body;
+    if (!data.msgs.length && !data.poll) {
+      body = '<a class="hn-viva-empty pressable" href="#/comunidade/resenha" data-goto="comunidade/resenha">' +
+        '<strong>A Resenha está esperando você</strong>' +
+        '<span>Entre e puxe a conversa com a torcida.</span></a>';
+    } else {
+      var left = data.msgs.map(function (m) {
+        var when = m.ts ? relTime(new Date(m.ts).toISOString()) : '';
+        var mAv = m.avatarUrl || m.photoUrl || m.avatar || '';
+        return '<div class="hn-msg"><span class="hn-msg-avatar" aria-hidden="true">' +
+          (/^(https?:|\/|data:)/.test(mAv)
+            ? '<img src="' + esc(mAv) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+            : esc(initialsOf(m.author))) + '</span><div class="hn-msg-main"><strong>' +
+          esc(m.author || 'Torcedor') +
+          (when ? ' <small>' + esc(when) + '</small>' : '') + '</strong>' +
+          '<p>' + esc(msgPreviewText(m)) + '</p></div></div>';
+      }).join('');
+      if (!left) left = '<p class="hn-viva-none">A Resenha está esperando você.</p>';
+      var right;
+      if (data.poll) {
+        var opts = (data.poll.poll.options || []).slice(0, 3);
+        var total = (data.poll.poll.options || [])
+          .reduce(function (a, o) { return a + (o.votes || 0); }, 0);
+        right = '<strong class="hn-poll-q">' + esc(data.poll.poll.q) + '</strong>' +
+          '<small class="hn-poll-total">' + total + (total === 1 ? ' voto' : ' votos') + '</small>' +
+          opts.map(function (o, i) {
+            var pct = total ? Math.round((o.votes || 0) * 100 / total) : 0;
+            return '<div class="hn-poll-opt' + (i === 0 ? ' is-top' : '') + '"><span>' +
+              esc(o.t) + '</span><i><b style="width:' + pct + '%"></b></i><em>' +
+              pct + '%</em></div>';
+          }).join('');
+      } else {
+        right = '<strong class="hn-poll-q">Enquete da torcida</strong>' +
+          '<small class="hn-poll-total">Entre na Resenha e vote.</small>';
+      }
+      body = '<a class="hn-viva-card pressable" href="#/comunidade/resenha" data-goto="comunidade/resenha">' +
+        '<span class="hn-viva-col">' + left + '</span>' +
+        '<span class="hn-viva-col hn-viva-col--poll">' + right +
+        '<span class="hn-viva-cta">Ver conversa <span aria-hidden="true">›</span></span></span></a>';
+    }
+    return '<section class="hn-sec home-viva" aria-label="Comunidade viva">' +
+      hnHead('Comunidade viva', null, null, extra) + body + '</section>';
+  }
+  function superligaHtml(id) {
+    var tiles =
+      '<div class="hn-tiles">' +
+      '<a class="hn-tile pressable" href="#/comunidade/bolao" data-goto="comunidade/bolao">' +
+      '<span class="hn-tile-ic hn-tile-ic--bolao" aria-hidden="true">🏆</span>' +
+      '<span><b>Bolão</b><small>Monte o seu</small></span></a>' +
+      '<a class="hn-tile pressable" href="#/comunidade" data-goto="comunidade">' +
+      '<span class="hn-tile-ic hn-tile-ic--checkin" aria-hidden="true">📍</span>' +
+      '<span><b>Check-in</b><small>Faça agora</small></span></a>' +
+      '<a class="hn-tile pressable" href="#/comunidade/escalacao-bolao" data-goto="comunidade/escalacao-bolao">' +
+      '<span class="hn-tile-ic hn-tile-ic--escalacao" aria-hidden="true">⚽</span>' +
+      '<span><b>Escalação</b><small>Vote no time</small></span></a></div>';
+    var foot = id.points > 0
+      ? '<a class="hn-superliga-bar pressable" href="#/comunidade" data-goto="comunidade">' +
+        '<span aria-hidden="true">🏅</span><span>Você tem <b>' + id.points +
+        ' pontos</b> na Superliga</span></a>'
+      : '<a class="hn-superliga-bar pressable" href="#/comunidade/bolao" data-goto="comunidade/bolao">' +
+        '<span aria-hidden="true">🏅</span><span>Entre na Superliga e dispute sua posição</span></a>';
+    return '<section class="hn-sec home-superliga" aria-label="Superliga e ritual">' +
+      hnHead('Superliga + Ritual', 'comunidade', 'Ver tudo') + tiles + foot + '</section>';
+  }
+  function meuIdHtml(id) {
+    var name = (App.data.getDisplayName && App.data.getDisplayName()) || 'Torcedor tricolor';
+    var avatar = App.data.getAvatarUrl && App.data.getAvatarUrl();
+    var pct = id.nextMin ? Math.min(100, Math.round((id.xp - id.curMin) * 100 / (id.nextMin - id.curMin))) : 100;
+    var xpText = id.nextMin
+      ? id.xp.toLocaleString('pt-BR') + ' / ' + id.nextMin.toLocaleString('pt-BR') + ' XP'
+      : id.xp.toLocaleString('pt-BR') + ' XP';
+    var right = id.nextMin
+      ? '<b>Falta ' + (id.nextMin - id.xp) + ' XP</b><small>para o Nível ' + (id.level + 1) + '</small>'
+      : '<b>Nível máximo</b><small>parabéns!</small>';
+    return '<section class="hn-sec home-meuid" aria-label="Meu ID">' +
+      '<a class="hn-id-card pressable" href="#/perfil" data-goto="perfil">' +
+      '<span class="hn-id-avatar">' + (avatar
+        ? '<img src="' + esc(avatar) + '" alt="" onerror="this.remove()">'
+        : esc(initialsOf(name))) +
+      '<i class="hn-id-level-badge">' + id.level + '</i></span>' +
+      '<span class="hn-id-main"><strong>' + esc(name) + '</strong>' +
+      '<span class="hn-id-tags"><b>NÍVEL ' + id.level + '</b>' +
+      '<i>🔥 ' + esc(flameLabel(id)) + ' de sequência</i></span>' +
+      '<span class="hn-id-bar" aria-hidden="true"><b style="width:' + pct + '%"></b>' +
+      '<em>' + esc(xpText) + '</em></span></span>' +
+      '<span class="hn-id-right"><span class="hn-id-medal" aria-hidden="true">🏅</span>' +
+      right + '</span>' +
+      '<span class="hn-id-chev" aria-hidden="true">›</span></a></section>';
+  }
+  function hnNewsHtml(topNews, sections) {
+    if (!topNews.length) return '';
+    var main = topNews[0];
+    var small = [];
+    ['cotia', 'feminino'].forEach(function (k) {
+      var items = sections && sections[k] && sections[k].items;
+      if (items && items.length) small.push({ item: items[0], cat: k === 'cotia' ? 'COTIA' : 'FEMININO' });
+    });
+    topNews.slice(1).forEach(function (n) {
+      if (small.length < 2) small.push({ item: n, cat: (n.category || 'MÍDIA').toUpperCase() });
+    });
+    function imgOf(item) { return pick(item, 'imageUrl', 'image_url'); }
+    function metaOf(item) {
+      return [item.publishedAt ? relTime(item.publishedAt) : '', item.sourceName]
+        .filter(Boolean).join(' · ');
+    }
+    var mainImg = imgOf(main);
+    var left = '<span class="hn-news-photo' + (isUsableImg(mainImg) ? '' : ' show-fallback') +
+      '" style="--fb:' + gradientFor(main.headline || '') + '">' +
+      (isUsableImg(mainImg)
+        ? '<img src="' + esc(mainImg) + '" alt="" loading="lazy" decoding="async" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
+        : '') +
+      illustrationCreditHtml(main) +
+      '<span class="hn-news-photo-tag">MORUMBI</span></span>';
+    var right = '<span class="hn-news-main"><small class="hn-news-cat">' +
+      esc((main.category || 'MÍDIA').toUpperCase()) + '</small>' +
+      '<strong>' + esc(main.headline || 'Sem título') + '</strong>' +
+      '<small class="hn-news-meta">' + esc(metaOf(main)) + '</small></span>' +
+      small.slice(0, 2).map(function (s) {
+        var im = imgOf(s.item);
+        return '<span class="hn-news-small">' +
+          '<span class="hn-news-thumb' + (isUsableImg(im) ? '' : ' show-fallback') +
+          '" style="--fb:' + gradientFor(s.item.headline || '') + '">' +
+          (isUsableImg(im)
+            ? '<img src="' + esc(im) + '" alt="" loading="lazy" decoding="async" onerror="var p=this.parentNode;this.remove();if(p)p.classList.add(\'show-fallback\')">'
+            : '') + '</span>' +
+          '<span class="hn-news-small-text"><small class="hn-news-cat">' + esc(s.cat) +
+          '</small><strong>' + esc(s.item.headline || 'Sem título') + '</strong>' +
+          '<small class="hn-news-meta">' + esc(metaOf(s.item)) + '</small></span></span>';
+      }).join('');
+    return '<section class="hn-sec home-noticias-topo" aria-label="Últimas notícias">' +
+      hnHead('Últimas notícias', 'noticias', 'Ver todas') +
+      '<a class="hn-news-card pressable" href="#/noticias" data-goto="noticias">' +
+      left + '<span class="hn-news-right">' + right + '</span></a></section>';
+  }
+  function hnCanaisHtml(media, sections, players) {
+    var chans = (media && media.channels) || [];
+    function firstOf(platform) {
+      for (var i = 0; i < chans.length; i++) if (chans[i].platform === platform) return chans[i];
+      return null;
+    }
+    var nets = [
+      { key: 'youtube', label: 'YouTube', route: 'youtube' },
+      { key: 'instagram', label: 'Instagram', route: 'instagram' },
+      { key: 'x', label: 'X', route: 'x' }
+    ];
+    var row = nets.map(function (n) {
+      var c = firstOf(n.key);
+      if (!c) return '';
+      var av = c.avatarUrl
+        ? '<img src="' + esc(c.avatarUrl) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+        : esc(initialsOf(c.name));
+      return '<a class="hn-canal pressable" href="#/' + n.route + '" data-goto="' + n.route + '">' +
+        '<span class="hn-canal-avatar hn-canal-avatar--' + n.key + '">' + av +
+        '<i class="hn-canal-badge" aria-hidden="true">' +
+        (n.key === 'youtube' ? '▶' : (n.key === 'instagram' ? '◎' : '𝕏')) + '</i></span>' +
+        '<span class="hn-canal-text"><b>' + esc(n.label) + '</b><small>' +
+        esc(c.handle || c.name || '') + '</small></span></a>';
+    }).join('');
+    function sectionImg(key) {
+      var items = sections && sections[key] && sections[key].items;
+      return items && items.length ? pick(items[0], 'imageUrl', 'image_url') : null;
+    }
+    var cotiaImg = sectionImg('cotia');
+    var femImg = sectionImg('feminino');
+    var tiles =
+      '<div class="hn-tiles hn-tiles--atalhos">' +
+      '<a class="hn-tile pressable" href="#/jogos" data-goto="jogos">' +
+      '<span class="hn-tile-ic hn-tile-ic--jogos" aria-hidden="true">⚽</span>' +
+      '<span><b>Jogos</b><small>Calendário completo</small></span>' +
+      '<span class="hn-tile-chev" aria-hidden="true">›</span></a>' +
+      '<a class="hn-tile pressable" href="#/cotia" data-goto="cotia">' +
+      '<span class="hn-tile-photo">' + (isUsableImg(cotiaImg)
+        ? '<img src="' + esc(cotiaImg) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+        : '🌱') + '</span>' +
+      '<span><b>Cotia</b><small>Base tricolor</small></span></a>' +
+      '<a class="hn-tile pressable" href="#/feminino" data-goto="feminino">' +
+      '<span class="hn-tile-photo">' + (isUsableImg(femImg)
+        ? '<img src="' + esc(femImg) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+        : '⭐') + '</span>' +
+      '<span><b>Feminino</b><small>Elenco e jogos</small></span></a></div>';
+    var faixa = '<nav class="hn-faixa" aria-label="Atalhos">' +
+      '<a href="#/elenco" data-goto="elenco">👥 Elenco</a>' +
+      '<a href="#/ingressos" data-goto="ingressos">🎟️ Ingressos</a>' +
+      '<a href="#/historia" data-goto="historia">🏆 História</a></nav>';
+    return '<section class="hn-sec home-canais-topo" aria-label="Canais dos setoristas">' +
+      hnHead('Canais dos setoristas', 'youtube', 'Ver todos') +
+      '<div class="hn-canais-row">' + row + '</div>' + tiles + faixa + '</section>';
+  }
+
   /* ---------- render ---------- */
 
   function teamCode(name) {
@@ -1289,7 +1596,8 @@
       ? '<p class="spp-updated">' + esc(fmtUpdated(updatedIso)) + '</p>'
       : '';
 
-    var html = '';
+    var id = idInfo();
+    var html = greetingHtml(id);
     var countdownTarget = null;
 
     /* --- faixa compacta do próximo jogo --- */
@@ -1302,26 +1610,41 @@
       var competition = pick(next, 'competition', 'competition') || '';
       var venue = pick(next, 'venue', 'venue') || '';
       countdownTarget = passed ? null : nextDate;
-      html += '<section class="home-next reveal" data-next-match aria-label="Próximo jogo">' +
-        '<img class="home-next-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
-        '<div class="home-next-content">' +
-        '<div class="home-next-top"><span class="home-next-eyebrow"><span class="live-dot" aria-hidden="true"></span>PRÓXIMO JOGO' +
-        (competition ? ' · ' + esc(competition.toUpperCase()) : '') + '</span></div>' +
-        '<div class="home-next-teams"><strong>' + App.crests.teamHtml(homeTeam, 'fh-crest fh-crest--lg') + '</strong><span>×</span><strong>' + App.crests.teamHtmlRight(awayTeam, 'fh-crest fh-crest--lg') + '</strong></div>' +
-        '<p class="home-next-meta">' + (next.timeTbd
-          ? esc(next.dateLabel || (nextDate ? fmtDateTimeBRT(nextDate).split(' · ')[0] : '')) + ' · horário a confirmar'
-          : (nextDate ? esc(fmtDateTimeBRT(nextDate)) : '')) +
-        (venue ? ' · ' + esc(venue) : '') + '</p>' +
-        '<div class="home-next-row"><div class="hero-countdown home-next-countdown" data-countdown role="timer" aria-live="off">' +
-        '<span class="cd-cell"><b>--</b><i>dias</i></span><span class="cd-cell"><b>--</b><i>horas</i></span>' +
-        '<span class="cd-cell"><b>--</b><i>min</i></span><span class="cd-cell"><b>--</b><i>seg</i></span></div>' +
+      var datePill = '';
+      if (nextDate) {
+        var nd = new Date(nextDate);
+        if (!isNaN(nd.getTime())) {
+          datePill = nd.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo',
+            day: '2-digit', month: '2-digit' });
+        }
+      }
+      var venueShort = venue.replace(/^Estádio do /i, '').replace(/^Estadio do /i, '');
+      html += '<section class="hn-sec home-next-wrap" aria-label="Próximo jogo">' +
+        hnHead('Próximo jogo', 'jogos', 'Ver todos') +
+        '<div class="hn-hero reveal" data-next-match>' +
+        '<img class="hn-hero-bg" src="/app/images/morumbi.jpg" alt="" loading="eager" decoding="async" width="1600" height="900" onerror="this.remove()">' +
+        '<div class="hn-hero-content">' +
+        '<div class="hn-hero-top"><span class="hn-hero-comp">● ' +
+        esc((competition || 'Próximo jogo').toUpperCase()) + '</span>' +
+        '<span class="hn-hero-when">' +
+        (datePill ? '<span class="hn-hero-date">📅 ' + esc(datePill) +
+          (venueShort ? ' · ' + esc(venueShort) : '') + '</span>' : '') +
+        (venue ? '<small>📍 ' + esc(venue) + '</small>' : '') + '</span></div>' +
+        '<div class="hn-hero-teams">' +
+        '<span class="hn-hero-team">' + App.crests.html(homeTeam, 'hn-crest') +
+        '<b>' + esc(homeTeam.toUpperCase()) + '</b></span>' +
+        '<span class="hn-hero-x" aria-hidden="true">×</span>' +
+        '<span class="hn-hero-team">' + App.crests.html(awayTeam, 'hn-crest') +
+        '<b>' + esc(awayTeam.toUpperCase()) + '</b></span></div>' +
+        '<div class="hn-hero-row"><div class="hn-count-wrap"><small class="hn-count-label">FALTAM</small>' +
+        '<div class="hn-countdown" data-countdown role="timer" aria-live="off">' +
+        '<span class="cd-cell"><b>--d</b><i>dias</i></span>' +
+        '<span class="cd-cell"><b>--h</b><i>horas</i></span>' +
+        '<span class="cd-cell"><b>--m</b><i>min</i></span></div></div>' +
         weatherBoxHtml(weatherNoteHtml('previsão mais perto do jogo')) + '</div>' +
-        broadcastersHtml(seed, next) +
-        '<div class="home-next-actions">' +
-        '<button type="button" class="home-share-btn pressable" data-share-match>' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>' +
-        'Compartilhar jogo</button></div>' +
-        '</div></section>';
+        '<a class="hn-sala-btn pressable" href="#/comunidade/sala-do-jogo" data-goto="comunidade/sala-do-jogo">' +
+        'ENTRAR NA SALA DO JOGO <span aria-hidden="true">›</span></a>' +
+        '</div></div></section>';
     } else {
       html += '<div class="empty-state"><b>Próximo jogo a definir</b>' +
         'Ainda não há um próximo jogo agendado.</div>';
@@ -1333,7 +1656,7 @@
 
     /* 1 — Notícias */
     var newsBlock = '<section class="home-section" aria-label="Últimas notícias">' +
-      sectionHeadHtml('Últimas notícias', 'noticias', 'Ver tudo', 'noticias') + updatedLine;
+      sectionHeadHtml('Últimas notícias', 'noticias', 'Ver todas', 'noticias') + updatedLine;
     if (!topNews.length) {
       newsBlock += '<div class="empty-state"><b>Nenhuma notícia por aqui ainda</b>' +
         'Volte após o próximo jogo.</div>';
@@ -1354,20 +1677,17 @@
       });
       newsBlock += '</div>';
     }
-    sectionBlocks.push(newsBlock + '</section>');
+    var noticiasBlock = newsBlock + '</section>';
     // Hábito Tricolor saiu da Home (2026-12-21): mora na Comunidade.
 
     /* 2 — YouTube (duas linhas roláveis round-robin + rail de canais) */
-    var videosBlock = videosHtml(media);
-    if (videosBlock) sectionBlocks.push(videosBlock);
-    var igBlock = instagramHtml(media);
-    if (igBlock) sectionBlocks.push(igBlock);
-    var xBlock = xHtml(media);
-    if (xBlock) sectionBlocks.push(xBlock);
+    var videosBlock = videosHtml(media) || '';
+    var igBlock = instagramHtml(media) || '';
+    var xBlock = xHtml(media) || '';
 
     /* 3 — Jogos */
     var gamesBlock = '<section class="home-section" aria-label="Jogos">' +
-      sectionHeadHtml('Jogos', 'jogos', 'Ver tudo', 'jogos');
+      sectionHeadHtml('Jogos', 'jogos', 'Ver mais', 'jogos');
     if (last) { gamesBlock += '<h3 class="home-jogos-sub">Último jogo</h3>'; }    if (last) {
       var lHome = pick(last, 'homeTeam', 'home_team') || '';
       var lAway = pick(last, 'awayTeam', 'away_team') || '';
@@ -1392,13 +1712,13 @@
         (pick(next, 'venue', 'venue') ? ' · ' + esc(pick(next, 'venue', 'venue')) : '') + '</span></span>' +
         '</a>';
     }
-    sectionBlocks.push(gamesBlock + '</section>');
+    var jogosBlock = gamesBlock + '</section>';
 
 
     /* 7–9 — Menor repercussão, nesta ordem */
-    sectionBlocks.push(universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia, 'cotia'));
-    sectionBlocks.push(universeSectionHtml('São Paulo Feminino', 'Futebol feminino', sections.feminino, 'feminino'));
-    sectionBlocks.push(universeSectionHtml('Política Tricolor', 'Bastidores do clube', sections.politica, 'politica'));
+    var cotiaBlock = universeSectionHtml('Crias de Cotia', 'Base e Cotia', sections.cotia, 'cotia');
+    var femininoBlock = universeSectionHtml('São Paulo Feminino', 'Futebol feminino', sections.feminino, 'feminino');
+    var politicaBlock = universeSectionHtml('Política Tricolor', 'Bastidores do clube', sections.politica, 'politica');
 
     /* 10–12 — Rabo da Home (rodada visual 2): Elenco, Ingressos,
        História. (Assinatura saiu da Home: quem está dentro já é
@@ -1424,8 +1744,8 @@
       (posCount.GOL || 0) + ' goleiros · ' + (posCount.DEF || 0) + ' defensores · ' +
       (posCount.MEI || 0) + ' meio-campistas · ' + (posCount.ATA || 0) + ' atacantes</span>' +
       '<span class="home-squad-cta">Ver elenco completo ›</span></a>';
-    sectionBlocks.push('<section class="home-section" aria-label="Elenco">' +
-      sectionHeadHtml('Elenco', 'elenco', 'Ver tudo', 'elenco') + elencoBody + '</section>');
+    var elencoBlock = '<section class="home-section" aria-label="Elenco">' +
+      sectionHeadHtml('Elenco', 'elenco', 'Ver mais', 'elenco') + elencoBody + '</section>';
 
     var ingBody = '<div class="home-tickets-preview reveal">' +
       (next
@@ -1442,8 +1762,8 @@
       '<p class="home-tickets-actions"><a class="home-tickets-cta pressable" href="https://spfcticket.net" ' +
       'target="_blank" rel="noopener noreferrer">Comprar em spfcticket.net ↗</a>' +
       '<a class="home-tickets-more" href="#/ingressos" data-goto="ingressos">Como funciona ›</a></p></div>';
-    sectionBlocks.push('<section class="home-section" aria-label="Ingressos">' +
-      sectionHeadHtml('Ingressos', 'ingressos', 'Ver tudo', 'ingressos') + ingBody + '</section>');
+    var ingressosBlock = '<section class="home-section" aria-label="Ingressos">' +
+      sectionHeadHtml('Ingressos', 'ingressos', 'Ver mais', 'ingressos') + ingBody + '</section>';
 
     var histCards = [
       ['1930', 'Fundação', 'O São Paulo Futebol Clube nasce em 25 de janeiro de 1930.'],
@@ -1457,13 +1777,32 @@
         '<b>' + esc(c[0]) + '</b><strong>' + esc(c[1]) + '</strong><span>' + esc(c[2]) + '</span></a>';
     }).join('') + '</div>' +
     '<p class="home-inline-link"><a href="#/historia" data-goto="historia">Conhecer a história completa ›</a></p>';
-    sectionBlocks.push('<section class="home-section" aria-label="São Paulo — História">' +
-      sectionHeadHtml('São Paulo — História', 'historia', 'Ver tudo', 'historia') + histBody + '</section>');
+    var historiaBlock = '<section class="home-section" aria-label="São Paulo — História">' +
+      sectionHeadHtml('São Paulo — História', 'historia', 'Ver mais', 'historia') + histBody + '</section>';
+
+    /* Home nova (Zé, 2026-12-30): torcida, jogo e identidade na
+       frente; notícia desce. Nada se perde, só ordem e cara. */
+    sectionBlocks.push(comunidadeVivaHtml());
+    sectionBlocks.push(superligaHtml(id));
+    sectionBlocks.push(meuIdHtml(id));
+    sectionBlocks.push(hnNewsHtml(topNews, sections));
+    sectionBlocks.push(hnCanaisHtml(media, sections, players));
+    if (videosBlock) sectionBlocks.push(videosBlock);
+    if (igBlock) sectionBlocks.push(igBlock);
+    if (xBlock) sectionBlocks.push(xBlock);
+    sectionBlocks.push(jogosBlock);
+    sectionBlocks.push(cotiaBlock);
+    sectionBlocks.push(femininoBlock);
+    sectionBlocks.push(politicaBlock);
+    sectionBlocks.push(elencoBlock);
+    sectionBlocks.push(ingressosBlock);
+    sectionBlocks.push(historiaBlock);
 
     html += sectionBlocks.join('');
 
     el.innerHTML = html;
 
+    if (App.ritual && App.ritual.bindStrip) App.ritual.bindStrip(el);
     // YouTube: duas linhas roláveis round-robin + rail de canais.
     mountYoutubeSection(el, media);
 
