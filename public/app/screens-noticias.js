@@ -176,15 +176,21 @@
     return '<p class="news-meta"><span class="news-meta-text">' + meta + '</span></p>';
   }
 
-  function newsCardHtml(item, featured) {
+  /* Formatos intercalados (Zé, 2026-12-30): deitado largo, de pé,
+     quadrado e linha — ritmo variado, nada de grade toda igual.
+     O ciclo fecha as linhas em 2 colunas (mobile) e 4 (PC). */
+  var FORMATS = ['wide', 'tall', 'square', 'row', 'square', 'tall', 'wide', 'row'];
+  function newsCardHtml(item, format) {
+    if (format === true) format = 'wide';
+    if (!format) format = 'row';
     var headline = pick(item, 'headline', 'title') || 'Sem título';
     var summary = pick(item, 'summary', 'summary') || '';
     var url = pick(item, 'sourceUrl', 'source_url');
     var titleHtml = (typeof url === 'string' && /^https?:\/\//i.test(url))
       ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(headline) + '</a>'
       : esc(headline);
-    if (featured) {
-      return '<article class="news-hero reveal pressable">' + newsMediaHtml(item, 'hero') +
+    if (format !== 'row') {
+      return '<article class="news-hero news-fmt news-fmt--' + format + ' reveal pressable">' + newsMediaHtml(item, 'hero') +
         chipHtml(item) +
         '<h3 class="clamp-3">' + titleHtml + '</h3>' +
         (summary ? '<p class="news-summary">' + esc(summary) + '</p>' : '') +
@@ -268,7 +274,7 @@
     var next = list.slice(shownCount, shownCount + BATCH);
     var html = '';
     next.forEach(function (item, i) {
-      html += newsCardHtml(item, shownCount === 0 && i === 0);
+      html += newsCardHtml(item, FORMATS[(shownCount + i) % FORMATS.length]);
     });
     shownCount += next.length;
     var temp = document.createElement('div');
