@@ -1631,10 +1631,10 @@
           (venueShort ? ' · ' + esc(venueShort) : '') + '</span>' : '') +
         (venue ? '<small>📍 ' + esc(venue) + '</small>' : '') + '</span></div>' +
         '<div class="hn-hero-teams">' +
-        '<span class="hn-hero-team">' + App.crests.html(homeTeam, 'hn-crest') +
+        '<span class="hn-hero-team">' + App.crests.html(homeTeam, 'hn-crest').replace('loading="lazy"', 'loading="eager" fetchpriority="high"') +
         '<b>' + esc(homeTeam.toUpperCase()) + '</b></span>' +
         '<span class="hn-hero-x" aria-hidden="true">×</span>' +
-        '<span class="hn-hero-team">' + App.crests.html(awayTeam, 'hn-crest') +
+        '<span class="hn-hero-team">' + App.crests.html(awayTeam, 'hn-crest').replace('loading="lazy"', 'loading="eager" fetchpriority="high"') +
         '<b>' + esc(awayTeam.toUpperCase()) + '</b></span></div>' +
         '<div class="hn-hero-row"><div class="hn-count-wrap"><small class="hn-count-label">FALTAM</small>' +
         '<div class="hn-countdown" data-countdown role="timer" aria-live="off">' +
