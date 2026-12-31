@@ -2124,3 +2124,74 @@ html.spp-reveal-on #screen-home .reveal.in { opacity: 1; transform: translateY(0
   body:has(#screen-home:not([hidden])) .hn-head-flame{padding:5px 8px;font-size:15px}
   .hn-head-flame b{font-size:11.5px}
 }
+
+/* ============================================================
+   v4 (2026-12-30, ajustes aprovados pelo Zé):
+   1) Comunidade Viva no celular EMPILHADA: prévia do chat em
+      cima, enquete embaixo, largura total, respirando.
+      No PC segue lado a lado (respira bem na metade da tela).
+   2) Herói PC: confronto centralizado, escudos sempre visíveis.
+   3) Topo da Home no celular: lua claro/escuro + menu ☰ de
+      volta, discretos, sem quebrar o header do mockup.
+   ============================================================ */
+@media(max-width:767px){
+  .hn-viva-card{grid-template-columns:1fr;padding:15px 16px}
+  .hn-viva-col--poll{border-left:0;padding-left:0;margin-left:0;
+    border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:11px;padding-top:13px}
+  .hn-msg{padding:7px 0}
+  .hn-msg-main strong{white-space:normal;overflow:visible;text-overflow:clip}
+  .hn-msg-main p{-webkit-line-clamp:2;font-size:13.5px}
+  .hn-poll-q{font-size:15px}
+  .hn-poll-opt{grid-template-columns:104px minmax(40px,1fr) 40px;gap:10px;font-size:13.5px;padding:5px 0}
+  .hn-poll-opt i{height:12px}
+  .hn-viva-cta{padding-top:10px;font-size:13.5px}
+  /* lua + menu de volta no topo da Home (discretos) */
+  body:has(#screen-home:not([hidden])) #btn-theme,
+  body:has(#screen-home:not([hidden])) #btn-menu{display:grid;place-items:center;
+    width:30px;height:30px;flex:none;border-radius:50%}
+  body:has(#screen-home:not([hidden])) #btn-theme svg,
+  body:has(#screen-home:not([hidden])) #btn-menu svg{width:16px;height:16px}
+  body:has(#screen-home:not([hidden])) .app-header{gap:5px;padding:7px 9px}
+  body:has(#screen-home:not([hidden])) .app-logo{width:35px;height:35px}
+  body:has(#screen-home:not([hidden])) .app-title-line{font-size:13.5px}
+  body:has(#screen-home:not([hidden])) .app-title-prime{font-size:9.5px}
+  .hn-head-greet strong{font-size:12.5px}
+  .hn-head-greet span{display:none}
+  body:has(#screen-home:not([hidden])) .hn-head-flame{padding:5px 8px;font-size:14px;gap:4px}
+  .hn-head-flame b{font-size:11.5px}
+  .hn-head-flame small{display:none}
+  body:has(#screen-home:not([hidden])) .hn-head-bell{width:27px;height:27px}
+  body:has(#screen-home:not([hidden])) .header-avatar{width:33px;height:33px}
+}
+/* enquete PC: nome inteiro, barra legível */
+@media(min-width:768px){
+  .hn-poll-opt{grid-template-columns:104px minmax(40px,1fr) 40px;gap:10px}
+  .hn-poll-opt i{height:12px}
+  .hn-msg-main p{-webkit-line-clamp:2}
+  /* confronto centralizado no herói largo */
+  .hn-hero-teams{width:fit-content;margin-left:auto;margin-right:auto;gap:54px}
+  .hn-hero-team{min-width:170px}
+  .hn-crest{display:block}
+}
+@media(max-width:767px){
+  body:has(#screen-home:not([hidden])) .app-logo{width:32px;height:32px}
+  body:has(#screen-home:not([hidden])) .app-title-prime{display:none}
+  body:has(#screen-home:not([hidden])) .app-title-line{font-size:13px}
+  .hn-head-greet{flex:1 1 auto}
+  .hn-head-greet strong{font-size:12px}
+  body:has(#screen-home:not([hidden])) #btn-theme,
+  body:has(#screen-home:not([hidden])) #btn-menu{width:28px;height:28px}
+  body:has(#screen-home:not([hidden])) .header-avatar{width:31px;height:31px}
+}
+@media(max-width:767px){
+  .hn-head-greet{min-width:66px}
+  body:has(#screen-home:not([hidden])) .hn-head-bell{width:24px;height:24px}
+  body:has(#screen-home:not([hidden])) .hn-head-flame{padding:5px 7px}
+}
+@media(max-width:767px){
+  /* lua+menu voltaram: título textual sai no celular (logo FH fica),
+     saudação inteira sem corte */
+  body:has(#screen-home:not([hidden])) .app-title{display:none}
+  .hn-head-greet{min-width:0}
+  .hn-head-greet strong{font-size:13px}
+}
